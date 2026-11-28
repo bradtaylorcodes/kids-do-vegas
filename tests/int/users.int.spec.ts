@@ -9,7 +9,11 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 import { clearUsers, getTestPayload } from '../helpers/payload'
 
-const editor = { email: 'editor@example.com', password: 'correct-horse-battery' }
+const editor = {
+  email: 'editor@example.com',
+  password: 'correct-horse-battery',
+  role: 'editor' as const,
+}
 
 let payload: Payload
 
@@ -38,11 +42,53 @@ describe('creating users', () => {
     await expect(
       payload.create({
         collection: 'users',
-        data: { email: 'second@example.com', password: 'another-long-password' },
+        data: { email: 'second@example.com', password: 'another-long-password', role: 'editor' },
         user,
         overrideAccess: false,
       }),
     ).rejects.toThrow(/not allowed/i)
+  })
+
+  it('refuses a visitor creating another user once the Editor exists', async () => {
+    await payload.create({ collection: 'users', data: editor, overrideAccess: true })
+
+    await expect(
+      payload.create({
+        collection: 'users',
+        data: { email: 'intruder@example.com', password: 'let-me-in-please', role: 'editor' },
+        overrideAccess: false,
+      }),
+    ).rejects.toThrow(/not allowed/i)
+  })
+
+  it('allows only one account in the database, even when access checks are skipped', async () => {
+    await payload.create({ collection: 'users', data: editor, overrideAccess: true })
+
+    await expect(
+      payload.create({
+        collection: 'users',
+        data: { email: 'second@example.com', password: 'another-long-password', role: 'editor' },
+        overrideAccess: true,
+      }),
+    ).rejects.toThrow()
+    expect((await payload.count({ collection: 'users' })).totalDocs).toBe(1)
+  })
+
+  it('creates one account when two first-user registrations race', async () => {
+    const register = async (email: string) =>
+      registerFirstUserOperation({
+        collection: payload.collections.users,
+        data: { email, password: 'correct-horse-battery', role: 'editor' },
+        req: await createLocalReq({}, payload),
+      })
+
+    const results = await Promise.allSettled([
+      register('first@example.com'),
+      register('second@example.com'),
+    ])
+
+    expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1)
+    expect((await payload.count({ collection: 'users' })).totalDocs).toBe(1)
   })
 
   it("lets the admin's first-user page register the Editor while no user exists", async () => {
@@ -50,7 +96,7 @@ describe('creating users', () => {
 
     const { user } = await registerFirstUserOperation({
       collection: payload.collections.users,
-      data: { ...editor, role: 'editor' },
+      data: editor,
       req,
     })
 
@@ -71,7 +117,13 @@ describe('creating users', () => {
   })
 
   it('gives every user the Editor role', async () => {
-    const user = await payload.create({ collection: 'users', data: editor, overrideAccess: true })
+    const { role: _role, ...withoutRole } = editor
+    const user = await payload.create({
+      collection: 'users',
+      // The type requires `role`; this checks the field's default fills it in.
+      data: withoutRole as typeof editor,
+      overrideAccess: true,
+    })
 
     expect(user).toMatchObject({ role: 'editor' })
   })

@@ -21,11 +21,15 @@ export const Users: CollectionConfig = {
   },
   fields: [
     {
-      // Only the Editor can sign in to the admin, so the role is fixed.
+      // Only the Editor can sign in to the admin, so the role is fixed. `editor` is the
+      // only value, the column is NOT NULL, and it is unique, so Postgres allows exactly
+      // one account, even if the CLI and the first-user page race.
       name: 'role',
       type: 'select',
       options: [{ label: 'Editor', value: 'editor' }],
       defaultValue: 'editor',
+      required: true,
+      unique: true,
       saveToJWT: true,
       access: {
         update: () => false,

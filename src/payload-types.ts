@@ -121,7 +121,7 @@ export interface UserAuthOperations {
  */
 export interface User {
   id: number;
-  role?: 'editor' | null;
+  role: 'editor';
   updatedAt: string;
   createdAt: string;
   email: string;
