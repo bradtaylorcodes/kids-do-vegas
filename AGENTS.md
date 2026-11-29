@@ -23,8 +23,8 @@ pnpm dev                # app on http://localhost:3000, admin at /admin
 | `pnpm seed` | Drop the local database, rebuild the schema, and load the seed (the local Editor). |
 | `pnpm test` | Vitest integration tests against Payload's Local API and a real Postgres database (`kidsdovegas_test`, created automatically). Never mock the database. Run one file with `pnpm test tests/int/users.int.spec.ts`. |
 | `pnpm test:e2e` | Playwright end-to-end tests. Runs `pnpm seed` first, then uses your running `pnpm dev` or starts one. |
-| `pnpm verify` | Typecheck, lint, `pnpm test`, and `pnpm test:e2e`. Run before calling work done. |
-| `pnpm typecheck` / `pnpm lint` | Individually. |
+| `pnpm verify` | Typecheck, lint, format check, `pnpm test`, and `pnpm test:e2e`. Run before calling work done. |
+| `pnpm typecheck` / `pnpm lint` / `pnpm format:check` | Individually. Generated files (migrations, `payload-types.ts`) are excluded in `.prettierignore`. |
 | `pnpm generate:types` / `pnpm generate:importmap` | Regenerate `src/payload-types.ts` and the admin import map after changing collections or admin components. |
 
 ### Schema changes and migrations
