@@ -9,13 +9,14 @@ import 'dotenv/config'
 import { getPayload } from 'payload'
 
 import { shouldPushSchema } from '../db'
+import { refuseNonLocalDatabase } from './localDatabase'
 import { seed } from './seed'
 
 // The seed wipes the database and creates an Editor with a known password, so
 // it only ever runs against a database on this machine (local or CI service container).
-const databaseHost = new URL(process.env.DATABASE_URL ?? '').hostname
-if (!['localhost', '127.0.0.1', '::1', '[::1]'].includes(databaseHost)) {
-  console.error(`Refusing to seed: DATABASE_URL points at "${databaseHost}", not a local database.`)
+const refusal = refuseNonLocalDatabase(process.env.DATABASE_URL)
+if (refusal) {
+  console.error(`Refusing to seed: ${refusal}`)
   process.exit(1)
 }
 

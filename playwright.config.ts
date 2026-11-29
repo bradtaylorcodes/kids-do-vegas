@@ -5,12 +5,12 @@ const port = Number(process.env.PORT ?? 3000)
 const baseURL = `http://localhost:${port}`
 
 /**
- * End-to-end tests run against the app loaded with `pnpm seed` (see globalSetup).
+ * End-to-end tests run against the app loaded with `pnpm seed`. `pnpm test:e2e` seeds
+ * before running Playwright, because Playwright starts webServer before globalSetup.
  * Locally they reuse `pnpm dev` if it's running; in CI they run against the production build.
  */
 export default defineConfig({
   testDir: './tests/e2e',
-  globalSetup: './tests/e2e/global-setup.ts',
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 1 : undefined,
