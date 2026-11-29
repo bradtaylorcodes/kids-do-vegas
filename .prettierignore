@@ -1,0 +1,12 @@
+# Generated: written by Payload, pnpm or Next.js. Regenerate instead of formatting.
+src/migrations/
+src/payload-types.ts
+src/app/(payload)/admin/importMap.js
+pnpm-lock.yaml
+
+# Prose: Prettier pads Markdown tables, and `next dev` rewrites a block in AGENTS.md.
+*.md
+
+# Local only, not in git.
+learn/
+.claude/settings.local.json
