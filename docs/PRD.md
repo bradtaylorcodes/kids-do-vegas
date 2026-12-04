@@ -48,7 +48,7 @@ Items that may come later are tracked as [GitHub Issues](https://github.com/brad
 - Maps, map-based browsing, or distance search
 - Indoor/Outdoor filtering
 - Alerts about new matching Events
-- Collecting from social media, Eventbrite search, Nevada 211, or findhelp.org. Their terms, technical limits, or unstructured content rule them out. Social media Events are entered by hand (later through Quick Add), and Nevada 211 is pursued as a data partnership instead. Not planned.
+- Collecting from social media, Eventbrite search, Nevada 211, or findhelp.org. Their terms, technical limits, or unstructured content rule them out. For Nevada 211 it's technical limits: results are rendered by JavaScript from internal vendor endpoints, and robots.txt asks for a 10-minute crawl delay. Its published terms say nothing on the subject ([research](research/nevada-211.md)). Social media Events are entered by hand (later through Quick Add), and Nevada 211 is pursued as a data partnership instead. Not planned.
 - Ads, sponsorships, or any other way of making money. The site's value depends on trust and neutrality. Not planned unless running costs become a problem.
 - Booking or registering on the site (we link out)
 
