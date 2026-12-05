@@ -34,6 +34,17 @@ In local development and tests, Payload pushes schema changes to the database au
 
 Deploys run migrations and then the reference seed before building (`pnpm build:deploy`, set as Vercel's build command in `vercel.json`). The Docker image runs both on start, before `next start`.
 
+### Retiring a launch Area or Category
+
+The reference seed recreates any launch Area or Category whose slug is missing, so deleting one in the admin only lasts until the next deploy. To retire one for good:
+
+1. Remove its entry from `referenceAreas` or `referenceCategories` in `src/seed/reference.ts`, and deploy that change.
+2. Then delete the record in the production admin. Previews copy production's database, and `pnpm seed` rebuilds local and CI databases from the seed list, so neither brings it back.
+
+Do step 1 first: a deploy between the two steps would recreate the record.
+
+This is manual for now and should be automated later, for example by having the seed skip records the Editor has deleted.
+
 ### End-to-end testing tools
 
 Playwright MCP is configured in `.mcp.json` for checking the running app in a browser. It's pinned in `devDependencies` and runs headless Chromium with an in-memory profile, so no sign-in carries over between sessions. It uses a newer Playwright than the tests, so install its browser once with `pnpm exec playwright-mcp install-browser chromium`.
