@@ -10,7 +10,7 @@ Needs Node from `.nvmrc` and pnpm (pinned in `package.json`; `corepack enable` p
 cp .env.example .env    # first time only
 docker compose up -d    # local Postgres on :5432
 pnpm install
-pnpm seed               # reset the database and create the local Editor
+pnpm seed               # reset the database, load the reference seed, create the local Editor
 pnpm dev                # app on http://localhost:3000, admin at /admin
 ```
 
@@ -20,7 +20,8 @@ pnpm dev                # app on http://localhost:3000, admin at /admin
 | --- | --- |
 | `pnpm dev` | Start the app and admin locally. |
 | `pnpm create-editor` | Create the Editor in an empty database, e.g. production before launch. Needs `EDITOR_EMAIL` and `EDITOR_PASSWORD`. Never wipes anything; refuses if a user exists. |
-| `pnpm seed` | Drop the local database, rebuild the schema, and load the seed (the local Editor). |
+| `pnpm seed` | Drop the local database, rebuild the schema, and load the seed (the reference seed plus the local Editor). |
+| `pnpm seed:reference` | Create any missing launch Areas and Categories (`src/seed/reference.ts`). Matches by slug and never changes existing records, so it's safe to re-run. Runs on every deploy. |
 | `pnpm test` | Vitest integration tests against Payload's Local API and a real Postgres database (`kidsdovegas_test`, created automatically). Never mock the database. Run one file with `pnpm test tests/int/users.int.spec.ts`. |
 | `pnpm test:e2e` | Playwright end-to-end tests. Runs `pnpm seed` first, then uses your running `pnpm dev` or starts one. |
 | `pnpm verify` | Typecheck, lint, format check, `pnpm test`, and `pnpm test:e2e`. Run before calling work done. |
@@ -31,7 +32,7 @@ pnpm dev                # app on http://localhost:3000, admin at /admin
 
 In local development and tests, Payload pushes schema changes to the database automatically. Previews and production never push: they run the committed migrations in `src/migrations` on deploy ([ADR 0003](docs/adr/0003-preview-deployments-instead-of-staging.md)). After changing a collection's fields, run `pnpm migrate:create <name>` and commit the generated files. CI fails if the config has schema changes without a migration.
 
-Deploys run migrations before building (`pnpm build:deploy`, set as Vercel's build command in `vercel.json`). The Docker image runs them on start, before `next start`.
+Deploys run migrations and then the reference seed before building (`pnpm build:deploy`, set as Vercel's build command in `vercel.json`). The Docker image runs both on start, before `next start`.
 
 ### End-to-end testing tools
 

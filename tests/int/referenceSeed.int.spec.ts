@@ -1,0 +1,104 @@
+import type { Payload } from 'payload'
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+
+import { referenceAreas, referenceCategories, seedReference } from '../../src/seed/reference'
+import { clearCollection, getTestPayload } from '../helpers/payload'
+
+let payload: Payload
+
+beforeAll(async () => {
+  payload = await getTestPayload()
+})
+
+afterAll(async () => {
+  await payload.destroy()
+})
+
+beforeEach(async () => {
+  await clearCollection(payload, 'areas')
+  await clearCollection(payload, 'categories')
+})
+
+const snapshot = async () => {
+  const [areas, english, spanish] = await Promise.all([
+    payload.find({ collection: 'areas', pagination: false, sort: 'slug' }),
+    payload.find({ collection: 'categories', pagination: false, sort: 'slug', locale: 'en' }),
+    payload.find({ collection: 'categories', pagination: false, sort: 'slug', locale: 'es' }),
+  ])
+  return {
+    areas: areas.docs.map(({ id, name, slug }) => ({ id, name, slug })),
+    categories: english.docs.map(({ id, name, slug }, i) => ({
+      id,
+      slug,
+      en: name,
+      es: spanish.docs[i]?.name,
+    })),
+  }
+}
+
+describe('the reference seed', () => {
+  it('creates the launch Areas and Categories, with Spanish Category names', async () => {
+    await seedReference(payload)
+
+    const { areas, categories } = await snapshot()
+    expect(areas.map(({ name, slug }) => ({ name, slug }))).toEqual(
+      expect.arrayContaining(referenceAreas),
+    )
+    expect(areas).toHaveLength(referenceAreas.length)
+    expect(categories.map(({ slug, en, es }) => ({ slug, name: { en, es } }))).toEqual(
+      expect.arrayContaining(referenceCategories),
+    )
+    expect(categories).toHaveLength(referenceCategories.length)
+  })
+
+  it('leaves the same records when run twice', async () => {
+    await seedReference(payload)
+    const first = await snapshot()
+
+    await seedReference(payload)
+
+    expect(await snapshot()).toEqual(first)
+  })
+
+  it("matches records by slug and keeps the Editor's edits", async () => {
+    await seedReference(payload)
+    const [henderson] = (
+      await payload.find({ collection: 'areas', where: { slug: { equals: 'henderson' } } })
+    ).docs
+    await payload.update({
+      collection: 'areas',
+      id: henderson!.id,
+      data: { name: 'Henderson & Green Valley' },
+    })
+
+    await seedReference(payload)
+
+    const after = await payload.find({
+      collection: 'areas',
+      where: { slug: { equals: 'henderson' } },
+    })
+    expect(after.docs.map(({ id, name }) => ({ id, name }))).toEqual([
+      { id: henderson!.id, name: 'Henderson & Green Valley' },
+    ])
+  })
+
+  it('fills in a missing Spanish Category name', async () => {
+    await payload.create({
+      collection: 'categories',
+      data: { name: 'Libraries', slug: 'libraries' },
+      locale: 'en',
+    })
+
+    await seedReference(payload)
+
+    const [libraries] = (
+      await payload.find({
+        collection: 'categories',
+        where: { slug: { equals: 'libraries' } },
+        locale: 'es',
+        fallbackLocale: false,
+      })
+    ).docs
+    expect(libraries?.name).toBe('Bibliotecas')
+  })
+})
