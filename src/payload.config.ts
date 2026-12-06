@@ -5,6 +5,8 @@ import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 
+import { Areas } from './collections/Areas'
+import { Categories } from './collections/Categories'
 import { Users } from './collections/Users'
 import { shouldPushSchema } from './db'
 
@@ -18,7 +20,16 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users],
+  collections: [Users, Areas, Categories],
+  // Spanish is the only second language (PRD §6.2). Untranslated text falls back to English.
+  localization: {
+    locales: [
+      { code: 'en', label: 'English' },
+      { code: 'es', label: 'Español' },
+    ],
+    defaultLocale: 'en',
+    fallback: true,
+  },
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {

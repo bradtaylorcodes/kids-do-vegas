@@ -7,7 +7,7 @@ import {
 } from 'payload'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
-import { clearUsers, getTestPayload } from '../helpers/payload'
+import { clearCollection, getTestPayload } from '../helpers/payload'
 
 const editor = {
   email: 'editor@example.com',
@@ -26,7 +26,7 @@ afterAll(async () => {
 })
 
 beforeEach(async () => {
-  await clearUsers(payload)
+  await clearCollection(payload, 'users')
 })
 
 describe('creating users', () => {

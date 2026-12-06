@@ -1,5 +1,6 @@
 # Runs the app with `next start`, so it can be self-hosted off Vercel (ADR 0001).
-# Needs DATABASE_URL and PAYLOAD_SECRET at runtime. Committed migrations run on start.
+# Needs DATABASE_URL and PAYLOAD_SECRET at runtime. Committed migrations and the
+# reference seed (launch Areas and Categories) run on start.
 
 FROM node:24.22.3-alpine AS base
 RUN apk add --no-cache libc6-compat && corepack enable
@@ -22,4 +23,4 @@ COPY --from=builder --chown=nextjs:nodejs /app ./
 USER nextjs
 EXPOSE 3000
 # Call the binaries directly: the non-root user has no corepack cache for pnpm.
-CMD ["sh", "-c", "node_modules/.bin/payload migrate && node_modules/.bin/next start"]
+CMD ["sh", "-c", "node_modules/.bin/payload migrate && node_modules/.bin/payload run src/scripts/seedReference.ts && node_modules/.bin/next start"]
