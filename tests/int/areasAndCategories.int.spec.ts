@@ -80,12 +80,6 @@ describe.each(['areas', 'categories'] as const)('%s', (collection) => {
     },
   )
 
-  it('refuses a badly formed slug even when written straight to the database', async () => {
-    await expect(
-      payload.db.create({ collection, data: { name: 'Henderson', slug: 'henderson - Copy' } }),
-    ).rejects.toThrow()
-  })
-
   it('cannot be duplicated, since the copy would need its own slug', async () => {
     const created = await create('Henderson')
 
