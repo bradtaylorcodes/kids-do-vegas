@@ -2,19 +2,34 @@ import { sql, type PostgresAdapterArgs } from '@payloadcms/db-postgres'
 import { check } from '@payloadcms/db-postgres/drizzle/pg-core'
 import { ValidationError, type TextField } from 'payload'
 
-/** "Parks & Playgrounds" → "parks-playgrounds". Accents are dropped: "Niños" → "ninos". */
+/**
+ * Turns a name into a URL slug: "Parks & Playgrounds" → "parks-playgrounds",
+ * "Niños' Museum" → "ninos-museum".
+ */
 export const slugify = (value: string): string =>
   value
+    // Split each accented letter into the plain letter plus a separate accent mark: "ñ" → "n" + "~".
     .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '') // combining accents left by NFKD
+    // Delete those accent marks. U+0300–U+036F is the Unicode block of combining accents.
+    .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
+    // Delete apostrophes, straight or curly, so "Kid's" becomes "kids" rather than "kid-s".
     .replace(/['’]/g, '')
+    // Replace each run of anything other than a letter or digit with one hyphen:
+    // " & " in "parks & playgrounds" becomes "-".
     .replace(/[^a-z0-9]+/g, '-')
+    // Trim hyphens left at the start or end by leading or trailing punctuation: "-libraries-".
     .replace(/^-+|-+$/g, '')
 
-/** Lowercase words of letters and digits joined by single hyphens, as `slugify` produces. */
 type SchemaHook = NonNullable<PostgresAdapterArgs['afterSchemaInit']>[number]
 
+/**
+ * The shape `slugify` produces, checked by both Payload and Postgres: one or more lowercase
+ * letters or digits (`[a-z0-9]+`), then any number of groups of a hyphen followed by more
+ * letters or digits (`(-[a-z0-9]+)*`). `^` and `$` make it match the whole slug, so it can't
+ * start or end with a hyphen or have two in a row. "parks-playgrounds" passes;
+ * "Parks", "parks--playgrounds" and "henderson - Copy" don't.
+ */
 const slugFormat = '^[a-z0-9]+(-[a-z0-9]+)*$'
 
 const defaultLocale = (localization: false | { defaultLocale: string }) =>
