@@ -70,6 +70,29 @@ describe.each(['areas', 'categories'] as const)('%s', (collection) => {
     expect(created.slug).toBe('downtown-central')
   })
 
+  it.each(['parks/playgrounds', 'henderson - Copy', 'Henderson', '-henderson'])(
+    'refuses a slug given on create that is not a URL segment: %s',
+    async (slug) => {
+      await expect(create('Henderson', slug)).rejects.toMatchObject({
+        data: { errors: [{ path: 'slug' }] },
+      })
+      expect((await payload.count({ collection })).totalDocs).toBe(0)
+    },
+  )
+
+  it('refuses a badly formed slug even when written straight to the database', async () => {
+    await expect(
+      payload.db.create({ collection, data: { name: 'Henderson', slug: 'henderson - Copy' } }),
+    ).rejects.toThrow()
+  })
+
+  it('cannot be duplicated, since the copy would need its own slug', async () => {
+    const created = await create('Henderson')
+
+    await expect(payload.duplicate({ collection, id: created.id })).rejects.toThrow()
+    expect((await payload.count({ collection })).totalDocs).toBe(1)
+  })
+
   it('keeps the slug when the name changes', async () => {
     const created = await create('Libraries')
 
@@ -160,6 +183,19 @@ describe('translation', () => {
   it('refuses to create a Category in Spanish, so its slug comes from the English name', async () => {
     await expect(
       payload.create({ collection: 'categories', data: named('Bibliotecas'), locale: 'es' }),
+    ).rejects.toMatchObject({
+      data: { errors: [{ path: 'name', message: expect.stringMatching(/English/) }] },
+    })
+    expect((await payload.count({ collection: 'categories' })).totalDocs).toBe(0)
+  })
+
+  it('refuses to create a Category in Spanish even when the slug is given', async () => {
+    await expect(
+      payload.create({
+        collection: 'categories',
+        data: named('Bibliotecas', 'libraries'),
+        locale: 'es',
+      }),
     ).rejects.toMatchObject({
       data: { errors: [{ path: 'name', message: expect.stringMatching(/English/) }] },
     })

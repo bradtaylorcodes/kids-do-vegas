@@ -5,6 +5,8 @@ import { slugField } from '../fields/slug'
 
 export const Areas: CollectionConfig = {
   slug: 'areas',
+  // A copy would need its own slug, and there is no field to give it one.
+  disableDuplicate: true,
   admin: {
     useAsTitle: 'name',
     defaultColumns: ['name', 'slug'],

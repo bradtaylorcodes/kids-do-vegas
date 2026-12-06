@@ -8,6 +8,7 @@ import sharp from 'sharp'
 import { Areas } from './collections/Areas'
 import { Categories } from './collections/Categories'
 import { Users } from './collections/Users'
+import { slugFormatConstraints } from './fields/slug'
 import { shouldPushSchema } from './db'
 
 const filename = fileURLToPath(import.meta.url)
@@ -40,6 +41,7 @@ export default buildConfig({
       connectionString: process.env.DATABASE_URL || '',
     },
     push: shouldPushSchema(),
+    afterSchemaInit: [slugFormatConstraints([Areas.slug, Categories.slug])],
     migrationDir: path.resolve(dirname, 'migrations'),
   }),
   sharp,

@@ -1,3 +1,5 @@
+import { sql, type PostgresAdapterArgs } from '@payloadcms/db-postgres'
+import { check } from '@payloadcms/db-postgres/drizzle/pg-core'
 import { ValidationError, type TextField } from 'payload'
 
 /** "Parks & Playgrounds" → "parks-playgrounds". Accents are dropped: "Niños" → "ninos". */
@@ -10,6 +12,11 @@ export const slugify = (value: string): string =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
 
+/** Lowercase words of letters and digits joined by single hyphens, as `slugify` produces. */
+type SchemaHook = NonNullable<PostgresAdapterArgs['afterSchemaInit']>[number]
+
+const slugFormat = '^[a-z0-9]+(-[a-z0-9]+)*$'
+
 const defaultLocale = (localization: false | { defaultLocale: string }) =>
   localization ? localization.defaultLocale : undefined
 
@@ -20,6 +27,9 @@ const defaultLocale = (localization: false | { defaultLocale: string }) =>
  *
  * When `name` is translated, a record must be created in English, or the slug would come
  * from the Spanish name for good.
+ *
+ * Collections using it should set `disableDuplicate`, since a copy can't reuse the slug, and
+ * list their table in `slugFormatConstraints`.
  */
 export const slugField = (): TextField => ({
   name: 'slug',
@@ -32,12 +42,18 @@ export const slugField = (): TextField => ({
     readOnly: true,
     description: 'Generated from the English name. It stays the same when the name changes.',
   },
+  validate: (value: null | string | undefined) => {
+    if (!value) return 'A slug is required.'
+    return (
+      new RegExp(slugFormat).test(value) ||
+      'Use lowercase letters, numbers and single hyphens, like "parks-playgrounds".'
+    )
+  },
   hooks: {
     beforeValidate: [
       ({ collection, operation, value, data, originalDoc, req }) => {
         // On update, keep the stored slug, whatever the write path sends.
         if (operation === 'update') return originalDoc?.slug ?? value
-        if (value) return value
 
         const nameField = collection?.fields.find((f) => 'name' in f && f.name === 'name')
         const nameIsTranslated = Boolean(
@@ -55,8 +71,30 @@ export const slugField = (): TextField => ({
             ],
           })
         }
+        if (value) return value
         return typeof data?.name === 'string' ? slugify(data.name) : value
       },
     ],
   },
 })
+
+/**
+ * Adds a Postgres check that each listed table's `slug` has the format `slugify` produces, so
+ * writes that skip Payload's validation (seeds, `payload.db`, SQL) can't store a bad URL.
+ */
+export const slugFormatConstraints =
+  (tables: string[]): SchemaHook =>
+  ({ schema, extendTable }) => {
+    for (const name of tables) {
+      extendTable({
+        table: schema.tables[name],
+        extraConfig: (table) => ({
+          slugFormat: check(
+            `${name}_slug_format`,
+            sql`${table.slug} ~ ${sql.raw(`'${slugFormat}'`)}`,
+          ),
+        }),
+      })
+    }
+    return schema
+  }

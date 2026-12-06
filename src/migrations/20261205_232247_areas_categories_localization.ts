@@ -44,19 +44,17 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
 
 export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {
   await db.execute(sql`
-   ALTER TABLE "areas" DISABLE ROW LEVEL SECURITY;
+   ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_areas_fk";
+  ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_categories_fk";
+  DROP INDEX "payload_locked_documents_rels_areas_id_idx";
+  DROP INDEX "payload_locked_documents_rels_categories_id_idx";
+  ALTER TABLE "payload_locked_documents_rels" DROP COLUMN "areas_id";
+  ALTER TABLE "payload_locked_documents_rels" DROP COLUMN "categories_id";
+  ALTER TABLE "areas" DISABLE ROW LEVEL SECURITY;
   ALTER TABLE "categories" DISABLE ROW LEVEL SECURITY;
   ALTER TABLE "categories_locales" DISABLE ROW LEVEL SECURITY;
   DROP TABLE "areas" CASCADE;
   DROP TABLE "categories" CASCADE;
   DROP TABLE "categories_locales" CASCADE;
-  ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_areas_fk";
-  
-  ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_categories_fk";
-  
-  DROP INDEX "payload_locked_documents_rels_areas_id_idx";
-  DROP INDEX "payload_locked_documents_rels_categories_id_idx";
-  ALTER TABLE "payload_locked_documents_rels" DROP COLUMN "areas_id";
-  ALTER TABLE "payload_locked_documents_rels" DROP COLUMN "categories_id";
   DROP TYPE "public"."_locales";`)
 }
