@@ -13,7 +13,7 @@ export const referenceAreas = [
   { slug: 'day-trips', name: 'Day Trips' },
 ]
 
-/** The launch Categories (PRD §8), with their Spanish names. */
+/** The launch Categories (PRD §10), with their Spanish names. */
 export const referenceCategories = [
   {
     slug: 'parks-playgrounds',
@@ -26,10 +26,11 @@ export const referenceCategories = [
   },
   { slug: 'indoor-play', name: { en: 'Indoor Play', es: 'Juegos bajo techo' } },
   { slug: 'sports-swim', name: { en: 'Sports & Swim', es: 'Deportes y natación' } },
+  { slug: 'music-arts', name: { en: 'Music & Arts', es: 'Música y artes' } },
   { slug: 'healthcare', name: { en: 'Healthcare', es: 'Salud' } },
   {
-    slug: 'food-assistance',
-    name: { en: 'Food Assistance', es: 'Asistencia alimentaria' },
+    slug: 'family-assistance',
+    name: { en: 'Family Assistance', es: 'Ayuda para familias' },
   },
   {
     slug: 'childcare-education',
