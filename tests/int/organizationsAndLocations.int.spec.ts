@@ -226,6 +226,17 @@ describe('locations', () => {
     expect(found.directions).toBe(moved.directions)
   })
 
+  it('has a Directions link even when a query selects only that field', async () => {
+    const created = await payload.create({ collection: 'locations', data: library() })
+
+    const found = await payload.findByID({
+      collection: 'locations',
+      id: created.id,
+      select: { directions: true },
+    })
+    expect(found.directions).toBe(directionsUrl(library().address))
+  })
+
   it('does not store a Directions link given by a write', async () => {
     const created = await payload.create({
       collection: 'locations',

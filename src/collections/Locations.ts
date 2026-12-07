@@ -15,6 +15,8 @@ export const Locations: CollectionConfig = {
     useAsTitle: 'name',
     defaultColumns: ['name', 'address', 'area'],
   },
+  // The Directions link is derived from the address, so load it even when a query omits it.
+  forceSelect: { address: true },
   access: {
     read: () => true,
     create: isEditor,
