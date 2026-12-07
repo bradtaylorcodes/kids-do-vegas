@@ -9,8 +9,10 @@ import { Areas } from './collections/Areas'
 import { Categories } from './collections/Categories'
 import { Locations } from './collections/Locations'
 import { Organizations } from './collections/Organizations'
+import { Resources } from './collections/Resources'
 import { Users } from './collections/Users'
 import { shouldPushSchema } from './db'
+import { listingConstraints } from './fields/listingConstraints'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -22,7 +24,7 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Areas, Categories, Organizations, Locations],
+  collections: [Users, Areas, Categories, Organizations, Locations, Resources],
   // Spanish is the only second language (PRD §6.2). Untranslated text falls back to English.
   localization: {
     locales: [
@@ -43,6 +45,7 @@ export default buildConfig({
     },
     push: shouldPushSchema(),
     migrationDir: path.resolve(dirname, 'migrations'),
+    afterSchemaInit: [listingConstraints([Resources.slug])],
   }),
   sharp,
   plugins: [],

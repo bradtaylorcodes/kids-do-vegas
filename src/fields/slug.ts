@@ -32,16 +32,17 @@ const defaultLocale = (localization: false | { defaultLocale: string }) =>
   localization ? localization.defaultLocale : undefined
 
 /**
- * A URL slug shared by both languages. It is generated from the English `name` when a record
- * is created (unless one is given) and never changes after that, so published URLs keep
- * working when the name is edited. Postgres enforces that it is unique.
+ * A URL slug shared by both languages. It is generated from the English `from` field (`name`
+ * unless given) when a record is created (unless a slug is given) and never changes after that,
+ * so published URLs keep working when the name or title is edited. Postgres enforces that it
+ * is unique.
  *
- * When `name` is translated, a record must be created in English, or the slug would come
- * from the Spanish name for good.
+ * When the `from` field is translated, a record must be created in English, or the slug would
+ * come from the Spanish text for good.
  *
  * Collections using it should set `disableDuplicate`, since a copy can't reuse the slug.
  */
-export const slugField = (): TextField => ({
+export const slugField = ({ from = 'name' }: { from?: string } = {}): TextField => ({
   name: 'slug',
   type: 'text',
   required: true,
@@ -50,7 +51,7 @@ export const slugField = (): TextField => ({
   admin: {
     position: 'sidebar',
     readOnly: true,
-    description: 'Generated from the English name. It stays the same when the name changes.',
+    description: `Generated from the English ${from}. It stays the same when the ${from} changes.`,
   },
   validate: (value: null | string | undefined) => {
     if (!value) return 'A slug is required.'
@@ -63,26 +64,37 @@ export const slugField = (): TextField => ({
     beforeValidate: [
       ({ collection, operation, value, data, originalDoc, req }) => {
         // On update, keep the stored slug, whatever the write path sends.
-        if (operation === 'update') return originalDoc?.slug ?? value
+        if (operation === 'update' && originalDoc?.slug) return originalDoc.slug
 
-        const nameField = collection?.fields.find((f) => 'name' in f && f.name === 'name')
-        const nameIsTranslated = Boolean(
-          nameField && 'localized' in nameField && nameField.localized,
+        const sourceField = collection?.fields.find((f) => 'name' in f && f.name === from)
+        const sourceIsTranslated = Boolean(
+          sourceField && 'localized' in sourceField && sourceField.localized,
         )
-        if (
-          nameIsTranslated &&
-          req.locale &&
+        const inOtherLanguage =
+          sourceIsTranslated &&
+          Boolean(req.locale) &&
           req.locale !== defaultLocale(req.payload.config.localization)
-        ) {
+        if (operation === 'update') {
+          // A draft saved before it had a title has no slug yet: generate it on the first
+          // English save, so it comes from the English text.
+          if (inOtherLanguage) return value
+          const source: unknown = data?.[from] ?? originalDoc?.[from]
+          return typeof source === 'string' ? slugify(source) || value : value
+        }
+        if (inOtherLanguage) {
           throw new ValidationError({
             collection: collection?.slug,
             errors: [
-              { path: 'name', message: 'Create this in English first, then add the Spanish name.' },
+              {
+                path: from,
+                message: `Create this in English first, then add the Spanish ${from}.`,
+              },
             ],
           })
         }
         if (value) return value
-        return typeof data?.name === 'string' ? slugify(data.name) : value
+        const source: unknown = data?.[from]
+        return typeof source === 'string' ? slugify(source) : value
       },
     ],
   },
