@@ -7,6 +7,10 @@ const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
 
 const nextConfig: NextConfig = {
+  // withPayload only keeps Payload external in development. Bundled into each route in
+  // production, the admin and the API get separate copies of Payload's error classes, so
+  // API validation errors lose their field details and the admin can't mark the field.
+  serverExternalPackages: ['payload'],
   webpack: (webpackConfig) => {
     webpackConfig.resolve.extensionAlias = {
       '.cjs': ['.cts', '.cjs'],
