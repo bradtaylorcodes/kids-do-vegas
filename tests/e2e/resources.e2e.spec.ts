@@ -27,7 +27,7 @@ test('the Editor can create a Resource as a draft, then publish it', async ({ pa
 
   await page.fill('#field-ageRange__min', '3')
   await page.fill('#field-ageRange__max', '12')
-  await choose(page, page.locator('#field-costTier'), 'low', 'Low Cost')
+  await choose(page, page.locator('#field-costTier'), 'paid', 'Paid')
   await choose(page, page.locator('#field-category'), 'parks', 'Parks & Playgrounds')
   await choose(page, page.locator('#field-locations'), 'cornerstone', 'Cornerstone Park')
   await page.click('#action-save')

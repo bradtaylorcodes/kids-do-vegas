@@ -9,7 +9,6 @@ export const oldestAge = 18
 
 export const costTiers = [
   { label: 'Free', value: 'free' },
-  { label: 'Low Cost', value: 'low-cost' },
   { label: 'Paid', value: 'paid' },
 ] as const
 

@@ -1,4 +1,4 @@
-import { ValidationError, type TextField } from 'payload'
+import { ValidationError, type CollectionSlug, type PayloadRequest, type TextField } from 'payload'
 
 /**
  * Turns a name into a URL slug: "Parks & Playgrounds" → "parks-playgrounds",
@@ -32,10 +32,28 @@ const defaultLocale = (localization: false | { defaultLocale: string }) =>
   localization ? localization.defaultLocale : undefined
 
 /**
+ * Whether any revision of the record was ever published. Saving a draft only adds a revision,
+ * so the revisions, not the record's current status, say whether its URL has gone live.
+ */
+const hasBeenPublished = async (
+  req: PayloadRequest,
+  collection: CollectionSlug,
+  id: number | string,
+): Promise<boolean> => {
+  const { totalDocs } = await req.payload.countVersions({
+    collection,
+    where: { parent: { equals: id }, 'version._status': { equals: 'published' } },
+    req,
+  })
+  return totalDocs > 0
+}
+
+/**
  * A URL slug shared by both languages. It is generated from the English `from` field (`name`
- * unless given) when a record is created (unless a slug is given) and never changes after that,
- * so published URLs keep working when the name or title is edited. Postgres enforces that it
- * is unique.
+ * unless given) when a record is created (unless a slug is given). In a collection with drafts,
+ * it follows the English `from` field until the record is first published. After that it never
+ * changes, so published URLs keep working when the name or title is edited. Postgres enforces
+ * that it is unique.
  *
  * When the `from` field is translated, a record must be created in English, or the slug would
  * come from the Spanish text for good.
@@ -51,7 +69,7 @@ export const slugField = ({ from = 'name' }: { from?: string } = {}): TextField 
   admin: {
     position: 'sidebar',
     readOnly: true,
-    description: `Generated from the English ${from}. It stays the same when the ${from} changes.`,
+    description: `Generated from the English ${from}. Once published, it stays the same when the ${from} changes.`,
   },
   validate: (value: null | string | undefined) => {
     if (!value) return 'A slug is required.'
@@ -62,10 +80,7 @@ export const slugField = ({ from = 'name' }: { from?: string } = {}): TextField 
   },
   hooks: {
     beforeValidate: [
-      ({ collection, operation, value, data, originalDoc, req }) => {
-        // On update, keep the stored slug, whatever the write path sends.
-        if (operation === 'update' && originalDoc?.slug) return originalDoc.slug
-
+      async ({ collection, operation, value, data, originalDoc, req }) => {
         const sourceField = collection?.fields.find((f) => 'name' in f && f.name === from)
         const sourceIsTranslated = Boolean(
           sourceField && 'localized' in sourceField && sourceField.localized,
@@ -74,6 +89,18 @@ export const slugField = ({ from = 'name' }: { from?: string } = {}): TextField 
           sourceIsTranslated &&
           Boolean(req.locale) &&
           req.locale !== defaultLocale(req.payload.config.localization)
+
+        if (operation === 'update' && originalDoc?.slug) {
+          // Keep the stored slug, whatever the write path sends, unless the record is a draft
+          // that has never been published: its URL isn't live yet, so it follows the title.
+          const followsTitle =
+            !inOtherLanguage &&
+            Boolean(collection?.versions?.drafts) &&
+            !(await hasBeenPublished(req, collection!.slug, originalDoc.id))
+          if (!followsTitle) return originalDoc.slug
+          const source: unknown = data?.[from]
+          return typeof source === 'string' && slugify(source) ? slugify(source) : originalDoc.slug
+        }
 
         if (operation === 'create') {
           if (inOtherLanguage) {
@@ -93,7 +120,7 @@ export const slugField = ({ from = 'name' }: { from?: string } = {}): TextField 
           // saved in English, so it comes from the English text.
           return null
         }
-        // Creating without a slug, or the first English save of a draft that has none yet.
+        // Creating without a slug, or an English save of a draft that has none yet.
         const source: unknown = data?.[from] ?? originalDoc?.[from]
         return typeof source === 'string' && slugify(source) ? slugify(source) : value
       },

@@ -2643,7 +2643,6 @@
       "schema": "public",
       "values": [
         "free",
-        "low-cost",
         "paid"
       ]
     },
@@ -2668,7 +2667,6 @@
       "schema": "public",
       "values": [
         "free",
-        "low-cost",
         "paid"
       ]
     },

@@ -219,7 +219,7 @@ export const sampleResources: SampleResource[] = [
     category: 'sports-swim',
     locations: ['Pavilion Center Pool'],
     ageRange: { min: 0, max: 18 },
-    costTier: 'low-cost',
+    costTier: 'paid',
     phone: '702-555-0105',
   },
   {
@@ -233,7 +233,7 @@ export const sampleResources: SampleResource[] = [
     organization: 'Las Vegas-Clark County Library District',
     locations: ['Clark County Library'],
     ageRange: { min: 13, max: 18 },
-    costTier: 'low-cost',
+    costTier: 'free',
   },
 ]
 

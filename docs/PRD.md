@@ -171,7 +171,7 @@ These are the conceptual fields; the definitions live in the [Glossary](../GLOSS
 | Title, description | Translatable |
 | Slug | Shared by both languages. Events add their date (`baby-storytime-2026-12-03`), with a numeric suffix for duplicates on the same day |
 | Age Range (min, max) | Integers 0–18; required |
-| Cost Tier | Free / Low Cost / Paid; required |
+| Cost Tier | Free / Paid; required |
 | Price Note | Optional, translatable |
 | Organization | Optional link |
 | Source | Hand-entered, or the Collector name + the Source's ID + the Source URL |

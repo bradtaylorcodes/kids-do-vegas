@@ -104,10 +104,10 @@ describe('resources', () => {
     const updated = await payload.update({
       collection: 'resources',
       id: created.id,
-      data: { costTier: 'low-cost' },
+      data: { costTier: 'paid' },
       ...asEditor(),
     })
-    expect(updated.costTier).toBe('low-cost')
+    expect(updated.costTier).toBe('paid')
 
     const list = await payload.find({ collection: 'resources', ...asEditor() })
     expect(list.docs.map((doc) => doc.title)).toEqual(['Cornerstone Park'])
@@ -256,8 +256,8 @@ describe('the Cost Tier', () => {
     expect((await payload.count({ collection: 'resources' })).totalDocs).toBe(0)
   })
 
-  it('is one of Free, Low Cost, or Paid', async () => {
-    for (const costTier of ['free', 'low-cost', 'paid'] as const) {
+  it('is either Free or Paid', async () => {
+    for (const costTier of ['free', 'paid'] as const) {
       await create(park({ title: `Park ${costTier}`, costTier }))
     }
     await expect(create(park({ costTier: 'cheap' as Resource['costTier'] }))).rejects.toMatchObject(
@@ -346,6 +346,60 @@ describe('the slug', () => {
       data: { title: 'Cornerstone Park and Lake', slug: 'something-else' },
     })
     expect(renamed.slug).toBe('cornerstone-park')
+  })
+
+  it('follows the title while the Resource is a draft that has never been published', async () => {
+    const draft = await create({ title: 'Cornerstone Prak', _status: 'draft' }, { draft: true })
+    expect(draft.slug).toBe('cornerstone-prak')
+
+    const fixed = await payload.update({
+      collection: 'resources',
+      id: draft.id,
+      data: { title: 'Cornerstone Park', _status: 'draft' },
+      draft: true,
+    })
+    expect(fixed.slug).toBe('cornerstone-park')
+
+    const published = await payload.update({
+      collection: 'resources',
+      id: draft.id,
+      data: park({ title: 'Cornerstone Park and Lake' }) as Resource,
+    })
+    expect(published.slug).toBe('cornerstone-park-and-lake')
+  })
+
+  it('stays the same in a draft, and after unpublishing, once it has been published', async () => {
+    const created = await create(park())
+
+    const draft = await payload.update({
+      collection: 'resources',
+      id: created.id,
+      data: { title: 'Cornerstone Park and Lake', _status: 'draft' },
+      draft: true,
+    })
+    expect(draft.slug).toBe('cornerstone-park')
+
+    await payload.update({ collection: 'resources', id: created.id, data: { _status: 'draft' } })
+    const renamed = await payload.update({
+      collection: 'resources',
+      id: created.id,
+      data: { title: 'Lake Park', _status: 'draft' },
+      draft: true,
+    })
+    expect(renamed.slug).toBe('cornerstone-park')
+  })
+
+  it('keeps a draft slug when the draft is saved in Spanish', async () => {
+    const draft = await create({ title: 'Cornerstone Park', _status: 'draft' }, { draft: true })
+
+    const spanish = await payload.update({
+      collection: 'resources',
+      id: draft.id,
+      data: { title: 'Parque Cornerstone', _status: 'draft' },
+      draft: true,
+      locale: 'es',
+    })
+    expect(spanish.slug).toBe('cornerstone-park')
   })
 
   it('is generated when a draft saved without a title gets one', async () => {

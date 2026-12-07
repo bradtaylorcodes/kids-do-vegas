@@ -41,7 +41,7 @@ _Avoid_: Type, tag
 ### Cost
 
 **Cost Tier**:
-How much a Listing costs, as one of Free, Low Cost, or Paid. Free is a top-level filter.
+How much a Listing costs, as either Free or Paid. Free is a top-level filter.
 _Avoid_: Price level, pricing
 
 **Price Note**:

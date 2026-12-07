@@ -2,10 +2,10 @@ import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-postgres'
 
 export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   await db.execute(sql`
-   CREATE TYPE "public"."enum_resources_cost_tier" AS ENUM('free', 'low-cost', 'paid');
+   CREATE TYPE "public"."enum_resources_cost_tier" AS ENUM('free', 'paid');
   CREATE TYPE "public"."enum_resources_source_kind" AS ENUM('hand-entered', 'collected');
   CREATE TYPE "public"."enum_resources_status" AS ENUM('draft', 'published');
-  CREATE TYPE "public"."enum__resources_v_version_cost_tier" AS ENUM('free', 'low-cost', 'paid');
+  CREATE TYPE "public"."enum__resources_v_version_cost_tier" AS ENUM('free', 'paid');
   CREATE TYPE "public"."enum__resources_v_version_source_kind" AS ENUM('hand-entered', 'collected');
   CREATE TYPE "public"."enum__resources_v_version_status" AS ENUM('draft', 'published');
   CREATE TYPE "public"."enum__resources_v_published_locale" AS ENUM('en', 'es');

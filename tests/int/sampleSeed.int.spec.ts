@@ -82,11 +82,7 @@ describe('the sample seed', () => {
     expect(docs.some((doc) => (doc.locations ?? []).length > 1)).toBe(true)
     expect(docs.some(({ ageRange }) => ageRange.min === 0 && ageRange.max === 18)).toBe(true)
     expect(docs.some(({ ageRange }) => ageRange.min > 0 || ageRange.max < 18)).toBe(true)
-    expect([...new Set(docs.map((doc) => doc.costTier))].sort()).toEqual([
-      'free',
-      'low-cost',
-      'paid',
-    ])
+    expect([...new Set(docs.map((doc) => doc.costTier))].sort()).toEqual(['free', 'paid'])
     // Some have Spanish titles, and some are English only.
     expect(docs.some((doc) => doc.title)).toBe(true)
     expect(docs.some((doc) => !doc.title)).toBe(true)

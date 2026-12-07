@@ -160,7 +160,7 @@ export interface Area {
   id: number;
   name: string;
   /**
-   * Generated from the English name. It stays the same when the name changes.
+   * Generated from the English name. Once published, it stays the same when the name changes.
    */
   slug: string;
   updatedAt: string;
@@ -174,7 +174,7 @@ export interface Category {
   id: number;
   name: string;
   /**
-   * Generated from the English name. It stays the same when the name changes.
+   * Generated from the English name. Once published, it stays the same when the name changes.
    */
   slug: string;
   updatedAt: string;
@@ -221,7 +221,7 @@ export interface Resource {
   title: string;
   description?: string | null;
   /**
-   * Generated from the English title. It stays the same when the title changes.
+   * Generated from the English title. Once published, it stays the same when the title changes.
    */
   slug: string;
   /**
@@ -231,7 +231,7 @@ export interface Resource {
     min: number;
     max: number;
   };
-  costTier: 'free' | 'low-cost' | 'paid';
+  costTier: 'free' | 'paid';
   /**
    * Price details, like "$5 per child, under 2 free".
    */
