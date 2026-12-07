@@ -1,13 +1,21 @@
 import { defineConfig, devices } from '@playwright/test'
 import 'dotenv/config'
 
+import { detectWorktree, refuseUninitialisedWorktree } from './src/worktree/worktree'
+
+const worktree = detectWorktree()
+const refusal = refuseUninitialisedWorktree(worktree, process.env)
+if (refusal) throw new Error(refusal)
+
 const port = Number(process.env.PORT ?? 3000)
 const baseURL = `http://localhost:${port}`
 
 /**
  * End-to-end tests run against the app loaded with `pnpm seed`. `pnpm test:e2e` seeds
  * before running Playwright, because Playwright starts webServer before globalSetup.
- * Locally they reuse `pnpm dev` if it's running; in CI they run against the production build.
+ * In the main checkout they reuse `pnpm dev` if it's running; in a linked git worktree they
+ * always start their own on the worktree's PORT, so they never test another agent's server.
+ * In CI they run against the production build.
  */
 export default defineConfig({
   testDir: './tests/e2e',
@@ -30,7 +38,7 @@ export default defineConfig({
   webServer: {
     command: process.env.CI ? 'pnpm start' : 'pnpm dev',
     url: baseURL,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: !process.env.CI && !worktree.linked,
     timeout: 180_000,
   },
 })
