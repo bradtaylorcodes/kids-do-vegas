@@ -1,6 +1,13 @@
+// Load .env before reading TEST_DATABASE_URL below. Values set in the shell (as in CI) win.
+import 'dotenv/config'
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import tsconfigPaths from 'vite-tsconfig-paths'
+
+import { detectWorktree, refuseUninitialisedWorktree } from './src/worktree/worktree'
+
+const refusal = refuseUninitialisedWorktree(detectWorktree(), process.env)
+if (refusal) throw new Error(refusal)
 
 export default defineConfig({
   plugins: [tsconfigPaths(), react()],
