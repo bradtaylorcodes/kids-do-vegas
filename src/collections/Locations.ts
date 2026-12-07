@@ -1,0 +1,71 @@
+import type { CollectionConfig } from 'payload'
+
+import { isEditor } from '../access/isEditor'
+
+/**
+ * A Google Maps directions link to an address. It opens the Maps app on phones and
+ * the website elsewhere, and asks for the starting point there.
+ */
+export const directionsUrl = (address: string): string =>
+  `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`
+
+export const Locations: CollectionConfig = {
+  slug: 'locations',
+  admin: {
+    useAsTitle: 'name',
+    defaultColumns: ['name', 'address', 'area'],
+  },
+  access: {
+    read: () => true,
+    create: isEditor,
+    update: isEditor,
+    delete: isEditor,
+  },
+  fields: [
+    {
+      // Location names and addresses are not translated.
+      name: 'name',
+      type: 'text',
+      required: true,
+    },
+    {
+      name: 'address',
+      label: 'Street address',
+      type: 'text',
+      required: true,
+      hooks: {
+        // Trimmed, so an address of only spaces counts as missing.
+        beforeValidate: [({ value }) => (typeof value === 'string' ? value.trim() : value)],
+      },
+      admin: {
+        description: 'The full address, like "1401 E Flamingo Rd, Las Vegas, NV 89119".',
+      },
+    },
+    {
+      // A relationship picker searches its options as the Editor types.
+      name: 'area',
+      type: 'relationship',
+      relationTo: 'areas',
+      required: true,
+    },
+    {
+      // Derived from the address whenever the Location is read, so it is never stale.
+      name: 'directions',
+      label: 'Directions link',
+      type: 'text',
+      virtual: true,
+      admin: {
+        readOnly: true,
+        description: 'Built from the street address. It appears once the Location is saved.',
+      },
+      hooks: {
+        afterRead: [
+          ({ siblingData }) =>
+            typeof siblingData?.address === 'string' && siblingData.address.trim()
+              ? directionsUrl(siblingData.address)
+              : undefined,
+        ],
+      },
+    },
+  ],
+}

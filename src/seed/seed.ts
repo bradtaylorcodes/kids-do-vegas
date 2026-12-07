@@ -2,10 +2,12 @@ import type { Payload } from 'payload'
 
 import { localEditor } from './localEditor'
 import { seedReference } from './reference'
+import { seedSample } from './sample'
 
-/** Fills an empty database with local development data. Later tickets add sample data here. */
+/** Fills an empty database with local development data. Later tickets add more sample data. */
 export const seed = async (payload: Payload): Promise<void> => {
   await seedReference(payload)
+  await seedSample(payload)
   await payload.create({
     collection: 'users',
     data: { ...localEditor, role: 'editor' },
