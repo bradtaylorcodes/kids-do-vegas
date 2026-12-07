@@ -26,10 +26,11 @@ export const referenceCategories = [
   },
   { slug: 'indoor-play', name: { en: 'Indoor Play', es: 'Juegos bajo techo' } },
   { slug: 'sports-swim', name: { en: 'Sports & Swim', es: 'Deportes y natación' } },
+  { slug: 'music-arts', name: { en: 'Music & Arts', es: 'Música y artes' } },
   { slug: 'healthcare', name: { en: 'Healthcare', es: 'Salud' } },
   {
-    slug: 'food-assistance',
-    name: { en: 'Food Assistance', es: 'Asistencia alimentaria' },
+    slug: 'social-services',
+    name: { en: 'Social Services', es: 'Servicios sociales' },
   },
   {
     slug: 'childcare-education',

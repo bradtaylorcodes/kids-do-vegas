@@ -35,7 +35,7 @@ An offering with a defined run that requires registration, such as an 8-week swi
 _Avoid_: Class, camp, course (these are kinds of Program, not separate concepts)
 
 **Category**:
-The kind of Resource, such as Parks, Museums, Healthcare, or Food Assistance, used for browsing.
+The kind of Resource, such as Parks, Museums, Healthcare, or Social Services, used for browsing.
 _Avoid_: Type, tag
 
 ### Cost
