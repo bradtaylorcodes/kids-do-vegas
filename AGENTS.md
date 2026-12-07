@@ -27,6 +27,12 @@ pnpm dev                # app on http://localhost:3000, admin at /admin
 | `pnpm verify` | Typecheck, lint, format check, `pnpm test`, and `pnpm test:e2e`. Run before calling work done. |
 | `pnpm typecheck` / `pnpm lint` / `pnpm format:check` | Individually. Generated files (migrations, `payload-types.ts`) are excluded in `.prettierignore`. |
 | `pnpm generate:types` / `pnpm generate:importmap` | Regenerate `src/payload-types.ts` and the admin import map after changing collections or admin components. |
+| `pnpm worktree:init` | In a linked git worktree: write its `.env` with its own databases, dev server port and `PAYLOAD_SECRET`, then `pnpm install`. Safe to re-run; keeps the port and secret. |
+| `pnpm worktree:clean` | In a linked git worktree: drop its two databases. Local databases only. |
+
+### Working in a worktree
+
+Each linked git worktree (`git worktree add`) needs its own databases and port, so agents in parallel worktrees never wipe each other's data or test each other's dev server. Run `pnpm worktree:init` first: until then `pnpm test`, `pnpm test:e2e` and `pnpm seed` refuse to run there. Run `pnpm worktree:clean` before `git worktree remove`. In a worktree, `pnpm test:e2e` always starts its own dev server on the worktree's `PORT`; a hand-run `pnpm dev` ignores `PORT` in `.env`, so start it with `PORT=<port> pnpm dev`.
 
 ### Schema changes and migrations
 
