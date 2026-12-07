@@ -7,6 +7,8 @@ import sharp from 'sharp'
 
 import { Areas } from './collections/Areas'
 import { Categories } from './collections/Categories'
+import { Locations } from './collections/Locations'
+import { Organizations } from './collections/Organizations'
 import { Users } from './collections/Users'
 import { shouldPushSchema } from './db'
 
@@ -20,7 +22,7 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Areas, Categories],
+  collections: [Users, Areas, Categories, Organizations, Locations],
   // Spanish is the only second language (PRD §6.2). Untranslated text falls back to English.
   localization: {
     locales: [

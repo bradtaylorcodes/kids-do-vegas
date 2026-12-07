@@ -1,6 +1,7 @@
 import * as migration_20261126_025651_initial from './20261126_025651_initial';
 import * as migration_20261128_231617_editor_role_single_account from './20261128_231617_editor_role_single_account';
 import * as migration_20261205_232247_areas_categories_localization from './20261205_232247_areas_categories_localization';
+import * as migration_20261207_011958_organizations_locations from './20261207_011958_organizations_locations';
 
 export const migrations = [
   {
@@ -17,5 +18,10 @@ export const migrations = [
     up: migration_20261205_232247_areas_categories_localization.up,
     down: migration_20261205_232247_areas_categories_localization.down,
     name: '20261205_232247_areas_categories_localization',
+  },
+  {
+    up: migration_20261207_011958_organizations_locations.up,
+    down: migration_20261207_011958_organizations_locations.down,
+    name: '20261207_011958_organizations_locations'
   },
 ];
