@@ -69,7 +69,7 @@ Items that may come later are tracked as [GitHub Issues](https://github.com/brad
 2. As a parent, I want to filter Events and Resources by **Age Group**, so I only see things that suit my kids.
 3. As a parent, I want to filter by **Free**, so I can find things that fit my budget.
 4. As a parent, I want to filter by **Area**, so I see things near me.
-5. As a parent, I want to browse **Resources by Category** (for example Social Services or Healthcare), so I can find ongoing help.
+5. As a parent, I want to browse **Resources by Category** (for example Family Assistance or Healthcare), so I can find ongoing help.
 6. As a parent, I want to see **Regulars** (storytime, open swim) separately, so I know the weekly options without them burying special events.
 7. As a parent, I want to **search** by keyword, so I can find something specific without browsing.
 8. As a parent, I want a **Directions** link for each Location, so I can get there from my phone.
@@ -229,7 +229,7 @@ One Next.js app with Payload CMS v3 inside it (TypeScript, Postgres). See [ADR 0
 
 ## 10. Launch criteria
 
-- [ ] About **40 published Resources** spread across every Area and every launch Category: Parks & Playgrounds, Libraries, Museums & Attractions, Indoor Play, Sports & Swim, Music & Arts, Healthcare, Social Services, Childcare & Education.
+- [ ] About **40 published Resources** spread across every Area and every launch Category: Parks & Playgrounds, Libraries, Museums & Attractions, Indoor Play, Sports & Swim, Music & Arts, Healthcare, Family Assistance, Childcare & Education.
 - [ ] The library Collector has run successfully for **7 days in a row**, and the calendar shows at least 2 weeks of Events.
 - [ ] Every published Listing has a **Spanish translation**.
 - [ ] Site search returns results in both languages.
@@ -275,7 +275,7 @@ Tracked as [GitHub Issues](https://github.com/bradtaylorcodes/kids-do-vegas/issu
 | Hand-entered Resources go stale | High | Medium | The Last Verified date shown to visitors and Problem Reports; the Needs Verification view ([#1](https://github.com/bradtaylorcodes/kids-do-vegas/issues/1)) is the first post-v1 priority |
 | Payload v3 → v4 upgrade effort | High (v4 is in beta) | Medium | Stay on v3 stable; plan the upgrade once v4 is stable |
 | Scope creeps back in before launch | Medium | Medium | v1 is an MVP; new ideas become GitHub Issues |
-| Automatic Spanish translations are wrong, including on Healthcare or Social Services Resources | Medium | Medium | The "Automatically translated" note, Problem Reports, and the editor can fix any translation; a review queue is an Idea ([#14](https://github.com/bradtaylorcodes/kids-do-vegas/issues/14)) |
+| Automatic Spanish translations are wrong, including on Healthcare or Family Assistance Resources | Medium | Medium | The "Automatically translated" note, Problem Reports, and the editor can fix any translation; a review queue is an Idea ([#14](https://github.com/bradtaylorcodes/kids-do-vegas/issues/14)) |
 | Postgres full-text search isn't good enough | Low | Low | Watch search pages in PostHog; move to a dedicated search service if needed |
 | Collecting more content is a lot of work for one person | Medium | High | Launch with the library calendar plus Resources only; Quick Add and partnerships are planned after v1 |
 | A Collector run exceeds Vercel's function time limit | Medium | Medium | Run each library Source as its own job, and page through the feed in small batches |
