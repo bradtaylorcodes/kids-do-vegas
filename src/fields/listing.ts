@@ -18,11 +18,14 @@ export const sourceKinds = [
   { label: 'Collected', value: 'collected' },
 ] as const
 
+const isCollected = (source: unknown): boolean =>
+  (source as { kind?: string } | undefined)?.kind === 'collected'
+
 /** Requires a Source field when the Listing is collected. */
 const neededWhenCollected =
   (message: string): TextFieldSingleValidation =>
   (value, { siblingData }) =>
-    (siblingData as { kind?: string }).kind !== 'collected' || Boolean(value) || message
+    !isCollected(siblingData) || Boolean(value) || message
 
 const ageLimitsMessage = `Enter a whole number of years from ${youngestAge} to ${oldestAge}.`
 
@@ -51,7 +54,8 @@ const ageField = (name: 'min' | 'max', label: string): NumberField => ({
 /**
  * The fields every Listing shares: Resources now, Events and Programs later. Field
  * validation covers every write path that runs Payload (the admin, Collectors, seeds), but
- * not drafts, which skip it; Postgres also checks the Age Range (`listingConstraints`).
+ * not drafts, which skip it; Postgres also checks the Age Range and a collected Source
+ * (`listingConstraints`).
  */
 export const listingFields = (): Field[] => [
   {
@@ -117,7 +121,7 @@ export const listingFields = (): Field[] => [
         label: 'Collector',
         type: 'text',
         admin: {
-          condition: (_, siblingData: { kind?: string }) => siblingData?.kind === 'collected',
+          condition: (_, siblingData) => isCollected(siblingData),
           description: 'The Collector that keeps this up to date.',
         },
         validate: neededWhenCollected('A collected Listing needs its Collector.'),
@@ -127,7 +131,7 @@ export const listingFields = (): Field[] => [
         label: 'ID at the Source',
         type: 'text',
         admin: {
-          condition: (_, siblingData: { kind?: string }) => siblingData?.kind === 'collected',
+          condition: (_, siblingData) => isCollected(siblingData),
           description: 'The ID the Source gives this, so the Collector can find it again.',
         },
         validate: neededWhenCollected('A collected Listing needs the ID its Source gives it.'),
@@ -136,10 +140,16 @@ export const listingFields = (): Field[] => [
         name: 'url',
         label: 'Source URL',
         type: 'text',
-        validate: (value: null | string | undefined) =>
-          !value ||
-          isWebsiteUrl(value) ||
-          'Enter a full web address starting with https://, like "https://lvccld.org".',
+        admin: { description: 'Where this came from. Required when collected.' },
+        validate: ((value, { siblingData }) => {
+          if (!value) {
+            return !isCollected(siblingData) || 'A collected Listing needs its Source URL.'
+          }
+          return (
+            isWebsiteUrl(value) ||
+            'Enter a full web address starting with https://, like "https://lvccld.org".'
+          )
+        }) satisfies TextFieldSingleValidation,
       },
     ],
   },

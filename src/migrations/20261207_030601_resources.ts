@@ -26,7 +26,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"_status" "enum_resources_status" DEFAULT 'draft',
-  	CONSTRAINT "resources_age_range_check" CHECK (("age_range_min" IS NULL OR ("age_range_min" BETWEEN 0 AND 18 AND "age_range_min" = trunc("age_range_min"))) AND ("age_range_max" IS NULL OR ("age_range_max" BETWEEN 0 AND 18 AND "age_range_max" = trunc("age_range_max"))) AND ("age_range_min" IS NULL OR "age_range_max" IS NULL OR "age_range_min" <= "age_range_max"))
+  	CONSTRAINT "resources_age_range_check" CHECK (("age_range_min" IS NULL OR ("age_range_min" BETWEEN 0 AND 18 AND "age_range_min" = trunc("age_range_min"))) AND ("age_range_max" IS NULL OR ("age_range_max" BETWEEN 0 AND 18 AND "age_range_max" = trunc("age_range_max"))) AND ("age_range_min" IS NULL OR "age_range_max" IS NULL OR "age_range_min" <= "age_range_max")),
+  	CONSTRAINT "resources_collected_source_check" CHECK ("source_kind" IS DISTINCT FROM 'collected' OR (coalesce("source_collector", '') <> '' AND coalesce("source_source_id", '') <> '' AND coalesce("source_url", '') <> ''))
   );
   
   CREATE TABLE "resources_locales" (
@@ -70,7 +71,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"snapshot" boolean,
   	"published_locale" "enum__resources_v_published_locale",
   	"latest" boolean,
-  	CONSTRAINT "_resources_v_age_range_check" CHECK (("version_age_range_min" IS NULL OR ("version_age_range_min" BETWEEN 0 AND 18 AND "version_age_range_min" = trunc("version_age_range_min"))) AND ("version_age_range_max" IS NULL OR ("version_age_range_max" BETWEEN 0 AND 18 AND "version_age_range_max" = trunc("version_age_range_max"))) AND ("version_age_range_min" IS NULL OR "version_age_range_max" IS NULL OR "version_age_range_min" <= "version_age_range_max"))
+  	CONSTRAINT "_resources_v_age_range_check" CHECK (("version_age_range_min" IS NULL OR ("version_age_range_min" BETWEEN 0 AND 18 AND "version_age_range_min" = trunc("version_age_range_min"))) AND ("version_age_range_max" IS NULL OR ("version_age_range_max" BETWEEN 0 AND 18 AND "version_age_range_max" = trunc("version_age_range_max"))) AND ("version_age_range_min" IS NULL OR "version_age_range_max" IS NULL OR "version_age_range_min" <= "version_age_range_max")),
+  	CONSTRAINT "_resources_v_collected_source_check" CHECK ("version_source_kind" IS DISTINCT FROM 'collected' OR (coalesce("version_source_collector", '') <> '' AND coalesce("version_source_source_id", '') <> '' AND coalesce("version_source_url", '') <> ''))
   );
   
   CREATE TABLE "_resources_v_locales" (
@@ -93,10 +95,10 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   
   ALTER TABLE "payload_locked_documents_rels" ADD COLUMN "resources_id" integer;
   ALTER TABLE "resources" ADD CONSTRAINT "resources_organization_id_organizations_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organizations"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "resources" ADD CONSTRAINT "resources_category_id_categories_id_fk" FOREIGN KEY ("category_id") REFERENCES "public"."categories"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "resources" ADD CONSTRAINT "resources_category_id_categories_id_fk" FOREIGN KEY ("category_id") REFERENCES "public"."categories"("id") ON DELETE restrict ON UPDATE no action;
   ALTER TABLE "resources_locales" ADD CONSTRAINT "resources_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."resources"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "resources_rels" ADD CONSTRAINT "resources_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."resources"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "resources_rels" ADD CONSTRAINT "resources_rels_locations_fk" FOREIGN KEY ("locations_id") REFERENCES "public"."locations"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "resources_rels" ADD CONSTRAINT "resources_rels_locations_fk" FOREIGN KEY ("locations_id") REFERENCES "public"."locations"("id") ON DELETE restrict ON UPDATE no action;
   ALTER TABLE "_resources_v" ADD CONSTRAINT "_resources_v_parent_id_resources_id_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."resources"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "_resources_v" ADD CONSTRAINT "_resources_v_version_organization_id_organizations_id_fk" FOREIGN KEY ("version_organization_id") REFERENCES "public"."organizations"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "_resources_v" ADD CONSTRAINT "_resources_v_version_category_id_categories_id_fk" FOREIGN KEY ("version_category_id") REFERENCES "public"."categories"("id") ON DELETE set null ON UPDATE no action;

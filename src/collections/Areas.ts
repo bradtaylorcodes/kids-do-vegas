@@ -1,7 +1,8 @@
-import { APIError, type CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'payload'
 
 import { isEditor } from '../access/isEditor'
 import { slugField } from '../fields/slug'
+import { countOf, refuseDeleteWhileUsed } from '../hooks/refuseDeleteWhileUsed'
 
 export const Areas: CollectionConfig = {
   slug: 'areas',
@@ -20,21 +21,12 @@ export const Areas: CollectionConfig = {
   hooks: {
     beforeDelete: [
       // Postgres refuses this too, since a Location's Area can't be empty; this says why.
-      async ({ id, req }) => {
-        const { totalDocs } = await req.payload.count({
-          collection: 'locations',
-          where: { area: { equals: id } },
-          req,
-        })
-        if (totalDocs > 0) {
-          throw new APIError(
-            `This Area has ${totalDocs} Location${totalDocs === 1 ? '' : 's'}. Move ${totalDocs === 1 ? 'it' : 'them'} to another Area before deleting it.`,
-            409,
-            undefined,
-            true,
-          )
-        }
-      },
+      refuseDeleteWhileUsed({
+        by: 'locations',
+        field: 'area',
+        message: (count) =>
+          `This Area has ${countOf(count, 'Location')}. Move ${count === 1 ? 'it' : 'them'} to another Area before deleting it.`,
+      }),
     ],
   },
   fields: [

@@ -1,10 +1,11 @@
 import type { postgresAdapter } from '@payloadcms/db-postgres'
 import { sql } from '@payloadcms/db-postgres/drizzle'
 import { check, type PgTableWithColumns } from '@payloadcms/db-postgres/drizzle/pg-core'
+import type { CollectionSlug } from 'payload'
 
 import { oldestAge, youngestAge } from './listing'
 
-type PostgresSchemaHook = NonNullable<
+export type PostgresSchemaHook = NonNullable<
   Parameters<typeof postgresAdapter>[0]['afterSchemaInit']
 >[number]
 
@@ -22,16 +23,29 @@ const ageRangeCheck = (min: string, max: string) =>
   )
 
 /**
- * Adds the Age Range check to each Listing collection's table and its versions table, so it
- * holds on every write path, including drafts, which skip field validation.
+ * The Postgres check that a collected Listing names its Collector, its ID at the Source, and
+ * its Source URL. A Collector always knows these, so even its drafts have them.
+ */
+const collectedSourceCheck = (prefix: string) => {
+  const filledIn = ['collector', 'source_id', 'url'].map(
+    (field) => `coalesce("${prefix}_${field}", '') <> ''`,
+  )
+  return sql.raw(`"${prefix}_kind" IS DISTINCT FROM 'collected' OR (${filledIn.join(' AND ')})`)
+}
+
+/**
+ * Adds the Age Range and collected-Source checks to each Listing collection's table and its
+ * versions table, so they hold on every write path, including drafts, which skip field
+ * validation. Every Listing collection must be listed here. Table and column names follow
+ * Payload's naming: `_<collection>_v` for versions, whose columns start with `version_`.
  */
 export const listingConstraints =
-  (collections: string[]): PostgresSchemaHook =>
+  (collections: CollectionSlug[]): PostgresSchemaHook =>
   ({ schema, extendTable }) => {
     for (const collection of collections) {
       const tables: [string, string][] = [
-        [collection, 'age_range'],
-        [`_${collection}_v`, 'version_age_range'],
+        [collection, ''],
+        [`_${collection}_v`, 'version_'],
       ]
       for (const [tableName, prefix] of tables) {
         const table = schema.tables[tableName] as PgTableWithColumns<never> | undefined
@@ -41,7 +55,11 @@ export const listingConstraints =
           extraConfig: () => ({
             ageRangeCheck: check(
               `${tableName}_age_range_check`,
-              ageRangeCheck(`${prefix}_min`, `${prefix}_max`),
+              ageRangeCheck(`${prefix}age_range_min`, `${prefix}age_range_max`),
+            ),
+            collectedSourceCheck: check(
+              `${tableName}_collected_source_check`,
+              collectedSourceCheck(`${prefix}source`),
             ),
           }),
         })

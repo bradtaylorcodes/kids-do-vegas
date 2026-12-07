@@ -1,3 +1,4 @@
+import { sql, type PostgresAdapter } from '@payloadcms/db-postgres'
 import type { Payload, TypedUser } from 'payload'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
@@ -26,6 +27,10 @@ const park = (overrides: Partial<ResourceData> = {}): ResourceData => ({
 
 const create = (data: ResourceData, options: { draft?: boolean } = {}) =>
   payload.create({ collection: 'resources', data: data as Resource, ...options })
+
+/** Runs SQL directly, skipping Payload's hooks and validation, like a script or a race would. */
+const rawSql = (query: ReturnType<typeof sql>) =>
+  (payload.db as unknown as PostgresAdapter).drizzle.execute(query)
 
 const clearAll = async () => {
   await clearCollection(payload, 'resources')
@@ -300,6 +305,33 @@ describe('Category and Locations', () => {
       payload.delete({ collection: 'categories', id: parks.id, ...asEditor() }),
     ).rejects.toThrow(/Resource/)
     expect((await payload.count({ collection: 'categories' })).totalDocs).toBe(1)
+
+    // Postgres refuses too, so a write path that skips the hook can't clear the Category.
+    await expect(rawSql(sql`DELETE FROM categories WHERE id = ${parks.id}`)).rejects.toThrow()
+    expect((await payload.count({ collection: 'categories' })).totalDocs).toBe(1)
+  })
+
+  it('keeps a Location that a Resource uses from being deleted', async () => {
+    const local = await create(park({ locations: [library.id] }))
+
+    await expect(
+      payload.delete({ collection: 'locations', id: library.id, ...asEditor() }),
+    ).rejects.toThrow(/Resource/)
+    await expect(rawSql(sql`DELETE FROM locations WHERE id = ${library.id}`)).rejects.toThrow()
+    const found = await payload.findByID({ collection: 'resources', id: local.id })
+    expect(found.valleyWide).toBe(false)
+
+    await payload.update({ collection: 'resources', id: local.id, data: { locations: [] } })
+    await payload.delete({ collection: 'locations', id: library.id, ...asEditor() })
+    expect((await payload.count({ collection: 'locations' })).totalDocs).toBe(0)
+  })
+
+  it('lets a Location that only old revisions used be deleted', async () => {
+    const local = await create(park({ locations: [library.id] }))
+    await payload.update({ collection: 'resources', id: local.id, data: { locations: [] } })
+
+    await payload.delete({ collection: 'locations', id: library.id, ...asEditor() })
+    expect((await payload.count({ collection: 'locations' })).totalDocs).toBe(0)
   })
 })
 
@@ -326,6 +358,27 @@ describe('the slug', () => {
       data: park({ title: 'Lake Las Vegas Park' }) as Resource,
     })
     expect(published.slug).toBe('lake-las-vegas-park')
+  })
+
+  it('is not generated, or taken from the write, when that draft is saved in Spanish', async () => {
+    const draft = await create({ _status: 'draft' }, { draft: true })
+
+    const spanish = await payload.update({
+      collection: 'resources',
+      id: draft.id,
+      data: { title: 'Parque Cornerstone', slug: 'parque-cornerstone', _status: 'draft' },
+      draft: true,
+      locale: 'es',
+    })
+    expect(spanish.slug ?? null).toBeNull()
+
+    const published = await payload.update({
+      collection: 'resources',
+      id: draft.id,
+      data: park() as Resource,
+      locale: 'en',
+    })
+    expect(published.slug).toBe('cornerstone-park')
   })
 
   it('is shared by both languages', async () => {
@@ -418,15 +471,40 @@ describe('the Source', () => {
     })
   })
 
-  it('needs the Collector and the Source’s ID when collected', async () => {
+  it('needs the Collector, the Source’s ID, and the Source URL when collected', async () => {
     await expect(create(park({ source: { kind: 'collected' } }))).rejects.toMatchObject({
       data: {
         errors: expect.arrayContaining([
           expect.objectContaining({ path: 'source.collector' }),
           expect.objectContaining({ path: 'source.sourceId' }),
+          expect.objectContaining({ path: 'source.url' }),
         ]),
       },
     })
+  })
+
+  it('is checked by Postgres even for drafts, which skip validation', async () => {
+    await expect(
+      create(
+        park({ source: { kind: 'collected', collector: 'library-calendar' }, _status: 'draft' }),
+        { draft: true },
+      ),
+    ).rejects.toThrow()
+    expect((await payload.count({ collection: 'resources' })).totalDocs).toBe(0)
+
+    const draft = await create(
+      park({
+        source: {
+          kind: 'collected',
+          collector: 'library-calendar',
+          sourceId: 'evt-123',
+          url: 'https://lvccld.org/events/123',
+        },
+        _status: 'draft',
+      }),
+      { draft: true },
+    )
+    expect(draft.source?.kind).toBe('collected')
   })
 
   it('refuses a Source URL that is not a full web address', async () => {

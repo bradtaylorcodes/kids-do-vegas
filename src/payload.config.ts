@@ -9,7 +9,7 @@ import { Areas } from './collections/Areas'
 import { Categories } from './collections/Categories'
 import { Locations } from './collections/Locations'
 import { Organizations } from './collections/Organizations'
-import { Resources } from './collections/Resources'
+import { Resources, restrictResourceLinks } from './collections/Resources'
 import { Users } from './collections/Users'
 import { shouldPushSchema } from './db'
 import { listingConstraints } from './fields/listingConstraints'
@@ -45,7 +45,8 @@ export default buildConfig({
     },
     push: shouldPushSchema(),
     migrationDir: path.resolve(dirname, 'migrations'),
-    afterSchemaInit: [listingConstraints([Resources.slug])],
+    beforeSchemaInit: [restrictResourceLinks],
+    afterSchemaInit: [listingConstraints(['resources'])],
   }),
   sharp,
   plugins: [],

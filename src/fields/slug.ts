@@ -74,27 +74,28 @@ export const slugField = ({ from = 'name' }: { from?: string } = {}): TextField 
           sourceIsTranslated &&
           Boolean(req.locale) &&
           req.locale !== defaultLocale(req.payload.config.localization)
-        if (operation === 'update') {
-          // A draft saved before it had a title has no slug yet: generate it on the first
-          // English save, so it comes from the English text.
-          if (inOtherLanguage) return value
-          const source: unknown = data?.[from] ?? originalDoc?.[from]
-          return typeof source === 'string' ? slugify(source) || value : value
+
+        if (operation === 'create') {
+          if (inOtherLanguage) {
+            throw new ValidationError({
+              collection: collection?.slug,
+              errors: [
+                {
+                  path: from,
+                  message: `Create this in English first, then add the Spanish ${from}.`,
+                },
+              ],
+            })
+          }
+          if (value) return value
+        } else if (inOtherLanguage) {
+          // A draft saved before it had a title has no slug yet. Leave it empty until it is
+          // saved in English, so it comes from the English text.
+          return null
         }
-        if (inOtherLanguage) {
-          throw new ValidationError({
-            collection: collection?.slug,
-            errors: [
-              {
-                path: from,
-                message: `Create this in English first, then add the Spanish ${from}.`,
-              },
-            ],
-          })
-        }
-        if (value) return value
-        const source: unknown = data?.[from]
-        return typeof source === 'string' ? slugify(source) : value
+        // Creating without a slug, or the first English save of a draft that has none yet.
+        const source: unknown = data?.[from] ?? originalDoc?.[from]
+        return typeof source === 'string' && slugify(source) ? slugify(source) : value
       },
     ],
   },

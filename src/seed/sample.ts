@@ -294,33 +294,33 @@ export const seedSample = async (payload: Payload): Promise<void> => {
     payload.find({ collection: 'locations', pagination: false, depth: 0 }),
   ])
   for (const resource of sampleResources) {
-    const name = resource.title.en
+    const title = resource.title.en
     const created = await payload.create({
       collection: 'resources',
       data: {
-        title: name,
+        title,
         // The slug field would generate the same; the generated types require it.
-        slug: slugify(name),
+        slug: slugify(title),
         description: resource.description.en,
         priceNote: resource.priceNote?.en,
         schedule: resource.schedule?.en,
         category: idOf(
           categories,
           ({ slug }) => slug === resource.category,
-          `Sample Resource ${name} needs the Category ${resource.category}`,
+          `Sample Resource ${title} needs the Category ${resource.category}`,
         ),
         organization: resource.organization
           ? idOf(
               organizations,
               (org) => org.name === resource.organization,
-              `Sample Resource ${name} needs the Organization ${resource.organization}`,
+              `Sample Resource ${title} needs the Organization ${resource.organization}`,
             )
           : undefined,
         locations: (resource.locations ?? []).map((location) =>
           idOf(
             locations,
             (l) => l.name === location,
-            `Sample Resource ${name} needs the Location ${location}`,
+            `Sample Resource ${title} needs the Location ${location}`,
           ),
         ),
         ageRange: resource.ageRange,

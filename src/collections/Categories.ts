@@ -1,7 +1,8 @@
-import { APIError, type CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'payload'
 
 import { isEditor } from '../access/isEditor'
 import { slugField } from '../fields/slug'
+import { countOf, refuseDeleteWhileUsed } from '../hooks/refuseDeleteWhileUsed'
 
 export const Categories: CollectionConfig = {
   slug: 'categories',
@@ -19,22 +20,13 @@ export const Categories: CollectionConfig = {
   },
   hooks: {
     beforeDelete: [
-      // Deleting it would leave its Resources without the Category they require.
-      async ({ id, req }) => {
-        const { totalDocs } = await req.payload.count({
-          collection: 'resources',
-          where: { category: { equals: id } },
-          req,
-        })
-        if (totalDocs > 0) {
-          throw new APIError(
-            `This Category has ${totalDocs} Resource${totalDocs === 1 ? '' : 's'}. Move ${totalDocs === 1 ? 'it' : 'them'} to another Category before deleting it.`,
-            409,
-            undefined,
-            true,
-          )
-        }
-      },
+      // Its Resources require a Category, and Postgres refuses this too.
+      refuseDeleteWhileUsed({
+        by: 'resources',
+        field: 'category',
+        message: (count) =>
+          `This Category has ${countOf(count, 'Resource')}. Move ${count === 1 ? 'it' : 'them'} to another Category before deleting it.`,
+      }),
     ],
   },
   fields: [

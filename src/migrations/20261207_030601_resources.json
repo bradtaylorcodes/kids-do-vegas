@@ -1012,7 +1012,7 @@
           "columnsTo": [
             "id"
           ],
-          "onDelete": "set null",
+          "onDelete": "restrict",
           "onUpdate": "no action"
         }
       },
@@ -1023,6 +1023,10 @@
         "resources_age_range_check": {
           "name": "resources_age_range_check",
           "value": "(\"age_range_min\" IS NULL OR (\"age_range_min\" BETWEEN 0 AND 18 AND \"age_range_min\" = trunc(\"age_range_min\"))) AND (\"age_range_max\" IS NULL OR (\"age_range_max\" BETWEEN 0 AND 18 AND \"age_range_max\" = trunc(\"age_range_max\"))) AND (\"age_range_min\" IS NULL OR \"age_range_max\" IS NULL OR \"age_range_min\" <= \"age_range_max\")"
+        },
+        "resources_collected_source_check": {
+          "name": "resources_collected_source_check",
+          "value": "\"source_kind\" IS DISTINCT FROM 'collected' OR (coalesce(\"source_collector\", '') <> '' AND coalesce(\"source_source_id\", '') <> '' AND coalesce(\"source_url\", '') <> '')"
         }
       },
       "isRLSEnabled": false
@@ -1255,7 +1259,7 @@
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
+          "onDelete": "restrict",
           "onUpdate": "no action"
         }
       },
@@ -1640,6 +1644,10 @@
         "_resources_v_age_range_check": {
           "name": "_resources_v_age_range_check",
           "value": "(\"version_age_range_min\" IS NULL OR (\"version_age_range_min\" BETWEEN 0 AND 18 AND \"version_age_range_min\" = trunc(\"version_age_range_min\"))) AND (\"version_age_range_max\" IS NULL OR (\"version_age_range_max\" BETWEEN 0 AND 18 AND \"version_age_range_max\" = trunc(\"version_age_range_max\"))) AND (\"version_age_range_min\" IS NULL OR \"version_age_range_max\" IS NULL OR \"version_age_range_min\" <= \"version_age_range_max\")"
+        },
+        "_resources_v_collected_source_check": {
+          "name": "_resources_v_collected_source_check",
+          "value": "\"version_source_kind\" IS DISTINCT FROM 'collected' OR (coalesce(\"version_source_collector\", '') <> '' AND coalesce(\"version_source_source_id\", '') <> '' AND coalesce(\"version_source_url\", '') <> '')"
         }
       },
       "isRLSEnabled": false
@@ -2699,6 +2707,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "06fd794a-360f-439e-afec-0fcf357ae321",
+  "id": "bb89db5d-a11c-4a70-b637-511f3c2cc300",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

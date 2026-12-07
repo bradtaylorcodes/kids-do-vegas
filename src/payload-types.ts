@@ -247,6 +247,9 @@ export interface Resource {
      * The ID the Source gives this, so the Collector can find it again.
      */
     sourceId?: string | null;
+    /**
+     * Where this came from. Required when collected.
+     */
     url?: string | null;
   };
   category: number | Category;
