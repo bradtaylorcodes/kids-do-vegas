@@ -9,8 +9,16 @@ import 'dotenv/config'
 import { getPayload } from 'payload'
 
 import { shouldPushSchema } from '../db'
+import { detectWorktree, refuseUninitialisedWorktree } from '../worktree/worktree'
 import { refuseNonLocalDatabase } from './localDatabase'
 import { seed } from './seed'
+
+// In a linked git worktree, never fall back to the databases the main checkout uses.
+const worktreeRefusal = refuseUninitialisedWorktree(detectWorktree(), process.env)
+if (worktreeRefusal) {
+  console.error(worktreeRefusal)
+  process.exit(1)
+}
 
 // The seed wipes the database and creates an Editor with a known password, so
 // it only ever runs against a database on this machine (local or CI service container).
