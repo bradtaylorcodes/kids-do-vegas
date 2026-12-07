@@ -72,6 +72,7 @@ export interface Config {
     categories: Category;
     organizations: Organization;
     locations: Location;
+    resources: Resource;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -84,6 +85,7 @@ export interface Config {
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     organizations: OrganizationsSelect<false> | OrganizationsSelect<true>;
     locations: LocationsSelect<false> | LocationsSelect<true>;
+    resources: ResourcesSelect<false> | ResourcesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -158,7 +160,7 @@ export interface Area {
   id: number;
   name: string;
   /**
-   * Generated from the English name. It stays the same when the name changes.
+   * Generated from the English name. Once published, it stays the same when the name changes.
    */
   slug: string;
   updatedAt: string;
@@ -172,7 +174,7 @@ export interface Category {
   id: number;
   name: string;
   /**
-   * Generated from the English name. It stays the same when the name changes.
+   * Generated from the English name. Once published, it stays the same when the name changes.
    */
   slug: string;
   updatedAt: string;
@@ -209,6 +211,65 @@ export interface Location {
   directions?: string | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "resources".
+ */
+export interface Resource {
+  id: number;
+  title: string;
+  description?: string | null;
+  /**
+   * Generated from the English title. Once published, it stays the same when the title changes.
+   */
+  slug: string;
+  /**
+   * The youngest and oldest child age this suits, from 0 to 18. 0–18 is All Ages.
+   */
+  ageRange: {
+    min: number;
+    max: number;
+  };
+  costTier: 'free' | 'paid';
+  /**
+   * Price details, like "$5 per child, under 2 free".
+   */
+  priceNote?: string | null;
+  organization?: (number | null) | Organization;
+  source: {
+    kind: 'hand-entered' | 'collected';
+    /**
+     * The Collector that keeps this up to date.
+     */
+    collector?: string | null;
+    /**
+     * The ID the Source gives this, so the Collector can find it again.
+     */
+    sourceId?: string | null;
+    /**
+     * Where this came from. Required when collected.
+     */
+    url?: string | null;
+  };
+  category: number | Category;
+  /**
+   * Leave empty for a Valley-wide Resource, such as a hotline.
+   */
+  locations?: (number | Location)[] | null;
+  /**
+   * A Resource with no Locations is Valley-wide.
+   */
+  valleyWide?: boolean | null;
+  /**
+   * When it is open, like "2nd Saturday, 9–11am".
+   */
+  schedule?: string | null;
+  website?: string | null;
+  phone?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -253,6 +314,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'locations';
         value: number | Location;
+      } | null)
+    | ({
+        relationTo: 'resources';
+        value: number | Resource;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -363,6 +428,41 @@ export interface LocationsSelect<T extends boolean = true> {
   directions?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "resources_select".
+ */
+export interface ResourcesSelect<T extends boolean = true> {
+  title?: T;
+  description?: T;
+  slug?: T;
+  ageRange?:
+    | T
+    | {
+        min?: T;
+        max?: T;
+      };
+  costTier?: T;
+  priceNote?: T;
+  organization?: T;
+  source?:
+    | T
+    | {
+        kind?: T;
+        collector?: T;
+        sourceId?: T;
+        url?: T;
+      };
+  category?: T;
+  locations?: T;
+  valleyWide?: T;
+  schedule?: T;
+  website?: T;
+  phone?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

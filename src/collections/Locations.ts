@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { isEditor } from '../access/isEditor'
+import { countOf, refuseDeleteWhileUsed } from '../hooks/refuseDeleteWhileUsed'
 
 /**
  * A Google Maps directions link to an address. It opens the Maps app on phones and
@@ -22,6 +23,18 @@ export const Locations: CollectionConfig = {
     create: isEditor,
     update: isEditor,
     delete: isEditor,
+  },
+  hooks: {
+    beforeDelete: [
+      // Removing a Resource's only Location would quietly make it Valley-wide, so the Editor
+      // decides what each Resource becomes first. Postgres refuses this too.
+      refuseDeleteWhileUsed({
+        by: 'resources',
+        field: 'locations',
+        message: (count) =>
+          `${countOf(count, 'Resource')} ${count === 1 ? 'is' : 'are'} at this Location. Remove it from ${count === 1 ? 'that Resource' : 'them'} before deleting it.`,
+      }),
+    ],
   },
   fields: [
     {

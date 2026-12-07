@@ -1,0 +1,155 @@
+import type { Field, NumberField, TextFieldSingleValidation } from 'payload'
+
+import { slugField } from './slug'
+import { isWebsiteUrl } from './website'
+
+/** The youngest and oldest child age a Listing's Age Range can cover. */
+export const youngestAge = 0
+export const oldestAge = 18
+
+export const costTiers = [
+  { label: 'Free', value: 'free' },
+  { label: 'Paid', value: 'paid' },
+] as const
+
+export const sourceKinds = [
+  { label: 'Hand-entered', value: 'hand-entered' },
+  { label: 'Collected', value: 'collected' },
+] as const
+
+const isCollected = (source: unknown): boolean =>
+  (source as { kind?: string } | undefined)?.kind === 'collected'
+
+/** Requires a Source field when the Listing is collected. */
+const neededWhenCollected =
+  (message: string): TextFieldSingleValidation =>
+  (value, { siblingData }) =>
+    !isCollected(siblingData) || Boolean(value) || message
+
+const ageLimitsMessage = `Enter a whole number of years from ${youngestAge} to ${oldestAge}.`
+
+const isAge = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isInteger(value) && value >= youngestAge && value <= oldestAge
+
+const ageField = (name: 'min' | 'max', label: string): NumberField => ({
+  name,
+  label,
+  type: 'number',
+  required: true,
+  min: youngestAge,
+  max: oldestAge,
+  admin: { step: 1, width: '50%' },
+  validate: (value: null | number | undefined, { siblingData }) => {
+    if (value === null || value === undefined) return 'This field is required.'
+    if (!isAge(value)) return ageLimitsMessage
+    const { min } = siblingData as { min?: unknown }
+    if (name === 'max' && isAge(min) && value < min) {
+      return 'The oldest age must be the same as or older than the youngest age.'
+    }
+    return true
+  },
+})
+
+/**
+ * The fields every Listing shares: Resources now, Events and Programs later. Field
+ * validation covers every write path that runs Payload (the admin, Collectors, seeds), but
+ * not drafts, which skip it; Postgres also checks the Age Range and a collected Source
+ * (`listingConstraints`).
+ */
+export const listingFields = (): Field[] => [
+  {
+    name: 'title',
+    type: 'text',
+    required: true,
+    localized: true,
+  },
+  {
+    name: 'description',
+    type: 'textarea',
+    localized: true,
+  },
+  slugField({ from: 'title' }),
+  {
+    name: 'ageRange',
+    label: 'Age Range',
+    type: 'group',
+    admin: {
+      description: `The youngest and oldest child age this suits, from ${youngestAge} to ${oldestAge}. ${youngestAge}–${oldestAge} is All Ages.`,
+    },
+    fields: [
+      {
+        type: 'row',
+        fields: [ageField('min', 'Youngest age'), ageField('max', 'Oldest age')],
+      },
+    ],
+  },
+  {
+    name: 'costTier',
+    label: 'Cost Tier',
+    type: 'select',
+    required: true,
+    options: [...costTiers],
+  },
+  {
+    name: 'priceNote',
+    label: 'Price Note',
+    type: 'text',
+    localized: true,
+    admin: { description: 'Price details, like "$5 per child, under 2 free".' },
+  },
+  {
+    // A relationship picker searches its options as the Editor types.
+    name: 'organization',
+    type: 'relationship',
+    relationTo: 'organizations',
+  },
+  {
+    name: 'source',
+    type: 'group',
+    admin: { position: 'sidebar' },
+    fields: [
+      {
+        name: 'kind',
+        type: 'select',
+        required: true,
+        defaultValue: 'hand-entered',
+        options: [...sourceKinds],
+      },
+      {
+        name: 'collector',
+        label: 'Collector',
+        type: 'text',
+        admin: {
+          condition: (_, siblingData) => isCollected(siblingData),
+          description: 'The Collector that keeps this up to date.',
+        },
+        validate: neededWhenCollected('A collected Listing needs its Collector.'),
+      },
+      {
+        name: 'sourceId',
+        label: 'ID at the Source',
+        type: 'text',
+        admin: {
+          condition: (_, siblingData) => isCollected(siblingData),
+          description: 'The ID the Source gives this, so the Collector can find it again.',
+        },
+        validate: neededWhenCollected('A collected Listing needs the ID its Source gives it.'),
+      },
+      {
+        name: 'url',
+        label: 'Source URL',
+        type: 'text',
+        admin: { description: 'Where this came from. Required when collected.' },
+        validate: ((value, { siblingData }) => {
+          if (!value) {
+            return !isCollected(siblingData) || 'A collected Listing needs its Source URL.'
+          }
+          return (
+            isWebsiteUrl(value) ||
+            'Enter a full web address starting with https://, like "https://lvccld.org".'
+          )
+        }) satisfies TextFieldSingleValidation,
+      },
+    ],
+  },
+]

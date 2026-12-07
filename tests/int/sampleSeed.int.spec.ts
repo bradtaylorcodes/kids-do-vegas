@@ -2,7 +2,12 @@ import type { Payload } from 'payload'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 import { seedReference } from '../../src/seed/reference'
-import { sampleLocations, sampleOrganizations, seedSample } from '../../src/seed/sample'
+import {
+  sampleLocations,
+  sampleOrganizations,
+  sampleResources,
+  seedSample,
+} from '../../src/seed/sample'
 import { clearCollection, getTestPayload } from '../helpers/payload'
 
 let payload: Payload
@@ -12,12 +17,14 @@ beforeAll(async () => {
 })
 
 afterAll(async () => {
+  await clearCollection(payload, 'resources')
   await clearCollection(payload, 'locations')
   await clearCollection(payload, 'organizations')
   await payload.destroy()
 })
 
 beforeEach(async () => {
+  await clearCollection(payload, 'resources')
   await clearCollection(payload, 'locations')
   await clearCollection(payload, 'organizations')
   await clearCollection(payload, 'areas')
@@ -55,5 +62,29 @@ describe('the sample seed', () => {
     for (const doc of docs) {
       expect(doc.directions).toMatch(/^https:\/\/www\.google\.com\/maps\/dir\/\?api=1&destination=/)
     }
+  })
+
+  it('loads published Resources covering the edge cases', async () => {
+    await seedSample(payload)
+
+    const { docs } = await payload.find({
+      collection: 'resources',
+      pagination: false,
+      overrideAccess: false,
+      locale: 'es',
+      fallbackLocale: false,
+    })
+    expect(docs).toHaveLength(sampleResources.length)
+    expect(sampleResources.length).toBeGreaterThanOrEqual(8)
+
+    expect(docs.some((doc) => doc.valleyWide)).toBe(true)
+    expect(docs.some((doc) => !doc.valleyWide)).toBe(true)
+    expect(docs.some((doc) => (doc.locations ?? []).length > 1)).toBe(true)
+    expect(docs.some(({ ageRange }) => ageRange.min === 0 && ageRange.max === 18)).toBe(true)
+    expect(docs.some(({ ageRange }) => ageRange.min > 0 || ageRange.max < 18)).toBe(true)
+    expect([...new Set(docs.map((doc) => doc.costTier))].sort()).toEqual(['free', 'paid'])
+    // Some have Spanish titles, and some are English only.
+    expect(docs.some((doc) => doc.title)).toBe(true)
+    expect(docs.some((doc) => !doc.title)).toBe(true)
   })
 })
