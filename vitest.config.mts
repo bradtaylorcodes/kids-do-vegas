@@ -18,6 +18,8 @@ export default defineConfig({
         process.env.TEST_DATABASE_URL ??
         'postgres://postgres:postgres@127.0.0.1:5432/kidsdovegas_test',
       PAYLOAD_SECRET: 'test-secret',
+      // Never send real email from tests (src/email.ts).
+      EMAIL_CAPTURE: '1',
     },
   },
 })
