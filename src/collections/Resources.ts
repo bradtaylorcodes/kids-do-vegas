@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { isEditor, userIsEditor } from '../access/isEditor'
+import { keepLocationsOfEvents } from './Events'
 import { listingFields } from '../fields/listing'
 import type { PostgresSchemaHook } from '../fields/listingConstraints'
 import { websiteField } from '../fields/website'
@@ -60,6 +61,8 @@ export const Resources: CollectionConfig = {
       type: 'relationship',
       relationTo: 'locations',
       hasMany: true,
+      // Its Events must stay at one of its Locations.
+      validate: keepLocationsOfEvents,
       admin: { description: 'Leave empty for a Valley-wide Resource, such as a hotline.' },
     },
     {

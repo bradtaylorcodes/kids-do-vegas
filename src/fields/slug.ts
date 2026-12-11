@@ -49,18 +49,76 @@ const hasBeenPublished = async (
 }
 
 /**
+ * The first slug not used by another record of the collection: `base`, then `base-2`,
+ * `base-3`, and so on. Postgres still refuses a duplicate if two saves race.
+ */
+export const firstFreeSlug = async ({
+  req,
+  collection,
+  base,
+  exceptId,
+}: {
+  req: PayloadRequest
+  collection: CollectionSlug
+  base: string
+  exceptId?: number | string
+}): Promise<string> => {
+  const { docs } = await req.payload.find({
+    collection,
+    where: {
+      slug: { contains: base },
+      ...(exceptId === undefined ? {} : { id: { not_equals: exceptId } }),
+    },
+    select: { slug: true },
+    pagination: false,
+    depth: 0,
+    overrideAccess: true,
+    req,
+  })
+  const taken = new Set(docs.map((doc) => (doc as { slug?: unknown }).slug))
+  if (!taken.has(base)) return base
+  let suffix = 2
+  while (taken.has(`${base}-${suffix}`)) suffix += 1
+  return `${base}-${suffix}`
+}
+
+/**
+ * Builds a slug from a record's data (what is being saved over what is stored), or returns
+ * undefined when the data can't make one yet.
+ */
+export type GenerateSlug = (args: {
+  data: Record<string, unknown>
+  req: PayloadRequest
+  collection: CollectionSlug
+  id?: number | string
+}) => Promise<string | undefined> | string | undefined
+
+const slugifyField =
+  (from: string): GenerateSlug =>
+  ({ data }) => {
+    const source = data[from]
+    return typeof source === 'string' && slugify(source) ? slugify(source) : undefined
+  }
+
+/**
  * A URL slug shared by both languages. It is generated from the English `from` field (`name`
- * unless given) when a record is created (unless a slug is given). In a collection with drafts,
- * it follows the English `from` field until the record is first published. After that it never
- * changes, so published URLs keep working when the name or title is edited. Postgres enforces
- * that it is unique.
+ * unless given), or by `generate`, when a record is created (unless a slug is given). In a
+ * collection with drafts, it is regenerated on each English save until the record is first
+ * published. After that it never changes, so published URLs keep working when the name or
+ * title is edited. Postgres enforces that it is unique.
  *
  * When the `from` field is translated, a record must be created in English, or the slug would
  * come from the Spanish text for good.
  *
  * Collections using it should set `disableDuplicate`, since a copy can't reuse the slug.
  */
-export const slugField = ({ from = 'name' }: { from?: string } = {}): TextField => ({
+export const slugField = ({
+  from = 'name',
+  generate = slugifyField(from),
+}: {
+  from?: string
+  generate?: GenerateSlug
+} = {}): TextField => ({
   name: 'slug',
   type: 'text',
   required: true,
@@ -81,6 +139,13 @@ export const slugField = ({ from = 'name' }: { from?: string } = {}): TextField 
   hooks: {
     beforeValidate: [
       async ({ collection, operation, value, data, originalDoc, req }) => {
+        const generated = () =>
+          generate({
+            data: { ...originalDoc, ...data },
+            req,
+            collection: collection!.slug,
+            id: originalDoc?.id,
+          })
         const sourceField = collection?.fields.find((f) => 'name' in f && f.name === from)
         const sourceIsTranslated = Boolean(
           sourceField && 'localized' in sourceField && sourceField.localized,
@@ -98,8 +163,7 @@ export const slugField = ({ from = 'name' }: { from?: string } = {}): TextField 
             Boolean(collection?.versions?.drafts) &&
             !(await hasBeenPublished(req, collection!.slug, originalDoc.id))
           if (!followsTitle) return originalDoc.slug
-          const source: unknown = data?.[from]
-          return typeof source === 'string' && slugify(source) ? slugify(source) : originalDoc.slug
+          return (await generated()) ?? originalDoc.slug
         }
 
         if (operation === 'create') {
@@ -121,8 +185,7 @@ export const slugField = ({ from = 'name' }: { from?: string } = {}): TextField 
           return null
         }
         // Creating without a slug, or an English save of a draft that has none yet.
-        const source: unknown = data?.[from] ?? originalDoc?.[from]
-        return typeof source === 'string' && slugify(source) ? slugify(source) : value
+        return (await generated()) ?? value
       },
     ],
   },

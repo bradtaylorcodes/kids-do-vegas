@@ -1,7 +1,8 @@
-import type { Payload } from 'payload'
+import type { Payload, RequiredDataFromCollectionSlug } from 'payload'
 
+import { dateInLasVegas, lasVegasTime, lasVegasTimeZone } from '../fields/lasVegasTime'
 import { slugify } from '../fields/slug'
-import type { Resource } from '../payload-types'
+import type { Event, Resource } from '../payload-types'
 
 /**
  * Sample Organizations for local development and CI, for the sample Resources and Events
@@ -237,8 +238,365 @@ export const sampleResources: SampleResource[] = [
   },
 ]
 
-/** The Spanish text of a sample Resource, leaving out what has no translation. */
-const spanishOf = ({ title, description, priceNote, schedule }: SampleResource) =>
+interface SampleEvent {
+  title: Translated
+  description: Translated
+  priceNote?: Translated
+  /** Days after the seed runs, so the sample Events are always upcoming. */
+  day: number
+  /** The Las Vegas start time, like "10:30". */
+  time: string
+  minutes: number
+  /** A Location name. None, with no parent Resource, makes the Event Valley-wide. */
+  location?: string
+  /** A sample Resource's English title. */
+  parentResource?: string
+  /** An Organization name. */
+  organization?: string
+  ageRange: Event['ageRange']
+  costTier: Event['costTier']
+  kind: Event['kind']
+  registrationUrl?: string
+  overrides?: Event['overrides']
+  /** Set for an Event the library calendar Collector brought in. */
+  collected?: { sourceId: string; url: string }
+}
+
+const library = 'Las Vegas-Clark County Library District'
+const libraryCards = 'Library Cards and Homework Help'
+const museum = 'Discovery Children’s Museum'
+const libraryEvent = (id: number) => ({
+  sourceId: `lvccld-${id}`,
+  url: `https://lvccld.org/events/${id}`,
+})
+
+/**
+ * Sample Events covering the edge cases: Valley-wide ones, ones with a parent Resource,
+ * Special and Regular ones, both Cost Tiers, a title repeated on the same day (three Baby
+ * Storytimes on day 2), a hidden one, collected ones, and some with no Spanish text.
+ */
+export const sampleEvents: SampleEvent[] = [
+  {
+    title: { en: 'Baby Storytime', es: 'Cuentos para bebés' },
+    description: {
+      en: 'Songs, rhymes and board books for babies and their grown-ups.',
+      es: 'Canciones, rimas y libros para bebés y sus familias.',
+    },
+    day: 2,
+    time: '10:00',
+    minutes: 30,
+    location: 'Clark County Library',
+    parentResource: libraryCards,
+    organization: library,
+    ageRange: { min: 0, max: 2 },
+    costTier: 'free',
+    kind: 'regular',
+    collected: libraryEvent(1001),
+  },
+  {
+    title: { en: 'Baby Storytime', es: 'Cuentos para bebés' },
+    description: {
+      en: 'Songs, rhymes and board books for babies and their grown-ups.',
+      es: 'Canciones, rimas y libros para bebés y sus familias.',
+    },
+    day: 2,
+    time: '11:00',
+    minutes: 30,
+    location: 'Summerlin Library',
+    parentResource: libraryCards,
+    organization: library,
+    ageRange: { min: 0, max: 2 },
+    costTier: 'free',
+    kind: 'regular',
+    collected: libraryEvent(1002),
+  },
+  {
+    title: { en: 'Baby Storytime' },
+    description: { en: 'Lap-sit stories and songs for babies.' },
+    day: 2,
+    time: '10:30',
+    minutes: 30,
+    location: 'Green Valley Library',
+    parentResource: 'Green Valley Library',
+    organization: 'Henderson Libraries',
+    ageRange: { min: 0, max: 2 },
+    costTier: 'free',
+    kind: 'regular',
+  },
+  {
+    title: { en: 'Baby Storytime', es: 'Cuentos para bebés' },
+    description: {
+      en: 'Songs, rhymes and board books for babies and their grown-ups.',
+      es: 'Canciones, rimas y libros para bebés y sus familias.',
+    },
+    day: 9,
+    time: '10:00',
+    minutes: 30,
+    location: 'Clark County Library',
+    parentResource: libraryCards,
+    organization: library,
+    ageRange: { min: 0, max: 2 },
+    costTier: 'free',
+    kind: 'regular',
+    collected: libraryEvent(1003),
+  },
+  {
+    title: { en: 'Bilingual Storytime', es: 'Cuentos bilingües' },
+    description: {
+      en: 'Stories and songs in English and Spanish.',
+      es: 'Cuentos y canciones en inglés y español.',
+    },
+    day: 2,
+    time: '15:00',
+    minutes: 45,
+    location: 'Clark County Library',
+    parentResource: libraryCards,
+    organization: library,
+    ageRange: { min: 2, max: 6 },
+    costTier: 'free',
+    kind: 'regular',
+  },
+  {
+    title: { en: 'Toddler Storytime' },
+    description: { en: 'Stories, songs and movement for toddlers.' },
+    day: 3,
+    time: '10:00',
+    minutes: 30,
+    location: 'Boulder City Library',
+    parentResource: 'Boulder City Library',
+    ageRange: { min: 1, max: 3 },
+    costTier: 'free',
+    kind: 'regular',
+  },
+  {
+    title: { en: 'Toddler Tuesday', es: 'Martes de pequeños' },
+    description: {
+      en: 'Music, messy play and a story in the toddler gallery.',
+      es: 'Música, juego libre y un cuento en la galería de los pequeños.',
+    },
+    priceNote: { en: 'Included with admission', es: 'Incluido con la entrada' },
+    day: 3,
+    time: '09:30',
+    minutes: 90,
+    location: museum,
+    parentResource: museum,
+    organization: museum,
+    ageRange: { min: 1, max: 3 },
+    costTier: 'paid',
+    kind: 'regular',
+  },
+  {
+    title: { en: 'Family Lego Club', es: 'Club familiar de Lego' },
+    description: {
+      en: 'Build together with the library’s Lego collection.',
+      es: 'Construyan juntos con la colección de Lego de la biblioteca.',
+    },
+    day: 4,
+    time: '16:00',
+    minutes: 60,
+    location: 'Summerlin Library',
+    organization: library,
+    ageRange: { min: 5, max: 12 },
+    costTier: 'free',
+    kind: 'regular',
+  },
+  {
+    title: { en: 'Family Swim Night' },
+    description: { en: 'Open swim with games and floats for the whole family.' },
+    priceNote: { en: '$2 per child, $3 per adult' },
+    day: 4,
+    time: '18:00',
+    minutes: 120,
+    location: 'Pavilion Center Pool',
+    parentResource: 'Pavilion Center Pool Open Swim',
+    ageRange: { min: 0, max: 18 },
+    costTier: 'paid',
+    kind: 'regular',
+    // The Editor marked it Regular, and the Collector keeps it that way.
+    overrides: { kind: true },
+  },
+  {
+    title: { en: 'Family Swim Night' },
+    description: { en: 'Open swim with games and floats for the whole family.' },
+    priceNote: { en: '$2 per child, $3 per adult' },
+    day: 11,
+    time: '18:00',
+    minutes: 120,
+    location: 'Pavilion Center Pool',
+    parentResource: 'Pavilion Center Pool Open Swim',
+    ageRange: { min: 0, max: 18 },
+    costTier: 'paid',
+    kind: 'regular',
+    overrides: { kind: true },
+  },
+  {
+    title: { en: 'Sensory-Friendly Morning', es: 'Mañana sensorial' },
+    description: {
+      en: 'The museum opens early with lower lights and sound for kids with sensory needs.',
+      es: 'El museo abre temprano con menos luz y sonido para niños con necesidades sensoriales.',
+    },
+    priceNote: { en: '$10 per person', es: '$10 por persona' },
+    day: 5,
+    time: '08:00',
+    minutes: 90,
+    location: museum,
+    parentResource: museum,
+    organization: museum,
+    ageRange: { min: 0, max: 12 },
+    costTier: 'paid',
+    kind: 'special',
+    registrationUrl: 'https://discoverykidslv.org/sensory',
+  },
+  {
+    title: { en: 'Teen Open Mic Night', es: 'Micrófono abierto para adolescentes' },
+    description: {
+      en: 'Music, poetry and comedy by teens, for teens.',
+      es: 'Música, poesía y comedia de adolescentes, para adolescentes.',
+    },
+    day: 5,
+    time: '18:00',
+    minutes: 120,
+    location: 'Clark County Library',
+    parentResource: 'Teen Makerspace',
+    organization: library,
+    ageRange: { min: 13, max: 18 },
+    costTier: 'free',
+    kind: 'special',
+  },
+  {
+    title: { en: 'Online Family Trivia Night', es: 'Noche de trivia familiar en línea' },
+    description: {
+      en: 'Team up from home for trivia on video chat.',
+      es: 'Formen un equipo desde casa para jugar trivia por videollamada.',
+    },
+    day: 6,
+    time: '19:00',
+    minutes: 60,
+    organization: library,
+    ageRange: { min: 6, max: 18 },
+    costTier: 'free',
+    kind: 'special',
+    registrationUrl: 'https://lvccld.org/trivia',
+  },
+  {
+    title: { en: 'Teen 3D Printing Workshop' },
+    description: { en: 'Design a keychain and print it in the makerspace.' },
+    day: 6,
+    time: '15:30',
+    minutes: 90,
+    location: 'Clark County Library',
+    parentResource: 'Teen Makerspace',
+    organization: library,
+    ageRange: { min: 13, max: 18 },
+    costTier: 'free',
+    kind: 'special',
+    registrationUrl: 'https://lvccld.org/events/1004',
+    collected: libraryEvent(1004),
+  },
+  {
+    title: { en: 'Dinosaur Discovery Day', es: 'Día de descubrimiento de dinosaurios' },
+    description: {
+      en: 'Fossil digs, a dino puppet show and crafts all day.',
+      es: 'Excavación de fósiles, un show de títeres de dinosaurios y manualidades todo el día.',
+    },
+    priceNote: { en: 'Included with admission', es: 'Incluido con la entrada' },
+    day: 7,
+    time: '10:00',
+    minutes: 360,
+    location: museum,
+    parentResource: museum,
+    organization: museum,
+    ageRange: { min: 3, max: 10 },
+    costTier: 'paid',
+    kind: 'special',
+  },
+  {
+    title: { en: 'Kids’ Coding Workshop (Online)' },
+    description: { en: 'Make a simple game in a live online class.' },
+    day: 8,
+    time: '16:00',
+    minutes: 60,
+    ageRange: { min: 8, max: 14 },
+    costTier: 'free',
+    kind: 'special',
+    registrationUrl: 'https://lvccld.org/coding',
+  },
+  {
+    title: { en: 'Winter Lights Walk', es: 'Paseo de luces de invierno' },
+    description: {
+      en: 'Stroll the lake path under thousands of lights, with cocoa and carolers.',
+      es: 'Caminen por el lago bajo miles de luces, con chocolate caliente y villancicos.',
+    },
+    day: 10,
+    time: '17:30',
+    minutes: 120,
+    location: 'Cornerstone Park',
+    ageRange: { min: 0, max: 18 },
+    costTier: 'free',
+    kind: 'special',
+  },
+  {
+    title: { en: 'Holiday Toy Giveaway', es: 'Entrega de juguetes navideños' },
+    description: {
+      en: 'Free toys and groceries for families. Bring an ID for each child.',
+      es: 'Juguetes y alimentos gratuitos para familias. Traigan una identificación de cada niño.',
+    },
+    day: 12,
+    time: '09:00',
+    minutes: 180,
+    location: 'Three Square Food Bank',
+    parentResource: 'Free Grocery Distribution',
+    organization: 'Three Square Food Bank',
+    ageRange: { min: 0, max: 18 },
+    costTier: 'free',
+    kind: 'special',
+    registrationUrl: 'https://www.threesquare.org/toys',
+  },
+  {
+    title: { en: 'Gingerbread House Workshop' },
+    description: { en: 'Build and decorate a gingerbread house to take home.' },
+    priceNote: { en: '$10 per kit' },
+    day: 13,
+    time: '13:00',
+    minutes: 120,
+    location: 'Green Valley Library',
+    organization: 'Henderson Libraries',
+    ageRange: { min: 4, max: 12 },
+    costTier: 'paid',
+    kind: 'special',
+    registrationUrl: 'https://hendersonlibraries.com/gingerbread',
+  },
+  {
+    title: { en: 'Puppet Show' },
+    description: { en: 'A puppet show for little ones.' },
+    day: 14,
+    time: '11:00',
+    minutes: 45,
+    location: 'Boulder City Library',
+    organization: library,
+    ageRange: { min: 2, max: 6 },
+    costTier: 'free',
+    kind: 'special',
+    // The Editor hid this collected Event, and the Collector keeps it hidden.
+    overrides: { hidden: true },
+    collected: libraryEvent(1005),
+  },
+]
+
+/** The date some days after a Las Vegas date: ("2026-12-30", 3) → "2027-01-02". */
+const daysAfter = (date: string, days: number): string => {
+  const noon = new Date(`${date}T12:00:00.000Z`)
+  noon.setUTCDate(noon.getUTCDate() + days)
+  return noon.toISOString().slice(0, 10)
+}
+
+/** The Spanish text of a sample Listing, leaving out what has no translation. */
+const spanishOf = ({
+  title,
+  description,
+  priceNote,
+  schedule,
+}: Pick<SampleResource, 'title' | 'description' | 'priceNote' | 'schedule'>) =>
   Object.fromEntries(
     Object.entries({ title, description, priceNote, schedule }).flatMap(([field, text]) =>
       text?.es ? [[field, text.es]] : [],
@@ -257,8 +615,8 @@ const idOf = <T extends { id: number }>(
 }
 
 /**
- * Loads the sample Organizations, Locations, and Resources. Needs the reference Areas and
- * Categories.
+ * Loads the sample Organizations, Locations, Resources, and Events. Needs the reference Areas
+ * and Categories.
  */
 export const seedSample = async (payload: Payload): Promise<void> => {
   for (const { description, ...organization } of sampleOrganizations) {
@@ -293,6 +651,7 @@ export const seedSample = async (payload: Payload): Promise<void> => {
     payload.find({ collection: 'organizations', pagination: false, depth: 0 }),
     payload.find({ collection: 'locations', pagination: false, depth: 0 }),
   ])
+  const resourceIds = new Map<string, number>()
   for (const resource of sampleResources) {
     const title = resource.title.en
     const created = await payload.create({
@@ -332,6 +691,7 @@ export const seedSample = async (payload: Payload): Promise<void> => {
       },
       locale: 'en',
     })
+    resourceIds.set(title, created.id)
     const spanish = spanishOf(resource)
     if (Object.keys(spanish).length > 0) {
       await payload.update({
@@ -343,7 +703,66 @@ export const seedSample = async (payload: Payload): Promise<void> => {
     }
   }
 
+  const today = dateInLasVegas(new Date())
+  for (const event of sampleEvents) {
+    const title = event.title.en
+    const date = daysAfter(today, event.day)
+    const startsAt = lasVegasTime(date, event.time)
+    const parentResource = event.parentResource && resourceIds.get(event.parentResource)
+    if (event.parentResource && !parentResource) {
+      throw new Error(`Sample Event ${title} needs the Resource ${event.parentResource}`)
+    }
+    const data: Omit<RequiredDataFromCollectionSlug<'events'>, 'slug'> = {
+      title,
+      description: event.description.en,
+      priceNote: event.priceNote?.en,
+      startsAt: startsAt.toISOString(),
+      startsAt_tz: lasVegasTimeZone,
+      endsAt: new Date(startsAt.getTime() + event.minutes * 60_000).toISOString(),
+      endsAt_tz: lasVegasTimeZone,
+      location: event.location
+        ? idOf(
+            locations,
+            (l) => l.name === event.location,
+            `Sample Event ${title} needs the Location ${event.location}`,
+          )
+        : undefined,
+      parentResource: parentResource || undefined,
+      organization: event.organization
+        ? idOf(
+            organizations,
+            (org) => org.name === event.organization,
+            `Sample Event ${title} needs the Organization ${event.organization}`,
+          )
+        : undefined,
+      ageRange: event.ageRange,
+      costTier: event.costTier,
+      kind: event.kind,
+      registrationUrl: event.registrationUrl,
+      overrides: event.overrides,
+      source: event.collected
+        ? { kind: 'collected', collector: 'library-calendar', ...event.collected }
+        : { kind: 'hand-entered' },
+      _status: 'published',
+    }
+    const created = await payload.create({
+      collection: 'events',
+      // The slug field generates the slug, numbering repeats on the same day.
+      data: data as RequiredDataFromCollectionSlug<'events'>,
+      locale: 'en',
+    })
+    const spanish = spanishOf(event)
+    if (Object.keys(spanish).length > 0) {
+      await payload.update({
+        collection: 'events',
+        id: created.id,
+        data: spanish,
+        locale: 'es',
+      })
+    }
+  }
+
   payload.logger.info(
-    `Seeded ${sampleOrganizations.length} sample Organizations, ${sampleLocations.length} Locations, and ${sampleResources.length} Resources`,
+    `Seeded ${sampleOrganizations.length} sample Organizations, ${sampleLocations.length} Locations, ${sampleResources.length} Resources, and ${sampleEvents.length} Events`,
   )
 }

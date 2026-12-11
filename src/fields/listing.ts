@@ -1,6 +1,6 @@
 import type { Field, NumberField, TextFieldSingleValidation } from 'payload'
 
-import { slugField } from './slug'
+import { slugField, type GenerateSlug } from './slug'
 import { isWebsiteUrl } from './website'
 
 /** The youngest and oldest child age a Listing's Age Range can cover. */
@@ -55,8 +55,10 @@ const ageField = (name: 'min' | 'max', label: string): NumberField => ({
  * validation covers every write path that runs Payload (the admin, Collectors, seeds), but
  * not drafts, which skip it; Postgres also checks the Age Range and a collected Source
  * (`listingConstraints`).
+ *
+ * The slug comes from the title, unless `generateSlug` builds it.
  */
-export const listingFields = (): Field[] => [
+export const listingFields = ({ generateSlug }: { generateSlug?: GenerateSlug } = {}): Field[] => [
   {
     name: 'title',
     type: 'text',
@@ -68,7 +70,7 @@ export const listingFields = (): Field[] => [
     type: 'textarea',
     localized: true,
   },
-  slugField({ from: 'title' }),
+  slugField({ from: 'title', generate: generateSlug }),
   {
     name: 'ageRange',
     label: 'Age Range',
