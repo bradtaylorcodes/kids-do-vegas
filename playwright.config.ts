@@ -32,5 +32,7 @@ export default defineConfig({
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
+    // CI runs these against a production build: never let it send real email.
+    env: { EMAIL_CAPTURE: '1' },
   },
 })

@@ -54,6 +54,12 @@ describe('choosing the email adapter', () => {
     expect(adapterName({ NODE_ENV: 'test', ...resendVariables })).toBe('capture')
   })
 
+  it('captures email in a production build run by the tests, even with Resend variables set', () => {
+    expect(adapterName({ NODE_ENV: 'production', EMAIL_CAPTURE: '1', ...resendVariables })).toBe(
+      'capture',
+    )
+  })
+
   it('captures email in production when Resend is not configured', () => {
     expect(adapterName({ NODE_ENV: 'production' })).toBe('capture')
   })

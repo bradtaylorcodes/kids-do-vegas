@@ -50,13 +50,14 @@ This is manual for now and should be automated later, for example by having the 
 Payload's email adapter is chosen in `src/email.ts`:
 
 - **Production and previews** (`NODE_ENV=production`) send through Resend when `RESEND_API_KEY` is set. Without it, emails are logged with a warning and not sent.
-- **Local development and tests** never send email, even with `RESEND_API_KEY` set. Each email is logged and kept in memory; tests read them with `capturedEmails()` and reset with `clearCapturedEmails()`.
+- **Local development and tests** never send email, even with `RESEND_API_KEY` set. `pnpm test` and `pnpm test:e2e` set `EMAIL_CAPTURE=1`, which forces capture even in a production build (CI runs the end-to-end tests against one). Each email is logged and kept in memory; tests read them with `capturedEmails()` and reset with `clearCapturedEmails()`.
 
 | Variable | Required | Default |
 | --- | --- | --- |
 | `RESEND_API_KEY` | In production and previews, to send email | none |
 | `EMAIL_FROM_ADDRESS` | No; must be on the domain verified in Resend | `noreply@kidsdovegas.com` |
 | `EMAIL_FROM_NAME` | No | `Kids Do Vegas` |
+| `EMAIL_CAPTURE` | No; set by the test runners, never in production | unset |
 
 Set them in Vercel for the Production and Preview environments. Previews can send real email (ADR 0003).
 
