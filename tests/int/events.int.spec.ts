@@ -320,6 +320,31 @@ describe('the slug', () => {
     expect(published.slug).toBe('baby-storytime-2026-12-03-2')
   })
 
+  it('follows a date changed while editing the unpublished draft in Spanish', async () => {
+    const draft = await create(
+      { title: 'Baby Storytime', startsAt: '2026-12-03T18:00:00.000Z', _status: 'draft' },
+      { draft: true },
+    )
+
+    const published = await payload.update({
+      collection: 'events',
+      id: draft.id,
+      data: storytime({
+        title: 'Cuentos para bebés',
+        startsAt: '2026-12-10T18:00:00.000Z',
+        endsAt: '2026-12-10T18:30:00.000Z',
+      }),
+      locale: 'es',
+    })
+    expect(published.slug).toBe('baby-storytime-2026-12-10')
+  })
+
+  it('refuses a start that is not a date with a validation error', async () => {
+    await expect(create(storytime({ startsAt: 'not-a-date' }))).rejects.toMatchObject({
+      data: { errors: expect.arrayContaining([expect.objectContaining({ path: 'startsAt' })]) },
+    })
+  })
+
   it('waits for a start date', async () => {
     const draft = await create({ title: 'Baby Storytime', _status: 'draft' }, { draft: true })
     expect(draft.slug ?? null).toBeNull()
@@ -451,6 +476,16 @@ describe('the Location and parent Resource', () => {
     )
     await expect(
       rawSql(sql`UPDATE events SET location_id = NULL WHERE id = ${created.id}`),
+    ).rejects.toThrow()
+  })
+
+  it('is checked by Postgres: a published Event has a start and an end', async () => {
+    const created = await create(storytime())
+    await expect(
+      rawSql(sql`UPDATE events SET starts_at = NULL WHERE id = ${created.id}`),
+    ).rejects.toThrow()
+    await expect(
+      rawSql(sql`UPDATE events SET ends_at = NULL WHERE id = ${created.id}`),
     ).rejects.toThrow()
   })
 

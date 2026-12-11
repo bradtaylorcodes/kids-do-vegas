@@ -143,6 +143,8 @@ const titleAndDate: GenerateSlug = ({ data, req, collection, id }) => {
   const { title, startsAt } = data
   if (typeof title !== 'string' || !slugify(title)) return undefined
   if (typeof startsAt !== 'string' && !(startsAt instanceof Date)) return undefined
+  // Leave a start that isn't a date to the field's own validation.
+  if (!Number.isFinite(new Date(startsAt).getTime())) return undefined
   const base = `${slugify(title)}-${dateInLasVegas(startsAt)}`
   return firstFreeSlug({ req, collection, base, exceptId: id })
 }
@@ -163,7 +165,8 @@ export const restrictEventLinks: PostgresSchemaHook = ({ adapter, schema }) => {
 
 /**
  * Postgres checks that every stored Event, including drafts, ends at or after its start, and
- * that a published Event with a parent Resource has a Location. Whether that Location is one
+ * that a published Event has its times, in Las Vegas time, and has a Location if it has a
+ * parent Resource. Whether that Location is one
  * of the parent Resource's is checked on save (`validateLocation` and `keepLocationsOfEvents`):
  * Postgres can't, because Payload rewrites a Resource's Location links on every save. Runs as
  * the adapter's `afterSchemaInit`.
@@ -193,6 +196,12 @@ export const eventConstraints: PostgresSchemaHook = ({ schema, extendTable }) =>
                 `${tableName}_parent_resource_location_check`,
                 sql.raw(
                   `"_status" IS DISTINCT FROM 'published' OR "parent_resource_id" IS NULL OR "location_id" IS NOT NULL`,
+                ),
+              ),
+              publishedTimesCheck: check(
+                `${tableName}_published_times_check`,
+                sql.raw(
+                  `"_status" IS DISTINCT FROM 'published' OR ("starts_at" IS NOT NULL AND "startsat_tz" IS NOT NULL AND "ends_at" IS NOT NULL AND "endsat_tz" IS NOT NULL)`,
                 ),
               ),
             }),

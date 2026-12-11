@@ -2215,6 +2215,10 @@
         "events_parent_resource_location_check": {
           "name": "events_parent_resource_location_check",
           "value": "\"_status\" IS DISTINCT FROM 'published' OR \"parent_resource_id\" IS NULL OR \"location_id\" IS NOT NULL"
+        },
+        "events_published_times_check": {
+          "name": "events_published_times_check",
+          "value": "\"_status\" IS DISTINCT FROM 'published' OR (\"starts_at\" IS NOT NULL AND \"startsat_tz\" IS NOT NULL AND \"ends_at\" IS NOT NULL AND \"endsat_tz\" IS NOT NULL)"
         }
       },
       "isRLSEnabled": false
@@ -3835,6 +3839,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "1ae02cd5-2ca0-4fc6-af15-bbdc9641b0fe",
+  "id": "60f22535-a45f-42fc-9403-86d1244b7446",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

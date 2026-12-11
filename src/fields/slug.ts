@@ -1,4 +1,10 @@
-import { ValidationError, type CollectionSlug, type PayloadRequest, type TextField } from 'payload'
+import {
+  ValidationError,
+  type CollectionSlug,
+  type PayloadRequest,
+  type TextField,
+  type TypedLocale,
+} from 'payload'
 
 /**
  * Turns a name into a URL slug: "Parks & Playgrounds" → "parks-playgrounds",
@@ -46,6 +52,26 @@ const hasBeenPublished = async (
     req,
   })
   return totalDocs > 0
+}
+
+/** The English value of a record's field, from its latest draft, as `{ [field]: value }`. */
+const englishValueOf = async (
+  req: PayloadRequest,
+  collection: CollectionSlug,
+  id: number | string,
+  field: string,
+): Promise<Record<string, unknown>> => {
+  const english = await req.payload.findByID({
+    collection,
+    id,
+    draft: true,
+    depth: 0,
+    locale: defaultLocale(req.payload.config.localization) as TypedLocale | undefined,
+    fallbackLocale: false,
+    overrideAccess: true,
+    req,
+  })
+  return { [field]: (english as unknown as Record<string, unknown>)[field] }
 }
 
 /**
@@ -139,9 +165,9 @@ export const slugField = ({
   hooks: {
     beforeValidate: [
       async ({ collection, operation, value, data, originalDoc, req }) => {
-        const generated = () =>
+        const generated = (english: Record<string, unknown> = {}) =>
           generate({
-            data: { ...originalDoc, ...data },
+            data: { ...originalDoc, ...data, ...english },
             req,
             collection: collection!.slug,
             id: originalDoc?.id,
@@ -159,11 +185,15 @@ export const slugField = ({
           // Keep the stored slug, whatever the write path sends, unless the record is a draft
           // that has never been published: its URL isn't live yet, so it follows the title.
           const followsTitle =
-            !inOtherLanguage &&
             Boolean(collection?.versions?.drafts) &&
             !(await hasBeenPublished(req, collection!.slug, originalDoc.id))
           if (!followsTitle) return originalDoc.slug
-          return (await generated()) ?? originalDoc.slug
+          // In another language it still follows the English title, and any other field the
+          // slug uses, like an Event's start date, which isn't translated.
+          const english = inOtherLanguage
+            ? await englishValueOf(req, collection!.slug, originalDoc.id, from)
+            : {}
+          return (await generated(english)) ?? originalDoc.slug
         }
 
         if (operation === 'create') {

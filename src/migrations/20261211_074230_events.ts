@@ -42,7 +42,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	CONSTRAINT "events_age_range_check" CHECK (("age_range_min" IS NULL OR ("age_range_min" BETWEEN 0 AND 18 AND "age_range_min" = trunc("age_range_min"))) AND ("age_range_max" IS NULL OR ("age_range_max" BETWEEN 0 AND 18 AND "age_range_max" = trunc("age_range_max"))) AND ("age_range_min" IS NULL OR "age_range_max" IS NULL OR "age_range_min" <= "age_range_max")),
   	CONSTRAINT "events_collected_source_check" CHECK ("source_kind" IS DISTINCT FROM 'collected' OR (coalesce("source_collector", '') <> '' AND coalesce("source_source_id", '') <> '' AND coalesce("source_url", '') <> '')),
   	CONSTRAINT "events_ends_after_start_check" CHECK ("starts_at" IS NULL OR "ends_at" IS NULL OR "ends_at" >= "starts_at"),
-  	CONSTRAINT "events_parent_resource_location_check" CHECK ("_status" IS DISTINCT FROM 'published' OR "parent_resource_id" IS NULL OR "location_id" IS NOT NULL)
+  	CONSTRAINT "events_parent_resource_location_check" CHECK ("_status" IS DISTINCT FROM 'published' OR "parent_resource_id" IS NULL OR "location_id" IS NOT NULL),
+  	CONSTRAINT "events_published_times_check" CHECK ("_status" IS DISTINCT FROM 'published' OR ("starts_at" IS NOT NULL AND "startsat_tz" IS NOT NULL AND "ends_at" IS NOT NULL AND "endsat_tz" IS NOT NULL))
   );
   
   CREATE TABLE "events_locales" (
@@ -137,8 +138,12 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
 }
 
 export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {
+  // Drop the lock table's link to Events first: dropping the table removes its constraint.
   await db.execute(sql`
-   ALTER TABLE "events" DISABLE ROW LEVEL SECURITY;
+   ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_events_fk";
+  DROP INDEX "payload_locked_documents_rels_events_id_idx";
+  ALTER TABLE "payload_locked_documents_rels" DROP COLUMN "events_id";
+  ALTER TABLE "events" DISABLE ROW LEVEL SECURITY;
   ALTER TABLE "events_locales" DISABLE ROW LEVEL SECURITY;
   ALTER TABLE "_events_v" DISABLE ROW LEVEL SECURITY;
   ALTER TABLE "_events_v_locales" DISABLE ROW LEVEL SECURITY;
@@ -146,10 +151,6 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "events_locales" CASCADE;
   DROP TABLE "_events_v" CASCADE;
   DROP TABLE "_events_v_locales" CASCADE;
-  ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_events_fk";
-  
-  DROP INDEX "payload_locked_documents_rels_events_id_idx";
-  ALTER TABLE "payload_locked_documents_rels" DROP COLUMN "events_id";
   DROP TYPE "public"."enum_events_cost_tier";
   DROP TYPE "public"."enum_events_source_kind";
   DROP TYPE "public"."enum_events_startsat_tz";
