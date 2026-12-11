@@ -69,6 +69,21 @@ Site text (navigation, footer, notes) is in `messages/en.json` and `messages/es.
 
 Every response is sent with `X-Robots-Tag: noindex` until launch (`next.config.ts`). hreflang links are absolute: set `SITE_URL` outside Vercel, which otherwise uses its own deployment URL.
 
+### Email
+
+Payload's email adapter is chosen in `src/email.ts`:
+
+- **Production and previews** (`NODE_ENV=production`) send through Resend when `RESEND_API_KEY` is set. Without it, emails are logged with a warning and not sent.
+- **Local development and tests** never send email, even with `RESEND_API_KEY` set. Each email is logged and kept in memory; tests read them with `capturedEmails()` and reset with `clearCapturedEmails()`.
+
+| Variable | Required | Default |
+| --- | --- | --- |
+| `RESEND_API_KEY` | In production and previews, to send email | none |
+| `EMAIL_FROM_ADDRESS` | No; must be on the domain verified in Resend | `noreply@kidsdovegas.com` |
+| `EMAIL_FROM_NAME` | No | `Kids Do Vegas` |
+
+Set them in Vercel for the Production and Preview environments. Previews can send real email (ADR 0003).
+
 ### End-to-end testing tools
 
 Playwright MCP is configured in `.mcp.json` for checking the running app in a browser. It's pinned in `devDependencies` and runs headless Chromium with an in-memory profile, so no sign-in carries over between sessions. It uses a newer Playwright than the tests, so install its browser once with `pnpm exec playwright-mcp install-browser chromium`.
