@@ -35,7 +35,8 @@ const captureAdapter =
 /**
  * Production and previews send email through Resend when RESEND_API_KEY is set.
  * Everywhere else (local development and tests), email is captured and never sent,
- * even if a Resend key is present. A production build without the key captures
+ * even if a Resend key is present. EMAIL_CAPTURE forces capture: the test runners
+ * set it because CI runs the end-to-end tests against a production build. A production build without the key captures
  * too, with a warning, so builds and scripts that send no email don't need it.
  */
 export const emailAdapter = (
@@ -44,12 +45,14 @@ export const emailAdapter = (
   const fromAddress = env.EMAIL_FROM_ADDRESS || defaultFromAddress
   const fromName = env.EMAIL_FROM_NAME || defaultFromName
 
-  if (env.NODE_ENV === 'production' && env.RESEND_API_KEY) {
+  const production = env.NODE_ENV === 'production' && !env.EMAIL_CAPTURE
+
+  if (production && env.RESEND_API_KEY) {
     return resendAdapter({
       apiKey: env.RESEND_API_KEY,
       defaultFromAddress: fromAddress,
       defaultFromName: fromName,
     })
   }
-  return captureAdapter(fromAddress, fromName, env.NODE_ENV === 'production')
+  return captureAdapter(fromAddress, fromName, production)
 }
