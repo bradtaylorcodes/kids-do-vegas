@@ -1,0 +1,44 @@
+{
+  "Site": {
+    "name": "Kids Do Vegas",
+    "description": "Actividades para niños en todo el Valle de Las Vegas."
+  },
+  "Navigation": {
+    "label": "Principal",
+    "home": "Inicio de Kids Do Vegas",
+    "resources": "Recursos",
+    "events": "Eventos",
+    "areas": "Áreas"
+  },
+  "LanguageSwitch": {
+    "label": "Idioma",
+    "switchTo": "English",
+    "switchToDescription": "Read this page in English"
+  },
+  "Footer": {
+    "about": "Un directorio gratuito de actividades y servicios para niños y familias en todo el Valle de Las Vegas."
+  },
+  "HomePage": {
+    "tagline": "Actividades para niños en todo el Valle de Las Vegas.",
+    "comingSoon": "Pronto habrá actividades y servicios aquí."
+  },
+  "ResourcesPage": {
+    "title": "Recursos",
+    "description": "Parques, bibliotecas, museos y servicios para niños y familias en todo el Valle de Las Vegas."
+  },
+  "EventsPage": {
+    "title": "Eventos",
+    "description": "Actividades para niños y familias en fechas concretas en todo el Valle de Las Vegas."
+  },
+  "AreasPage": {
+    "title": "Áreas",
+    "description": "Encuentra actividades cerca de ti, desde Henderson hasta Summerlin."
+  },
+  "SectionPage": {
+    "comingSoon": "Próximamente."
+  },
+  "TranslationNote": {
+    "notTranslated": "Aún no traducido",
+    "automatic": "Traducido automáticamente"
+  }
+}
