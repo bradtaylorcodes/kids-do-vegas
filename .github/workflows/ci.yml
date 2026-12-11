@@ -9,6 +9,7 @@ concurrency:
 
 env:
   PAYLOAD_SECRET: ci-secret
+  CRON_SECRET: ci-cron-secret
   DATABASE_URL: postgres://postgres:postgres@localhost:5432/kidsdovegas
   TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/kidsdovegas_test
 

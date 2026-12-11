@@ -45,6 +45,22 @@ Do step 1 first: a deploy between the two steps would recreate the record.
 
 This is manual for now and should be automated later, for example by having the seed skip records the Editor has deleted.
 
+### Scheduled jobs
+
+Jobs run through Payload's job runner, `GET /api/payload-jobs/run`. It only runs for a request with `Authorization: Bearer $CRON_SECRET` and refuses everything else with 401, including the signed-in Editor. Set `CRON_SECRET` in every environment (`.env.example` has a local value). Jobs are defined under `src/jobs` and registered in `src/payload.config.ts`.
+
+In production, Vercel Cron calls the runner every hour (`crons` in `vercel.json`) and sends the secret itself. Any other scheduler can do the same by calling the endpoint with the header (ADR 0001). Each call queues and runs the no-op `heartbeat` job. Completed jobs are kept, and the Editor sees them in the admin under **Job Runs**.
+
+Vercel Cron only runs on production, so trigger the runner by hand on a preview. Previews are behind deployment protection, so also send a protection bypass token (Vercel project settings → Deployment Protection → Protection Bypass for Automation):
+
+```sh
+curl -H "Authorization: Bearer $CRON_SECRET" \
+  -H "x-vercel-protection-bypass: $VERCEL_AUTOMATION_BYPASS_SECRET" \
+  https://<preview-url>/api/payload-jobs/run
+```
+
+Locally, the same call works against `http://localhost:$PORT` with the `CRON_SECRET` from `.env`.
+
 ### End-to-end testing tools
 
 Playwright MCP is configured in `.mcp.json` for checking the running app in a browser. It's pinned in `devDependencies` and runs headless Chromium with an in-memory profile, so no sign-in carries over between sessions. It uses a newer Playwright than the tests, so install its browser once with `pnpm exec playwright-mcp install-browser chromium`.
