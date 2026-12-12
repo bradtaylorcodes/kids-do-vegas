@@ -60,7 +60,12 @@ describe('choosing the email adapter', () => {
     )
   })
 
-  it('captures email in production when Resend is not configured', () => {
-    expect(adapterName({ NODE_ENV: 'production' })).toBe('capture')
+  it('refuses to send in production when Resend is not configured', async () => {
+    const adapter = emailAdapter({ NODE_ENV: 'production' })({ payload })
+
+    await expect(
+      adapter.sendEmail({ to: 'editor@example.com', subject: 'Reset your password' }),
+    ).rejects.toThrow('RESEND_API_KEY')
+    expect(capturedEmails()).toEqual([])
   })
 })

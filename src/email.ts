@@ -15,8 +15,9 @@ export const clearCapturedEmails = (): void => {
 }
 
 /**
- * Logs each email and never sends it. Outside production it also keeps them in
- * memory for tests; in production it only warns, so memory doesn't grow.
+ * Never sends email. Outside production it logs each email and keeps it in memory
+ * for tests. In production it means RESEND_API_KEY is missing, so it logs an error
+ * and throws: the caller (e.g. forgot-password) fails instead of reporting success.
  */
 const captureAdapter =
   (fromAddress: string, fromName: string, production: boolean): EmailAdapter =>
@@ -26,7 +27,11 @@ const captureAdapter =
     defaultFromName: fromName,
     sendEmail: async (message) => {
       const log = { to: message.to, subject: message.subject }
-      if (production) return payload.logger.warn(log, 'Email not sent: RESEND_API_KEY is not set')
+      if (production) {
+        const error = 'Email not sent: RESEND_API_KEY is not set'
+        payload.logger.error(log, error)
+        throw new Error(error)
+      }
       capturedEmails().push(message)
       payload.logger.info(log, 'Email captured, not sent')
     },
@@ -36,8 +41,9 @@ const captureAdapter =
  * Production and previews send email through Resend when RESEND_API_KEY is set.
  * Everywhere else (local development and tests), email is captured and never sent,
  * even if a Resend key is present. EMAIL_CAPTURE forces capture: the test runners
- * set it because CI runs the end-to-end tests against a production build. A production build without the key captures
- * too, with a warning, so builds and scripts that send no email don't need it.
+ * set it because CI runs the end-to-end tests against a production build.
+ * A production build without the key still starts, so builds and scripts that send
+ * no email don't need it, but any attempt to send fails with an error.
  */
 export const emailAdapter = (
   env: Record<string, string | undefined> = process.env,

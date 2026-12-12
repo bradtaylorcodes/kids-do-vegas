@@ -73,7 +73,7 @@ Every response is sent with `X-Robots-Tag: noindex` until launch (`next.config.t
 
 Payload's email adapter is chosen in `src/email.ts`:
 
-- **Production and previews** (`NODE_ENV=production`) send through Resend when `RESEND_API_KEY` is set. Without it, emails are logged with a warning and not sent.
+- **Production and previews** (`NODE_ENV=production`) send through Resend when `RESEND_API_KEY` is set. Without it, the app still builds and starts, but every attempt to send logs an error and throws, so forgot-password fails visibly instead of pretending to succeed.
 - **Local development and tests** never send email, even with `RESEND_API_KEY` set. `pnpm test` and `pnpm test:e2e` set `EMAIL_CAPTURE=1`, which forces capture even in a production build (CI runs the end-to-end tests against one). Each email is logged and kept in memory; tests read them with `capturedEmails()` and reset with `clearCapturedEmails()`.
 
 | Variable | Required | Default |
@@ -83,7 +83,7 @@ Payload's email adapter is chosen in `src/email.ts`:
 | `EMAIL_FROM_NAME` | No | `Kids Do Vegas` |
 | `EMAIL_CAPTURE` | No; set by the test runners, never in production | unset |
 
-Set them in Vercel for the Production and Preview environments. Previews can send real email (ADR 0003).
+Set them in Vercel for the Production and Preview environments. Previews can send real email (ADR 0003). The `EMAIL_FROM_ADDRESS` domain (`kidsdovegas.com` by default) must be verified in Resend first, or Resend rejects every send.
 
 ### End-to-end testing tools
 
