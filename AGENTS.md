@@ -61,6 +61,14 @@ curl -H "Authorization: Bearer $CRON_SECRET" \
 
 Locally, the same call works against `http://localhost:$PORT` with the `CRON_SECRET` from `.env`.
 
+### Public pages and site text
+
+Public pages live under `src/app/(frontend)/[locale]`: English at the root, Spanish under `/es`. Routing, including the translated Spanish path segments (`/es/recursos`, `/es/eventos`), is in `src/i18n/routing.ts`. The browser's language is never used. The language switch sets a one-year `language` cookie, the only cookie on public pages, and a visitor who arrives at `/` with `language=es` is sent to `/es` (`src/proxy.ts`). No other URL redirects. A new public section needs an entry in its `pathnames` and its own `hreflang` links (`localeAlternates` in `src/i18n/metadata.ts`).
+
+Site text (navigation, footer, notes) is in `messages/en.json` and `messages/es.json`, translated by hand. Add every key to both: a test fails if Spanish is missing one. Listing content is translated in Payload, not here.
+
+Every response is sent with `X-Robots-Tag: noindex` until launch (`next.config.ts`). hreflang links are absolute: set `SITE_URL` outside Vercel, which otherwise uses its own deployment URL.
+
 ### End-to-end testing tools
 
 Playwright MCP is configured in `.mcp.json` for checking the running app in a browser. It's pinned in `devDependencies` and runs headless Chromium with an in-memory profile, so no sign-in carries over between sessions. It uses a newer Playwright than the tests, so install its browser once with `pnpm exec playwright-mcp install-browser chromium`.
