@@ -1,5 +1,5 @@
 # Runs the app with `next start`, so it can be self-hosted off Vercel (ADR 0001).
-# Needs DATABASE_URL and PAYLOAD_SECRET at runtime. Committed migrations and the
+# Needs DATABASE_URL, PAYLOAD_SECRET and CRON_SECRET at runtime. Committed migrations and the
 # reference seed (launch Areas and Categories) run on start.
 
 FROM node:24.22.3-alpine AS base
