@@ -96,13 +96,66 @@ test.describe('Bilingual public shell', () => {
     }
   })
 
-  test('public pages set no cookies', async ({ page, context }) => {
+  test('browsing sets no cookies until the visitor switches language', async ({
+    page,
+    context,
+  }) => {
+    for (const path of ['/', '/es', '/es/recursos', '/events']) await page.goto(path)
+    await nav(page).getByRole('link', { name: 'Resources' }).click()
+    await expect(page).toHaveURL(/\/resources$/)
+
+    expect(await context.cookies()).toEqual([])
+
+    await page.getByRole('link', { name: 'Español' }).click()
+    await expect(page).toHaveURL(/\/es\/recursos$/)
+
+    const cookies = await context.cookies()
+    expect(cookies.map(({ name, value }) => ({ name, value }))).toEqual([
+      { name: 'language', value: 'es' },
+    ])
+  })
+
+  test('the home page remembers a switch to Spanish on a later visit', async ({ page }) => {
     await page.goto('/')
     await page.getByRole('link', { name: 'Español' }).click()
     await expect(page).toHaveURL(/\/es$/)
-    await nav(page).getByRole('link', { name: 'Recursos' }).click()
-    await expect(page).toHaveURL(/\/es\/recursos$/)
 
-    expect(await context.cookies()).toEqual([])
+    // Coming back another day by typing the address or following an outside link.
+    await page.goto('/')
+    await expect(page).toHaveURL(/\/es$/)
+    await expect(page.locator('html')).toHaveAttribute('lang', 'es')
+
+    // Only the home page redirects: an English link elsewhere stays English.
+    await page.goto('/events')
+    await expect(page).toHaveURL(/\/events$/)
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+
+    // And the home link within the site isn't redirected.
+    await page.getByRole('link', { name: 'Kids Do Vegas home' }).click()
+    await expect(page).toHaveURL(/\/$/)
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  })
+
+  test('switching back to English is remembered too', async ({ page }) => {
+    await page.goto('/es')
+    await page.getByRole('link', { name: 'English' }).click()
+    await expect(page).toHaveURL(/\/$/)
+
+    await page.goto('/')
+    await expect(page).toHaveURL(/\/$/)
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  })
+
+  test('a remembered Spanish choice never redirects responses that caches could keep', async ({
+    request,
+  }) => {
+    const response = await request.get('/', {
+      headers: { cookie: 'language=es' },
+      maxRedirects: 0,
+    })
+
+    expect(response.status()).toBe(307)
+    expect(response.headers()['location']).toMatch(/\/es$/)
+    expect(response.headers()['cache-control']).toContain('no-store')
   })
 })

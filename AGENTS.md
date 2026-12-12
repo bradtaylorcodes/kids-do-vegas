@@ -63,7 +63,7 @@ Locally, the same call works against `http://localhost:$PORT` with the `CRON_SEC
 
 ### Public pages and site text
 
-Public pages live under `src/app/(frontend)/[locale]`: English at the root, Spanish under `/es`. Routing, including the translated Spanish path segments (`/es/recursos`, `/es/eventos`), is in `src/i18n/routing.ts`. A new public section needs an entry in its `pathnames` and its own `hreflang` links (`localeAlternates` in `src/i18n/metadata.ts`).
+Public pages live under `src/app/(frontend)/[locale]`: English at the root, Spanish under `/es`. Routing, including the translated Spanish path segments (`/es/recursos`, `/es/eventos`), is in `src/i18n/routing.ts`. The browser's language is never used. The language switch sets a one-year `language` cookie, the only cookie on public pages, and a visitor who arrives at `/` with `language=es` is sent to `/es` (`src/proxy.ts`). No other URL redirects. A new public section needs an entry in its `pathnames` and its own `hreflang` links (`localeAlternates` in `src/i18n/metadata.ts`).
 
 Site text (navigation, footer, notes) is in `messages/en.json` and `messages/es.json`, translated by hand. Add every key to both: a test fails if Spanish is missing one. Listing content is translated in Payload, not here.
 

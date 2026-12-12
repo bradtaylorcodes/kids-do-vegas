@@ -8,8 +8,9 @@ export const routing = defineRouting({
   locales: ['en', 'es'],
   defaultLocale: 'en',
   localePrefix: 'as-needed',
-  // Each language has its own URL. Visitors pick a language with the language switch,
-  // and nothing is remembered in a cookie.
+  // Each language has its own URL, and the browser's language is never used. The switch
+  // remembers the visitor's choice in our own cookie, read only on the home page
+  // (`src/i18n/languageChoice.ts`). next-intl's cookie would apply to every URL.
   localeDetection: false,
   localeCookie: false,
   // hreflang links are rendered in each page's <head> instead.
