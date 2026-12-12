@@ -34,6 +34,13 @@ export const Locations: CollectionConfig = {
         message: (count) =>
           `${countOf(count, 'Resource')} ${count === 1 ? 'is' : 'are'} at this Location. Remove it from ${count === 1 ? 'that Resource' : 'them'} before deleting it.`,
       }),
+      // Likewise for an Event, which would otherwise quietly become Valley-wide.
+      refuseDeleteWhileUsed({
+        by: 'events',
+        field: 'location',
+        message: (count) =>
+          `${countOf(count, 'Event')} ${count === 1 ? 'is' : 'are'} at this Location. Move ${count === 1 ? 'it' : 'them'} before deleting it.`,
+      }),
     ],
   },
   fields: [

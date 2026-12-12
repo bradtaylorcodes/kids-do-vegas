@@ -3,7 +3,8 @@ import * as migration_20261128_231617_editor_role_single_account from './2026112
 import * as migration_20261205_232247_areas_categories_localization from './20261205_232247_areas_categories_localization';
 import * as migration_20261207_011958_organizations_locations from './20261207_011958_organizations_locations';
 import * as migration_20261207_030601_resources from './20261207_030601_resources';
-import * as migration_20261211_071524_heartbeat_job from './20261211_071524_heartbeat_job';
+import * as migration_20261212_012129_events from './20261212_012129_events';
+import * as migration_20261212_021205_heartbeat_job from './20261212_021205_heartbeat_job';
 
 export const migrations = [
   {
@@ -32,8 +33,13 @@ export const migrations = [
     name: '20261207_030601_resources',
   },
   {
-    up: migration_20261211_071524_heartbeat_job.up,
-    down: migration_20261211_071524_heartbeat_job.down,
-    name: '20261211_071524_heartbeat_job'
+    up: migration_20261212_012129_events.up,
+    down: migration_20261212_012129_events.down,
+    name: '20261212_012129_events',
+  },
+  {
+    up: migration_20261212_021205_heartbeat_job.up,
+    down: migration_20261212_021205_heartbeat_job.down,
+    name: '20261212_021205_heartbeat_job'
   },
 ];

@@ -10,10 +10,16 @@ export const isWebsiteUrl = (value: string): boolean => {
   }
 }
 
-/** An optional website address, such as https://lvccld.org. */
-export const websiteField = (): TextField => ({
-  name: 'website',
+/** An optional web address, such as https://lvccld.org. Named `website` unless given. */
+export const websiteField = ({
+  name = 'website',
+  label,
+  description,
+}: { name?: string; label?: string; description?: string } = {}): TextField => ({
+  name,
+  ...(label ? { label } : {}),
   type: 'text',
+  ...(description ? { admin: { description } } : {}),
   validate: (value: null | string | undefined) =>
     !value ||
     isWebsiteUrl(value) ||

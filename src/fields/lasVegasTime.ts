@@ -1,0 +1,35 @@
+/** Every Event time is entered and stored in Las Vegas time. */
+export const lasVegasTimeZone = 'America/Los_Angeles'
+
+const dateFormat = new Intl.DateTimeFormat('en-CA', {
+  timeZone: lasVegasTimeZone,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+})
+
+/** The Las Vegas calendar date of an instant, like "2026-12-03". */
+export const dateInLasVegas = (instant: Date | string): string =>
+  dateFormat.format(new Date(instant))
+
+const offsetFormat = new Intl.DateTimeFormat('en-US', {
+  timeZone: lasVegasTimeZone,
+  timeZoneName: 'longOffset',
+})
+
+/** Las Vegas's offset from UTC at an instant, in minutes: -480 in winter, -420 in summer. */
+const offsetMinutes = (instant: Date): number => {
+  const name = offsetFormat.formatToParts(instant).find((p) => p.type === 'timeZoneName')?.value
+  const match = name?.match(/GMT([+-])(\d{2}):(\d{2})/)
+  if (!match) return 0
+  const [, sign, hours, minutes] = match
+  return (sign === '-' ? -1 : 1) * (Number(hours) * 60 + Number(minutes))
+}
+
+/** The instant a Las Vegas wall-clock date and time ("2026-12-03", "10:30") falls on. */
+export const lasVegasTime = (date: string, time: string): Date => {
+  const asUtc = new Date(`${date}T${time}:00.000Z`)
+  // Correct by the offset at the guess, then again in case that crossed a DST change.
+  const guess = new Date(asUtc.getTime() - offsetMinutes(asUtc) * 60_000)
+  return new Date(asUtc.getTime() - offsetMinutes(guess) * 60_000)
+}

@@ -104,7 +104,7 @@ Priorities: **P0** = required for launch, **P1** = should have for launch, **P2*
 | PUB-3 | The calendar has a **Regulars** tab or toggle showing routine Events, grouped by title and Location into one card with its schedule summarised (e.g. "Tue & Thu 10am"). Routine offerings entered by hand are Resources with schedule text, not Events, so in v1 Regulars come from the Collector. | P0 |
 | PUB-4 | The calendar filters by date range, **Age Group** (several allowed), **Cost Tier**, and **Area** (several allowed). Filters are reflected in the URL so they can be shared and indexed. Valley-wide Events match every Area filter. | P0 |
 | PUB-5 | **Resources directory** can be browsed by **Category** and **Area**, and filtered by Age Group and Cost Tier. Valley-wide Resources appear under every Area. | P0 |
-| PUB-6 | A **Resource detail page** shows the name, description, Category, Organization, Locations (with Directions links), schedule text, Age Range, Cost Tier and Price Note, website and phone, Last Verified date, and upcoming Events linked to the Resource. | P0 |
+| PUB-6 | A **Resource detail page** shows the name, description, Category, Organization, Locations (with Directions links), schedule text, Age Range, Cost Tier and Price Note, website and phone, Last Verified date, and upcoming Events at its Locations. | P0 |
 | PUB-7 | An **Event detail page** shows the title, date and time, Location (with Directions), Age Range, Cost Tier and Price Note, Organization, description, and a link to the Source or registration page. Past Events say clearly that they have ended. | P0 |
 | PUB-8 | An **Area page** lists the Resources and upcoming Events in that Area. These pages are a main way in from search ("kids activities Henderson"). | P1 |
 | PUB-9 | Every Listing has a **Report a problem** form: a reason (Closed / Wrong time / Wrong price / Other), a free-text field, and an optional email. Submissions create a Problem Report. | P0 |
@@ -127,7 +127,7 @@ Spanish is the only second language. v1 does no extra work to support more langu
 | ID | Requirement | Priority |
 |---|---|---|
 | ADM-1 | Create, edit, list, and delete Resources, Events, Organizations, Locations, Areas, and Categories. | P0 |
-| ADM-2 | Searchable pickers for linked records (Organization, Location, Area, Category, parent Resource). | P0 |
+| ADM-2 | Searchable pickers for linked records (Organization, Location, Area, Category). | P0 |
 | ADM-3 | **Drafts** and **publish** for Resources and Events. | P0 |
 | ADM-4 | **Revision history** for Resources and Events. | P1 |
 | ADM-5 | **Problem Report inbox**: a list of open reports, each linked to its Listing, with a status (Open / Resolved / Dismissed). | P0 |
@@ -184,7 +184,7 @@ The **type-specific fields**:
 | Type | Fields |
 |---|---|
 | **Resource** | Category (required), Locations (0..n; none means Valley-wide), schedule text (translatable), website, phone |
-| **Event** | Start and end date/time (America/Los_Angeles), Location (0..1; required and chosen from the parent Resource's Locations when there is a parent Resource; none and no parent means Valley-wide), parent Resource (optional), Special or Regular, registration/info URL, editor override flags |
+| **Event** | Start and end date/time (America/Los_Angeles), Location (0..1; none means Valley-wide), Special or Regular, registration/info URL, editor override flags |
 | **Organization** | Name, website, phone, description (translatable) |
 | **Location** | Name, street address, Area (required), Directions URL derived from the address |
 | **Area** | Name, slug. Not translated. Launch set: Downtown/Central, Henderson (including Green Valley), Summerlin, Northwest, North Las Vegas, Southwest/Enterprise, East, Boulder City, Day Trips |
