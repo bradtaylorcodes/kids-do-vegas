@@ -7,6 +7,7 @@ import sharp from 'sharp'
 
 import { Areas } from './collections/Areas'
 import { Categories } from './collections/Categories'
+import { eventConstraints, Events, restrictEventLinks } from './collections/Events'
 import { Locations } from './collections/Locations'
 import { Organizations } from './collections/Organizations'
 import { Resources, restrictResourceLinks } from './collections/Resources'
@@ -24,7 +25,7 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Areas, Categories, Organizations, Locations, Resources],
+  collections: [Users, Areas, Categories, Organizations, Locations, Resources, Events],
   // Spanish is the only second language (PRD §6.2). Untranslated text falls back to English.
   localization: {
     locales: [
@@ -45,8 +46,8 @@ export default buildConfig({
     },
     push: shouldPushSchema(),
     migrationDir: path.resolve(dirname, 'migrations'),
-    beforeSchemaInit: [restrictResourceLinks],
-    afterSchemaInit: [listingConstraints(['resources'])],
+    beforeSchemaInit: [restrictResourceLinks, restrictEventLinks],
+    afterSchemaInit: [listingConstraints(['resources', 'events']), eventConstraints],
   }),
   sharp,
   plugins: [],

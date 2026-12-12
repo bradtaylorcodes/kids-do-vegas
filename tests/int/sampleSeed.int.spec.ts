@@ -3,6 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 import { seedReference } from '../../src/seed/reference'
 import {
+  sampleEvents,
   sampleLocations,
   sampleOrganizations,
   sampleResources,
@@ -17,6 +18,7 @@ beforeAll(async () => {
 })
 
 afterAll(async () => {
+  await clearCollection(payload, 'events')
   await clearCollection(payload, 'resources')
   await clearCollection(payload, 'locations')
   await clearCollection(payload, 'organizations')
@@ -24,6 +26,7 @@ afterAll(async () => {
 })
 
 beforeEach(async () => {
+  await clearCollection(payload, 'events')
   await clearCollection(payload, 'resources')
   await clearCollection(payload, 'locations')
   await clearCollection(payload, 'organizations')
@@ -86,5 +89,37 @@ describe('the sample seed', () => {
     // Some have Spanish titles, and some are English only.
     expect(docs.some((doc) => doc.title)).toBe(true)
     expect(docs.some((doc) => !doc.title)).toBe(true)
+  })
+
+  it('loads Events covering the edge cases', async () => {
+    await seedSample(payload)
+
+    const { docs } = await payload.find({
+      collection: 'events',
+      pagination: false,
+      depth: 0,
+      locale: 'es',
+      fallbackLocale: false,
+    })
+    expect(docs).toHaveLength(sampleEvents.length)
+    expect(sampleEvents.length).toBeGreaterThanOrEqual(18)
+
+    expect(docs.some((doc) => doc.valleyWide)).toBe(true)
+    expect(docs.some((doc) => !doc.valleyWide)).toBe(true)
+    expect([...new Set(docs.map((doc) => doc.kind))].sort()).toEqual(['regular', 'special'])
+    expect([...new Set(docs.map((doc) => doc.costTier))].sort()).toEqual(['free', 'paid'])
+    expect(docs.some((doc) => doc.overrides?.hidden)).toBe(true)
+    expect(docs.some((doc) => doc.source?.kind === 'collected')).toBe(true)
+    // Repeated titles on the same day get numbered slugs.
+    expect(docs.some((doc) => /-\d{4}-\d{2}-\d{2}-2$/.test(doc.slug ?? ''))).toBe(true)
+    // Some have Spanish titles, and some are English only.
+    expect(docs.some((doc) => doc.title)).toBe(true)
+    expect(docs.some((doc) => !doc.title)).toBe(true)
+    // Every one is published, starts in the future, and ends after it starts.
+    for (const doc of docs) {
+      expect(doc._status).toBe('published')
+      expect(new Date(doc.startsAt).getTime()).toBeGreaterThan(Date.now())
+      expect(new Date(doc.endsAt).getTime()).toBeGreaterThan(new Date(doc.startsAt).getTime())
+    }
   })
 })

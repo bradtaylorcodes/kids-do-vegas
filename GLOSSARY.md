@@ -11,11 +11,11 @@ Any Resource, Event, or Program shown to visitors. Used only when speaking about
 _Avoid_: Item, post, entry
 
 **Resource**:
-An ongoing offering for kids or families that is not tied to a date, such as a park, a museum, a pediatric dentist, or free grocery distribution. A recurring service schedule ("2nd Saturday, 9–11am") does not make it an Event.
+An ongoing offering for kids or families that is not tied to a date, such as a park, a museum, a pediatric dentist, or free grocery distribution. A recurring service schedule ("2nd Saturday, 9–11am") does not make it an Event. A Resource lists the upcoming Events at its Locations.
 _Avoid_: Place, service, amenity
 
 **Event**:
-A dated occurrence a family would plan an outing around, either one-off or recurring (e.g. weekly storytime). May belong to a Resource and/or an Organization.
+A dated occurrence a family would plan an outing around, either one-off or recurring (e.g. weekly storytime). Happens at one Location or is Valley-wide, and may be run by an Organization.
 _Avoid_: Activity, happening
 
 **Recurring Event**:
@@ -55,7 +55,7 @@ The entity that provides Resources, Events, or Programs, such as the library dis
 _Avoid_: Provider, vendor, host, nonprofit
 
 **Location**:
-A physical address within an Area where a Listing happens. A Resource may have zero, one, or many Locations.
+A physical address within an Area where a Listing happens. A Resource may have zero, one, or many Locations; an Event has at most one.
 _Avoid_: Place, venue, address
 
 ### Audience
@@ -115,7 +115,7 @@ A named sub-region of the Las Vegas Valley used for browsing and filtering, such
 _Avoid_: Neighborhood, zone, region
 
 **Valley-wide**:
-A Listing with no Location and no parent Resource, such as a hotline or an online Event. It matches every Area filter.
+A Listing with no Location, such as a hotline or an online Event. It matches every Area filter.
 _Avoid_: Online, virtual, no area
 
 ### Data

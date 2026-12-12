@@ -73,6 +73,7 @@ export interface Config {
     organizations: Organization;
     locations: Location;
     resources: Resource;
+    events: Event;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -86,6 +87,7 @@ export interface Config {
     organizations: OrganizationsSelect<false> | OrganizationsSelect<true>;
     locations: LocationsSelect<false> | LocationsSelect<true>;
     resources: ResourcesSelect<false> | ResourcesSelect<true>;
+    events: EventsSelect<false> | EventsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -273,6 +275,77 @@ export interface Resource {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events".
+ */
+export interface Event {
+  id: number;
+  title: string;
+  description?: string | null;
+  /**
+   * Generated from the English title. Once published, it stays the same when the title changes.
+   */
+  slug: string;
+  /**
+   * The youngest and oldest child age this suits, from 0 to 18. 0–18 is All Ages.
+   */
+  ageRange: {
+    min: number;
+    max: number;
+  };
+  costTier: 'free' | 'paid';
+  /**
+   * Price details, like "$5 per child, under 2 free".
+   */
+  priceNote?: string | null;
+  organization?: (number | null) | Organization;
+  source: {
+    kind: 'hand-entered' | 'collected';
+    /**
+     * The Collector that keeps this up to date.
+     */
+    collector?: string | null;
+    /**
+     * The ID the Source gives this, so the Collector can find it again.
+     */
+    sourceId?: string | null;
+    /**
+     * Where this came from. Required when collected.
+     */
+    url?: string | null;
+  };
+  startsAt: string;
+  startsAt_tz: 'America/Los_Angeles';
+  endsAt: string;
+  endsAt_tz: 'America/Los_Angeles';
+  /**
+   * Leave empty for a Valley-wide Event, such as an online one.
+   */
+  location?: (number | null) | Location;
+  /**
+   * An Event with no Location is Valley-wide.
+   */
+  valleyWide?: boolean | null;
+  /**
+   * Where parents sign up or find out more.
+   */
+  registrationUrl?: string | null;
+  /**
+   * Regular is for routine Events, like weekly storytime.
+   */
+  kind: 'special' | 'regular';
+  /**
+   * A Collector never changes what you set here.
+   */
+  overrides?: {
+    kind?: boolean | null;
+    hidden?: boolean | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -318,6 +391,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'resources';
         value: number | Resource;
+      } | null)
+    | ({
+        relationTo: 'events';
+        value: number | Event;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -460,6 +537,49 @@ export interface ResourcesSelect<T extends boolean = true> {
   schedule?: T;
   website?: T;
   phone?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events_select".
+ */
+export interface EventsSelect<T extends boolean = true> {
+  title?: T;
+  description?: T;
+  slug?: T;
+  ageRange?:
+    | T
+    | {
+        min?: T;
+        max?: T;
+      };
+  costTier?: T;
+  priceNote?: T;
+  organization?: T;
+  source?:
+    | T
+    | {
+        kind?: T;
+        collector?: T;
+        sourceId?: T;
+        url?: T;
+      };
+  startsAt?: T;
+  startsAt_tz?: T;
+  endsAt?: T;
+  endsAt_tz?: T;
+  location?: T;
+  valleyWide?: T;
+  registrationUrl?: T;
+  kind?: T;
+  overrides?:
+    | T
+    | {
+        kind?: T;
+        hidden?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
