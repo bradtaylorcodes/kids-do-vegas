@@ -2,14 +2,13 @@ import { sql, type PostgresAdapter } from '@payloadcms/db-postgres'
 import type { Payload, TypedUser } from 'payload'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
-import type { Event, Location, Resource } from '../../src/payload-types'
+import type { Event, Location } from '../../src/payload-types'
 import { clearCollection, getTestPayload } from '../helpers/payload'
 
 let payload: Payload
 let editor: TypedUser
 let library: Location
 let museum: Location
-let libraryCards: Resource
 
 const asEditor = () => ({ user: editor, overrideAccess: false })
 
@@ -80,22 +79,6 @@ beforeEach(async () => {
       address: '360 Promenade Pl, Las Vegas, NV 89106',
       area: henderson.id,
     },
-  })
-  const libraries = await payload.create({
-    collection: 'categories',
-    data: { name: 'Libraries', slug: 'libraries' },
-  })
-  libraryCards = await payload.create({
-    collection: 'resources',
-    data: {
-      title: 'Library Cards',
-      slug: 'library-cards',
-      ageRange: { min: 0, max: 18 },
-      costTier: 'free',
-      category: libraries.id,
-      locations: [library.id],
-      _status: 'published',
-    } as Resource,
   })
 })
 
@@ -400,65 +383,14 @@ describe('times', () => {
   })
 })
 
-describe('the Location and parent Resource', () => {
-  it('accepts any Location, or none, without a parent Resource', async () => {
+describe('the Location', () => {
+  it('accepts any Location, or none', async () => {
     const atMuseum = await create(storytime({ location: museum.id }))
     expect(atMuseum.valleyWide).toBe(false)
 
     const online = await create(storytime({ title: 'Online Storytime' }))
     expect(online.location ?? null).toBeNull()
     expect(online.valleyWide).toBe(true)
-  })
-
-  it('accepts one of the parent Resource’s Locations', async () => {
-    const created = await create(
-      storytime({ parentResource: libraryCards.id, location: library.id }),
-    )
-    expect(created.valleyWide).toBe(false)
-  })
-
-  it('refuses a Location that is not one of the parent Resource’s Locations', async () => {
-    await expect(
-      create(storytime({ parentResource: libraryCards.id, location: museum.id })),
-    ).rejects.toMatchObject({ data: { errors: [{ path: 'location' }] } })
-    expect((await payload.count({ collection: 'events' })).totalDocs).toBe(0)
-  })
-
-  it('refuses no Location with a parent Resource, so it is never Valley-wide', async () => {
-    await expect(create(storytime({ parentResource: libraryCards.id }))).rejects.toMatchObject({
-      data: { errors: [{ path: 'location' }] },
-    })
-  })
-
-  it('refuses an update that moves an Event away from its parent Resource’s Locations', async () => {
-    const created = await create(storytime({ location: museum.id }))
-
-    await expect(
-      payload.update({
-        collection: 'events',
-        id: created.id,
-        data: { parentResource: libraryCards.id },
-      }),
-    ).rejects.toMatchObject({ data: { errors: [{ path: 'location' }] } })
-  })
-
-  it('keeps a Resource from dropping a Location its Events use', async () => {
-    await create(storytime({ parentResource: libraryCards.id, location: library.id }))
-
-    await expect(
-      payload.update({
-        collection: 'resources',
-        id: libraryCards.id,
-        data: { locations: [museum.id] },
-      }),
-    ).rejects.toMatchObject({ data: { errors: [{ path: 'locations' }] } })
-
-    const kept = await payload.update({
-      collection: 'resources',
-      id: libraryCards.id,
-      data: { locations: [library.id, museum.id] },
-    })
-    expect(kept.locations).toHaveLength(2)
   })
 
   it('keeps a Location that an Event uses from being deleted', async () => {
@@ -468,15 +400,6 @@ describe('the Location and parent Resource', () => {
       payload.delete({ collection: 'locations', id: museum.id, ...asEditor() }),
     ).rejects.toThrow(/Event/)
     await expect(rawSql(sql`DELETE FROM locations WHERE id = ${museum.id}`)).rejects.toThrow()
-  })
-
-  it('is checked by Postgres: a published Event with a parent Resource has a Location', async () => {
-    const created = await create(
-      storytime({ parentResource: libraryCards.id, location: library.id }),
-    )
-    await expect(
-      rawSql(sql`UPDATE events SET location_id = NULL WHERE id = ${created.id}`),
-    ).rejects.toThrow()
   })
 
   it('is checked by Postgres: a published Event has a start and an end', async () => {

@@ -1985,12 +1985,6 @@
           "notNull": false,
           "default": "'America/Los_Angeles'"
         },
-        "parent_resource_id": {
-          "name": "parent_resource_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
         "location_id": {
           "name": "location_id",
           "type": "integer",
@@ -2079,21 +2073,6 @@
           "method": "btree",
           "with": {}
         },
-        "events_parent_resource_idx": {
-          "name": "events_parent_resource_idx",
-          "columns": [
-            {
-              "expression": "parent_resource_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "events_location_idx": {
           "name": "events_location_idx",
           "columns": [
@@ -2169,19 +2148,6 @@
           "onDelete": "set null",
           "onUpdate": "no action"
         },
-        "events_parent_resource_id_resources_id_fk": {
-          "name": "events_parent_resource_id_resources_id_fk",
-          "tableFrom": "events",
-          "tableTo": "resources",
-          "columnsFrom": [
-            "parent_resource_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
         "events_location_id_locations_id_fk": {
           "name": "events_location_id_locations_id_fk",
           "tableFrom": "events",
@@ -2211,10 +2177,6 @@
         "events_ends_after_start_check": {
           "name": "events_ends_after_start_check",
           "value": "\"starts_at\" IS NULL OR \"ends_at\" IS NULL OR \"ends_at\" >= \"starts_at\""
-        },
-        "events_parent_resource_location_check": {
-          "name": "events_parent_resource_location_check",
-          "value": "\"_status\" IS DISTINCT FROM 'published' OR \"parent_resource_id\" IS NULL OR \"location_id\" IS NOT NULL"
         },
         "events_published_times_check": {
           "name": "events_published_times_check",
@@ -2425,12 +2387,6 @@
           "notNull": false,
           "default": "'America/Los_Angeles'"
         },
-        "version_parent_resource_id": {
-          "name": "version_parent_resource_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
         "version_location_id": {
           "name": "version_location_id",
           "type": "integer",
@@ -2555,21 +2511,6 @@
           "columns": [
             {
               "expression": "version_organization_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "_events_v_version_version_parent_resource_idx": {
-          "name": "_events_v_version_version_parent_resource_idx",
-          "columns": [
-            {
-              "expression": "version_parent_resource_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -2736,19 +2677,6 @@
           "tableTo": "organizations",
           "columnsFrom": [
             "version_organization_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "_events_v_version_parent_resource_id_resources_id_fk": {
-          "name": "_events_v_version_parent_resource_id_resources_id_fk",
-          "tableFrom": "_events_v",
-          "tableTo": "resources",
-          "columnsFrom": [
-            "version_parent_resource_id"
           ],
           "columnsTo": [
             "id"
@@ -3839,6 +3767,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "60f22535-a45f-42fc-9403-86d1244b7446",
+  "id": "0f9375bb-ed3d-4112-a207-bed0f6cf7aac",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

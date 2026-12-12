@@ -318,15 +318,11 @@ export interface Event {
   endsAt: string;
   endsAt_tz: 'America/Los_Angeles';
   /**
-   * The Resource this Event belongs to, if any, like a library.
-   */
-  parentResource?: (number | null) | Resource;
-  /**
-   * With a parent Resource, choose one of its Locations. Without one, leave empty for a Valley-wide Event, such as an online one.
+   * Leave empty for a Valley-wide Event, such as an online one.
    */
   location?: (number | null) | Location;
   /**
-   * An Event with no Location and no parent Resource is Valley-wide.
+   * An Event with no Location is Valley-wide.
    */
   valleyWide?: boolean | null;
   /**
@@ -574,7 +570,6 @@ export interface EventsSelect<T extends boolean = true> {
   startsAt_tz?: T;
   endsAt?: T;
   endsAt_tz?: T;
-  parentResource?: T;
   location?: T;
   valleyWide?: T;
   registrationUrl?: T;

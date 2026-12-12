@@ -105,7 +105,7 @@ describe('the sample seed', () => {
     expect(sampleEvents.length).toBeGreaterThanOrEqual(18)
 
     expect(docs.some((doc) => doc.valleyWide)).toBe(true)
-    expect(docs.some((doc) => doc.parentResource)).toBe(true)
+    expect(docs.some((doc) => !doc.valleyWide)).toBe(true)
     expect([...new Set(docs.map((doc) => doc.kind))].sort()).toEqual(['regular', 'special'])
     expect([...new Set(docs.map((doc) => doc.costTier))].sort()).toEqual(['free', 'paid'])
     expect(docs.some((doc) => doc.overrides?.hidden)).toBe(true)

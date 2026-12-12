@@ -24,7 +24,7 @@ const enterTime = async (page: Page, field: string, value: string) => {
   await page.keyboard.press('Escape')
 }
 
-test('the Editor can create an Event at a parent Resource’s Location', async ({ page }) => {
+test('the Editor can create an Event at a Location', async ({ page }) => {
   const title = `Test Event ${Date.now()}`
   // The admin remembers the last locale used, so ask for English explicitly.
   await page.goto('/admin/collections/events/create?locale=en')
@@ -36,12 +36,6 @@ test('the Editor can create an Event at a parent Resource’s Location', async (
   // 11pm in Las Vegas, when it is already the next day in New York.
   await enterTime(page, 'startsAt', '12/03/2026 11:00 PM')
   await enterTime(page, 'endsAt', '12/03/2026 11:30 PM')
-  await choose(
-    page,
-    page.locator('#field-parentResource'),
-    'library cards',
-    'Library Cards and Homework Help',
-  )
   await choose(page, page.locator('#field-location'), 'summerlin', 'Summerlin Library')
 
   await expect(page.locator('#field-kind')).toContainText('Special')

@@ -247,10 +247,8 @@ interface SampleEvent {
   /** The Las Vegas start time, like "10:30". */
   time: string
   minutes: number
-  /** A Location name. None, with no parent Resource, makes the Event Valley-wide. */
+  /** A Location name. None makes the Event Valley-wide. */
   location?: string
-  /** A sample Resource's English title. */
-  parentResource?: string
   /** An Organization name. */
   organization?: string
   ageRange: Event['ageRange']
@@ -263,7 +261,6 @@ interface SampleEvent {
 }
 
 const library = 'Las Vegas-Clark County Library District'
-const libraryCards = 'Library Cards and Homework Help'
 const museum = 'Discovery Children’s Museum'
 const libraryEvent = (id: number) => ({
   sourceId: `lvccld-${id}`,
@@ -271,7 +268,7 @@ const libraryEvent = (id: number) => ({
 })
 
 /**
- * Sample Events covering the edge cases: Valley-wide ones, ones with a parent Resource,
+ * Sample Events covering the edge cases: Valley-wide ones, ones at a Resource's Location,
  * Special and Regular ones, both Cost Tiers, a title repeated on the same day (three Baby
  * Storytimes on day 2), a hidden one, collected ones, and some with no Spanish text.
  */
@@ -286,7 +283,6 @@ export const sampleEvents: SampleEvent[] = [
     time: '10:00',
     minutes: 30,
     location: 'Clark County Library',
-    parentResource: libraryCards,
     organization: library,
     ageRange: { min: 0, max: 2 },
     costTier: 'free',
@@ -303,7 +299,6 @@ export const sampleEvents: SampleEvent[] = [
     time: '11:00',
     minutes: 30,
     location: 'Summerlin Library',
-    parentResource: libraryCards,
     organization: library,
     ageRange: { min: 0, max: 2 },
     costTier: 'free',
@@ -317,7 +312,6 @@ export const sampleEvents: SampleEvent[] = [
     time: '10:30',
     minutes: 30,
     location: 'Green Valley Library',
-    parentResource: 'Green Valley Library',
     organization: 'Henderson Libraries',
     ageRange: { min: 0, max: 2 },
     costTier: 'free',
@@ -333,7 +327,6 @@ export const sampleEvents: SampleEvent[] = [
     time: '10:00',
     minutes: 30,
     location: 'Clark County Library',
-    parentResource: libraryCards,
     organization: library,
     ageRange: { min: 0, max: 2 },
     costTier: 'free',
@@ -350,7 +343,6 @@ export const sampleEvents: SampleEvent[] = [
     time: '15:00',
     minutes: 45,
     location: 'Clark County Library',
-    parentResource: libraryCards,
     organization: library,
     ageRange: { min: 2, max: 6 },
     costTier: 'free',
@@ -363,7 +355,6 @@ export const sampleEvents: SampleEvent[] = [
     time: '10:00',
     minutes: 30,
     location: 'Boulder City Library',
-    parentResource: 'Boulder City Library',
     ageRange: { min: 1, max: 3 },
     costTier: 'free',
     kind: 'regular',
@@ -379,7 +370,6 @@ export const sampleEvents: SampleEvent[] = [
     time: '09:30',
     minutes: 90,
     location: museum,
-    parentResource: museum,
     organization: museum,
     ageRange: { min: 1, max: 3 },
     costTier: 'paid',
@@ -408,7 +398,6 @@ export const sampleEvents: SampleEvent[] = [
     time: '18:00',
     minutes: 120,
     location: 'Pavilion Center Pool',
-    parentResource: 'Pavilion Center Pool Open Swim',
     ageRange: { min: 0, max: 18 },
     costTier: 'paid',
     kind: 'regular',
@@ -423,7 +412,6 @@ export const sampleEvents: SampleEvent[] = [
     time: '18:00',
     minutes: 120,
     location: 'Pavilion Center Pool',
-    parentResource: 'Pavilion Center Pool Open Swim',
     ageRange: { min: 0, max: 18 },
     costTier: 'paid',
     kind: 'regular',
@@ -440,7 +428,6 @@ export const sampleEvents: SampleEvent[] = [
     time: '08:00',
     minutes: 90,
     location: museum,
-    parentResource: museum,
     organization: museum,
     ageRange: { min: 0, max: 12 },
     costTier: 'paid',
@@ -457,7 +444,6 @@ export const sampleEvents: SampleEvent[] = [
     time: '18:00',
     minutes: 120,
     location: 'Clark County Library',
-    parentResource: 'Teen Makerspace',
     organization: library,
     ageRange: { min: 13, max: 18 },
     costTier: 'free',
@@ -485,7 +471,6 @@ export const sampleEvents: SampleEvent[] = [
     time: '15:30',
     minutes: 90,
     location: 'Clark County Library',
-    parentResource: 'Teen Makerspace',
     organization: library,
     ageRange: { min: 13, max: 18 },
     costTier: 'free',
@@ -504,7 +489,6 @@ export const sampleEvents: SampleEvent[] = [
     time: '10:00',
     minutes: 360,
     location: museum,
-    parentResource: museum,
     organization: museum,
     ageRange: { min: 3, max: 10 },
     costTier: 'paid',
@@ -545,7 +529,6 @@ export const sampleEvents: SampleEvent[] = [
     time: '09:00',
     minutes: 180,
     location: 'Three Square Food Bank',
-    parentResource: 'Free Grocery Distribution',
     organization: 'Three Square Food Bank',
     ageRange: { min: 0, max: 18 },
     costTier: 'free',
@@ -651,7 +634,6 @@ export const seedSample = async (payload: Payload): Promise<void> => {
     payload.find({ collection: 'organizations', pagination: false, depth: 0 }),
     payload.find({ collection: 'locations', pagination: false, depth: 0 }),
   ])
-  const resourceIds = new Map<string, number>()
   for (const resource of sampleResources) {
     const title = resource.title.en
     const created = await payload.create({
@@ -691,7 +673,6 @@ export const seedSample = async (payload: Payload): Promise<void> => {
       },
       locale: 'en',
     })
-    resourceIds.set(title, created.id)
     const spanish = spanishOf(resource)
     if (Object.keys(spanish).length > 0) {
       await payload.update({
@@ -708,10 +689,6 @@ export const seedSample = async (payload: Payload): Promise<void> => {
     const title = event.title.en
     const date = daysAfter(today, event.day)
     const startsAt = lasVegasTime(date, event.time)
-    const parentResource = event.parentResource && resourceIds.get(event.parentResource)
-    if (event.parentResource && !parentResource) {
-      throw new Error(`Sample Event ${title} needs the Resource ${event.parentResource}`)
-    }
     const data: Omit<RequiredDataFromCollectionSlug<'events'>, 'slug'> = {
       title,
       description: event.description.en,
@@ -727,7 +704,6 @@ export const seedSample = async (payload: Payload): Promise<void> => {
             `Sample Event ${title} needs the Location ${event.location}`,
           )
         : undefined,
-      parentResource: parentResource || undefined,
       organization: event.organization
         ? idOf(
             organizations,

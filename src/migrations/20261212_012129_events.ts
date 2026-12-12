@@ -30,7 +30,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"startsat_tz" "enum_events_startsat_tz" DEFAULT 'America/Los_Angeles',
   	"ends_at" timestamp(3) with time zone,
   	"endsat_tz" "enum_events_endsat_tz" DEFAULT 'America/Los_Angeles',
-  	"parent_resource_id" integer,
   	"location_id" integer,
   	"registration_url" varchar,
   	"kind" "enum_events_kind" DEFAULT 'special',
@@ -42,7 +41,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	CONSTRAINT "events_age_range_check" CHECK (("age_range_min" IS NULL OR ("age_range_min" BETWEEN 0 AND 18 AND "age_range_min" = trunc("age_range_min"))) AND ("age_range_max" IS NULL OR ("age_range_max" BETWEEN 0 AND 18 AND "age_range_max" = trunc("age_range_max"))) AND ("age_range_min" IS NULL OR "age_range_max" IS NULL OR "age_range_min" <= "age_range_max")),
   	CONSTRAINT "events_collected_source_check" CHECK ("source_kind" IS DISTINCT FROM 'collected' OR (coalesce("source_collector", '') <> '' AND coalesce("source_source_id", '') <> '' AND coalesce("source_url", '') <> '')),
   	CONSTRAINT "events_ends_after_start_check" CHECK ("starts_at" IS NULL OR "ends_at" IS NULL OR "ends_at" >= "starts_at"),
-  	CONSTRAINT "events_parent_resource_location_check" CHECK ("_status" IS DISTINCT FROM 'published' OR "parent_resource_id" IS NULL OR "location_id" IS NOT NULL),
   	CONSTRAINT "events_published_times_check" CHECK ("_status" IS DISTINCT FROM 'published' OR ("starts_at" IS NOT NULL AND "startsat_tz" IS NOT NULL AND "ends_at" IS NOT NULL AND "endsat_tz" IS NOT NULL))
   );
   
@@ -71,7 +69,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"version_startsat_tz" "enum__events_v_version_startsat_tz" DEFAULT 'America/Los_Angeles',
   	"version_ends_at" timestamp(3) with time zone,
   	"version_endsat_tz" "enum__events_v_version_endsat_tz" DEFAULT 'America/Los_Angeles',
-  	"version_parent_resource_id" integer,
   	"version_location_id" integer,
   	"version_registration_url" varchar,
   	"version_kind" "enum__events_v_version_kind" DEFAULT 'special',
@@ -101,17 +98,14 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   
   ALTER TABLE "payload_locked_documents_rels" ADD COLUMN "events_id" integer;
   ALTER TABLE "events" ADD CONSTRAINT "events_organization_id_organizations_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organizations"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "events" ADD CONSTRAINT "events_parent_resource_id_resources_id_fk" FOREIGN KEY ("parent_resource_id") REFERENCES "public"."resources"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "events" ADD CONSTRAINT "events_location_id_locations_id_fk" FOREIGN KEY ("location_id") REFERENCES "public"."locations"("id") ON DELETE restrict ON UPDATE no action;
   ALTER TABLE "events_locales" ADD CONSTRAINT "events_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."events"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_events_v" ADD CONSTRAINT "_events_v_parent_id_events_id_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."events"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "_events_v" ADD CONSTRAINT "_events_v_version_organization_id_organizations_id_fk" FOREIGN KEY ("version_organization_id") REFERENCES "public"."organizations"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "_events_v" ADD CONSTRAINT "_events_v_version_parent_resource_id_resources_id_fk" FOREIGN KEY ("version_parent_resource_id") REFERENCES "public"."resources"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "_events_v" ADD CONSTRAINT "_events_v_version_location_id_locations_id_fk" FOREIGN KEY ("version_location_id") REFERENCES "public"."locations"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "_events_v_locales" ADD CONSTRAINT "_events_v_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_events_v"("id") ON DELETE cascade ON UPDATE no action;
   CREATE UNIQUE INDEX "events_slug_idx" ON "events" USING btree ("slug");
   CREATE INDEX "events_organization_idx" ON "events" USING btree ("organization_id");
-  CREATE INDEX "events_parent_resource_idx" ON "events" USING btree ("parent_resource_id");
   CREATE INDEX "events_location_idx" ON "events" USING btree ("location_id");
   CREATE INDEX "events_updated_at_idx" ON "events" USING btree ("updated_at");
   CREATE INDEX "events_created_at_idx" ON "events" USING btree ("created_at");
@@ -121,7 +115,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "_events_v_parent_idx" ON "_events_v" USING btree ("parent_id");
   CREATE INDEX "_events_v_version_version_slug_idx" ON "_events_v" USING btree ("version_slug");
   CREATE INDEX "_events_v_version_version_organization_idx" ON "_events_v" USING btree ("version_organization_id");
-  CREATE INDEX "_events_v_version_version_parent_resource_idx" ON "_events_v" USING btree ("version_parent_resource_id");
   CREATE INDEX "_events_v_version_version_location_idx" ON "_events_v" USING btree ("version_location_id");
   CREATE INDEX "_events_v_version_version_updated_at_idx" ON "_events_v" USING btree ("version_updated_at");
   CREATE INDEX "_events_v_version_version_created_at_idx" ON "_events_v" USING btree ("version_created_at");
