@@ -41,10 +41,10 @@ export const posthogOptions = {
 
 /**
  * The PostHog project key when analytics should load, otherwise undefined.
- * It loads only on the production deployment (`VERCEL_ENV=production`), or anywhere
- * `ENABLE_ANALYTICS=1` is set, which the end-to-end tests use. Both need
- * `NEXT_PUBLIC_POSTHOG_KEY`. Public pages are rendered at build time, so these must be
- * set when the app is built, not only when it starts.
+ * It loads only on Vercel's production deployment (`VERCEL_ENV=production`), or anywhere
+ * `ENABLE_ANALYTICS=1` is set: a production host outside Vercel, or the end-to-end tests.
+ * Both need `NEXT_PUBLIC_POSTHOG_KEY`. Public pages are rendered at build time, so these
+ * must be set when the app is built, not only when it starts.
  */
 export function analyticsKey(
   env: Record<string, string | undefined> = process.env,

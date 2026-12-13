@@ -50,6 +50,24 @@ test.use({
 })
 
 test.describe('Analytics', () => {
+  test.beforeEach(async ({ request }) => {
+    const html = await (await request.get('/')).text()
+    expect(
+      html.includes('/ingest/static/array.js'),
+      'The server is not loading analytics. If `pnpm test:e2e` reused your `pnpm dev`, stop it ' +
+        'or start it with ENABLE_ANALYTICS=1 NEXT_PUBLIC_POSTHOG_KEY=phc_e2e_placeholder.',
+    ).toBe(true)
+  })
+
+  test('/ingest reaches PostHog, not the public pages', async ({ request }) => {
+    // Feature flags are read-only and record nothing. Without `ingest` in the proxy's
+    // matcher, next-intl would treat this as an English page and answer with a 404.
+    const response = await request.get('/ingest/flags')
+
+    expect(response.status()).toBe(200)
+    expect(response.headers()['content-type']).toContain('application/json')
+  })
+
   test('the PostHog script and events go through /ingest on the site', async ({ page }) => {
     const { requests, events, pageviews } = await recordAnalytics(page)
 

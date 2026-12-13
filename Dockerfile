@@ -2,6 +2,8 @@
 # Needs DATABASE_URL, PAYLOAD_SECRET and CRON_SECRET at runtime, and RESEND_API_KEY
 # to send email (see AGENTS.md, "Email"). Committed migrations and the
 # reference seed (launch Areas and Categories) run on start.
+# For analytics, build with `--build-arg NEXT_PUBLIC_POSTHOG_KEY=... --build-arg
+# ENABLE_ANALYTICS=1`: public pages render at build time (AGENTS.md, "Analytics").
 
 FROM node:24.22.3-alpine AS base
 RUN apk add --no-cache libc6-compat && corepack enable
@@ -15,6 +17,7 @@ RUN pnpm install --frozen-lockfile
 FROM base AS builder
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+ARG NEXT_PUBLIC_POSTHOG_KEY ENABLE_ANALYTICS
 RUN pnpm build
 
 FROM base AS runner

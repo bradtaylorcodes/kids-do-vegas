@@ -28,6 +28,9 @@ const nextConfig: NextConfig = {
   },
   // Analytics goes through the site's own domain so ad blockers don't hide visits
   // (src/analytics.ts). PostHog's scripts come from its assets host, events from its API.
+  // Next's trailing-slash redirect runs first, so PostHog's `/ingest/e/` takes one 308 to
+  // `/ingest/e`, which PostHog also accepts. `skipTrailingSlashRedirect` would avoid it,
+  // but public pages rely on that redirect (`/resources/` to `/resources`).
   async rewrites() {
     return [
       { source: '/ingest/static/:path*', destination: `${posthogAssetsHost}/static/:path*` },

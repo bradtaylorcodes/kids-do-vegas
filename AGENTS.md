@@ -89,14 +89,14 @@ Set them in Vercel for the Production and Preview environments. Previews can sen
 
 PostHog (US cloud) records page views and referrers on public pages, and nothing else (`src/analytics.ts`). It keeps its state in page memory, so it sets no cookies and uses no browser storage. Autocapture, session recording, surveys, feature flags and loading further scripts are all off in the code, so PostHog's project settings can't turn them on. The script and events go through `/ingest` on the site's own domain (rewrites in `next.config.ts`; `src/proxy.ts` skips `/ingest`), so ad blockers don't hide visits.
 
-It loads only on Vercel's production deployment (`VERCEL_ENV=production`), never on previews or locally, and only when `NEXT_PUBLIC_POSTHOG_KEY` is set. `ENABLE_ANALYTICS=1` loads it anywhere: the end-to-end tests set it with a placeholder key and answer PostHog's requests themselves (`tests/e2e/analytics.e2e.spec.ts`). Public pages render at build time, so both variables must be set when the app is built. In PostHog's project settings, turn on "Discard client IP data".
+It loads only on Vercel's production deployment (`VERCEL_ENV=production`), never on previews or locally, and only when `NEXT_PUBLIC_POSTHOG_KEY` is set. `ENABLE_ANALYTICS=1` loads it anywhere: set it for production on a host other than Vercel (the Dockerfile takes both as build arguments). The end-to-end tests set it with a placeholder key and answer PostHog's event requests themselves (`tests/e2e/analytics.e2e.spec.ts`). Public pages render at build time, so both variables must be set when the app is built. In PostHog's project settings, turn on "Discard client IP data".
 
 | Variable | Required | Default |
 | --- | --- | --- |
 | `NEXT_PUBLIC_POSTHOG_KEY` | In production, for analytics | none: analytics off |
-| `ENABLE_ANALYTICS` | No; `1` loads analytics outside production, for tests | unset |
+| `ENABLE_ANALYTICS` | For production off Vercel, and tests: `1` loads analytics anywhere | unset |
 
-To run a local `pnpm dev` that the end-to-end tests can reuse, start it with `ENABLE_ANALYTICS=1 NEXT_PUBLIC_POSTHOG_KEY=phc_e2e_placeholder`. Otherwise the analytics tests fail.
+`pnpm test:e2e` reuses a running `pnpm dev`, which doesn't load analytics, so the analytics tests fail against it with a message saying so. Stop it, or start it with `ENABLE_ANALYTICS=1 NEXT_PUBLIC_POSTHOG_KEY=phc_e2e_placeholder pnpm dev`.
 
 ### End-to-end testing tools
 
