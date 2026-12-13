@@ -4,6 +4,7 @@ import { isEditor, userIsEditor } from '../access/isEditor'
 import { listingFields } from '../fields/listing'
 import type { PostgresSchemaHook } from '../fields/listingConstraints'
 import { websiteField } from '../fields/website'
+import { deleteProblemReports } from './ProblemReports'
 
 /** A Resource with no Locations is Valley-wide. */
 export const isValleyWide = (locations: unknown): boolean =>
@@ -37,6 +38,7 @@ export const Resources: CollectionConfig = {
   },
   // Drafts, and the revision history that comes with them.
   versions: { drafts: true },
+  hooks: { beforeDelete: [deleteProblemReports] },
   // Valley-wide is derived from the Locations, so load them even when a query omits them.
   forceSelect: { locations: true },
   access: {

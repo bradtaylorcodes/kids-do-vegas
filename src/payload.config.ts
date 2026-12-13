@@ -11,6 +11,7 @@ import { Categories } from './collections/Categories'
 import { eventConstraints, Events, restrictEventLinks } from './collections/Events'
 import { Locations } from './collections/Locations'
 import { Organizations } from './collections/Organizations'
+import { ProblemReports } from './collections/ProblemReports'
 import { Resources, restrictResourceLinks } from './collections/Resources'
 import { Users } from './collections/Users'
 import { shouldPushSchema } from './db'
@@ -29,7 +30,16 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Areas, Categories, Organizations, Locations, Resources, Events],
+  collections: [
+    Users,
+    Areas,
+    Categories,
+    Organizations,
+    Locations,
+    Resources,
+    Events,
+    ProblemReports,
+  ],
   // Spanish is the only second language (PRD §6.2). Untranslated text falls back to English.
   localization: {
     locales: [
