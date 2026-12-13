@@ -74,6 +74,7 @@ export interface Config {
     locations: Location;
     resources: Resource;
     events: Event;
+    'problem-reports': ProblemReport;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -89,6 +90,7 @@ export interface Config {
     locations: LocationsSelect<false> | LocationsSelect<true>;
     resources: ResourcesSelect<false> | ResourcesSelect<true>;
     events: EventsSelect<false> | EventsSelect<true>;
+    'problem-reports': ProblemReportsSelect<false> | ProblemReportsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -374,6 +376,30 @@ export interface Event {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "problem-reports".
+ */
+export interface ProblemReport {
+  id: number;
+  /**
+   * The Resource this report is about, or…
+   */
+  resource?: (number | null) | Resource;
+  /**
+   * …the Event it is about. Choose one, not both.
+   */
+  event?: (number | null) | Event;
+  reason: 'closed' | 'wrong-time' | 'wrong-price' | 'other';
+  message: string;
+  /**
+   * Optional. Only you can see it.
+   */
+  email?: string | null;
+  status: 'open' | 'resolved' | 'dismissed';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -524,6 +550,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'events';
         value: number | Event;
+      } | null)
+    | ({
+        relationTo: 'problem-reports';
+        value: number | ProblemReport;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -716,6 +746,20 @@ export interface EventsSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "problem-reports_select".
+ */
+export interface ProblemReportsSelect<T extends boolean = true> {
+  resource?: T;
+  event?: T;
+  reason?: T;
+  message?: T;
+  email?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

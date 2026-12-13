@@ -4,6 +4,8 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 import React from 'react'
 
+import { analyticsKey } from '@/analytics'
+import { Analytics } from '@/components/Analytics'
 import { SiteFooter } from '@/components/SiteFooter'
 import { SiteHeader } from '@/components/SiteHeader'
 import { routing } from '@/i18n/routing'
@@ -39,6 +41,7 @@ export default async function LocaleLayout({
   const { locale } = await params
   if (!hasLocale(routing.locales, locale)) notFound()
   setRequestLocale(locale)
+  const posthogKey = analyticsKey()
 
   return (
     <html lang={locale}>
@@ -48,6 +51,7 @@ export default async function LocaleLayout({
           <main>{children}</main>
           <SiteFooter />
         </NextIntlClientProvider>
+        {posthogKey && <Analytics apiKey={posthogKey} />}
       </body>
     </html>
   )
