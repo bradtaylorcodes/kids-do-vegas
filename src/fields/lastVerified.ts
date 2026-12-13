@@ -1,4 +1,3 @@
-import { sql, type PostgresAdapter } from '@payloadcms/db-postgres'
 import { APIError, type DateField, type Endpoint, type Payload, type PayloadRequest } from 'payload'
 
 import { dateInLasVegas } from './lasVegasTime'
@@ -50,35 +49,13 @@ export const lastVerifiedField = (): DateField => ({
   },
 })
 
-/**
- * Sets the Last Verified that visitors see on a published Listing whose latest version is an
- * unpublished draft. Payload keeps the published Listing in the main table and drafts only as
- * versions, so this writes the main table directly, in the write's transaction, leaving the
- * draft unpublished.
- */
-const setPublishedLastVerified = async (
-  payload: Payload,
-  req: PayloadRequest | undefined,
-  collection: ListingCollection,
-  id: number | string,
-  lastVerified: string,
-): Promise<void> => {
-  const adapter = payload.db as unknown as PostgresAdapter
-  const transactionID = await req?.transactionID
-  const db = (transactionID && adapter.sessions[transactionID]?.db) || adapter.drizzle
-  await db.execute(
-    sql`UPDATE ${sql.identifier(collection)} SET "last_verified" = ${lastVerified}
-      WHERE "id" = ${id} AND "_status" = 'published'`,
-  )
-}
-
 /** The collections whose records are Listings. */
 export type ListingCollection = 'events' | 'resources'
 
 /**
  * Records that a person checked a hand-entered Listing today: sets its Last Verified to today
- * and changes nothing else. A Listing with unpublished changes keeps them unpublished, and
- * both its draft and its published version get the new date. Refuses a collected Listing with
+ * and changes nothing else. A Listing with unpublished changes keeps them unpublished: the
+ * new date goes on the draft, and visitors see it once the draft is published. Refuses a collected Listing with
  * a 400.
  *
  * Pass the request to act as its user, with their access; without one, access isn't checked.
@@ -99,20 +76,14 @@ export const markVerifiedToday = async ({
   if (!isHandEntered(latest.source)) {
     throw new APIError('Only a hand-entered Listing has a Last Verified date.', 400)
   }
-  const draft = latest._status === 'draft'
-  const doc = await payload.update({
+  return payload.update({
     collection,
     id,
     data: {},
-    draft,
+    draft: latest._status === 'draft',
     context: { [markVerifiedContextKey]: true },
     ...access,
   })
-  // Visitors see the published Listing, so give it the new date too.
-  if (draft && doc.lastVerified) {
-    await setPublishedLastVerified(payload, req, collection, id, doc.lastVerified)
-  }
-  return doc
 }
 
 /**

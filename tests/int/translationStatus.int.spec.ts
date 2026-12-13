@@ -157,25 +157,6 @@ describe('Translation Status', () => {
 
     expect(saved.translationStatus).toBe('edited')
   })
-
-  it('never lets automatic translation overwrite Edited Spanish', async () => {
-    const resource = await createResource()
-    await updateResource(resource.id, { title: 'El Parque Cornerstone' }, 'es')
-
-    await expect(
-      updateResource(resource.id, { title: 'Parque Cornerstone' }, 'es', {
-        context: automaticTranslationContext,
-      }),
-    ).rejects.toMatchObject({ status: 409 })
-
-    const stored = await payload.findByID({
-      collection: 'resources',
-      id: resource.id,
-      locale: 'es',
-    })
-    expect(stored.title).toBe('El Parque Cornerstone')
-    expect(stored.translationStatus).toBe('edited')
-  })
 })
 
 describe('restoring a version', () => {

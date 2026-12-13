@@ -273,7 +273,7 @@ export interface Resource {
    */
   lastVerified?: string | null;
   /**
-   * Where the Spanish text stands. Saving a change to any Spanish field makes it Edited, and automatic translation never changes Edited text.
+   * Where the Spanish text stands. Saving a change to any Spanish field makes it Edited.
    */
   translationStatus?: ('not-translated' | 'automatic' | 'edited') | null;
   category: number | Category;
@@ -340,7 +340,7 @@ export interface Event {
    */
   lastVerified?: string | null;
   /**
-   * Where the Spanish text stands. Saving a change to any Spanish field makes it Edited, and automatic translation never changes Edited text.
+   * Where the Spanish text stands. Saving a change to any Spanish field makes it Edited.
    */
   translationStatus?: ('not-translated' | 'automatic' | 'edited') | null;
   startsAt: string;

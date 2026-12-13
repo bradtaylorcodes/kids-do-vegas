@@ -174,7 +174,7 @@ describe('Mark verified today', () => {
     expect(stored.title).toBe('Cornerstone Park')
   })
 
-  it('leaves unpublished changes unpublished, but shows visitors the new date', async () => {
+  it('leaves unpublished changes unpublished, and dates the draft', async () => {
     const resource = await createResource()
     await backdate('resources', resource.id, longAgo)
     await payload.update({
@@ -188,12 +188,6 @@ describe('Mark verified today', () => {
 
     const published = await payload.findByID({ collection: 'resources', id: resource.id })
     expect(published.title).toBe('Cornerstone Park')
-    const visible = await payload.find({
-      collection: 'resources',
-      where: { id: { equals: resource.id } },
-      overrideAccess: false,
-    })
-    expect(dateOf(visible.docs[0]?.lastVerified)).toBe(today())
     const latest = await payload.findByID({
       collection: 'resources',
       id: resource.id,

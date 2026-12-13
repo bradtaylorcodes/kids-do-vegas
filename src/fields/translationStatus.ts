@@ -1,4 +1,4 @@
-import { APIError, type FieldHook, type SelectField } from 'payload'
+import type { FieldHook, SelectField } from 'payload'
 
 export const translationStatuses = [
   { label: 'Not translated', value: 'not-translated' },
@@ -12,7 +12,7 @@ const automaticTranslationKey = 'automaticTranslation'
 
 /**
  * Pass as a write's `context` when automatic translation (M2) writes a Listing's Spanish text:
- * the Listing becomes Automatic, or the write is refused if the Editor has edited its Spanish.
+ * the Listing becomes Automatic.
  */
 export const automaticTranslationContext = { [automaticTranslationKey]: true }
 
@@ -57,15 +57,7 @@ const setStatus: FieldHook = ({
   if (context.isRestoringVersion) {
     return (data?.translationStatus as TranslationStatus | undefined) ?? current
   }
-  if (context[automaticTranslationKey]) {
-    if (current === 'edited') {
-      throw new APIError(
-        'The Editor has edited this Listing’s Spanish, so automatic translation can’t change it.',
-        409,
-      )
-    }
-    return 'automatic'
-  }
+  if (context[automaticTranslationKey]) return 'automatic'
   return changesSpanish ? 'edited' : current
 }
 
@@ -73,8 +65,7 @@ const setStatus: FieldHook = ({
  * Where a Listing's Spanish text stands. Never set directly: it starts as Not translated,
  * becomes Edited when a save changes any Spanish text, comes back with a restored version's
  * Spanish, and becomes Automatic only when
- * automatic translation writes with `automaticTranslationContext`, which never overwrites
- * Edited.
+ * automatic translation writes with `automaticTranslationContext`.
  */
 export const translationStatusField = (): SelectField => ({
   name: 'translationStatus',
@@ -86,7 +77,7 @@ export const translationStatusField = (): SelectField => ({
     position: 'sidebar',
     readOnly: true,
     description:
-      'Where the Spanish text stands. Saving a change to any Spanish field makes it Edited, and automatic translation never changes Edited text.',
+      'Where the Spanish text stands. Saving a change to any Spanish field makes it Edited.',
   },
   hooks: { beforeChange: [setStatus] },
 })
