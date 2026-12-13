@@ -1,4 +1,4 @@
-import type { Payload } from 'payload'
+import { createLocalReq, type Payload } from 'payload'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 import { automaticTranslationContext } from '../../src/fields/translationStatus'
@@ -175,5 +175,48 @@ describe('Translation Status', () => {
     })
     expect(stored.title).toBe('El Parque Cornerstone')
     expect(stored.translationStatus).toBe('edited')
+  })
+})
+
+describe('automatic translation racing an Editor save', () => {
+  it.each([
+    ['published', false],
+    ['draft', true],
+  ])('is refused when it waits on the Editor saving Spanish as %s', async (_, draft) => {
+    const resource = await createResource()
+    // The Editor's save is done but not yet committed when automatic translation starts.
+    const transactionID = await payload.db.beginTransaction()
+    if (!transactionID) throw new Error('The test database must support transactions')
+    const req = await createLocalReq({}, payload)
+    req.transactionID = transactionID
+    await payload.update({
+      collection: 'resources',
+      id: resource.id,
+      data: { title: 'El Parque Cornerstone' },
+      locale: 'es',
+      draft,
+      req,
+    })
+
+    const automatic = updateResource(resource.id, { title: 'Parque Cornerstone' }, 'es', {
+      context: automaticTranslationContext,
+    })
+    const outcome = automatic.then(
+      () => 'saved',
+      (error: { status?: number }) => error.status,
+    )
+    // Give the automatic write time to reach the database before the Editor's commits.
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    await payload.db.commitTransaction(transactionID)
+
+    expect(await outcome).toBe(409)
+    const latest = await payload.findByID({
+      collection: 'resources',
+      id: resource.id,
+      locale: 'es',
+      draft: true,
+    })
+    expect(latest.title).toBe('El Parque Cornerstone')
+    expect(latest.translationStatus).toBe('edited')
   })
 })

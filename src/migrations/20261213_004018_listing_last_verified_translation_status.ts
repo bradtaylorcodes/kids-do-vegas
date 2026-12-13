@@ -15,6 +15,28 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "_events_v" ADD COLUMN "version_last_verified" timestamp(3) with time zone;
   ALTER TABLE "_events_v" ADD COLUMN "version_translation_status" "enum__events_v_version_translation_status" DEFAULT 'not-translated';`)
 
+  // Spanish text written before this migration came from the Editor, since there is no
+  // automatic translation yet: those Listings, and their versions with Spanish, are Edited.
+  const translatable = {
+    resources: ['title', 'description', 'price_note', 'schedule'],
+    events: ['title', 'description', 'price_note'],
+  }
+  for (const [table, columns] of Object.entries(translatable)) {
+    const hasSpanish = (prefix: string) =>
+      sql.raw(columns.map((column) => `coalesce("${prefix}${column}", '') <> ''`).join(' OR '))
+    await db.execute(sql`
+    UPDATE ${sql.identifier(table)} SET "translation_status" = 'edited'
+      WHERE "id" IN (
+        SELECT "_parent_id" FROM ${sql.identifier(`${table}_locales`)}
+        WHERE "_locale" = 'es' AND (${hasSpanish('')})
+      );
+    UPDATE ${sql.identifier(`_${table}_v`)} SET "version_translation_status" = 'edited'
+      WHERE "id" IN (
+        SELECT "_parent_id" FROM ${sql.identifier(`_${table}_v_locales`)}
+        WHERE "_locale" = 'es' AND (${hasSpanish('version_')})
+      );`)
+  }
+
   // Existing hand-entered Listings were last verified the day they were created: noon UTC on
   // their Las Vegas creation date, as src/fields/lastVerified.ts stores it.
   for (const table of ['resources', 'events']) {

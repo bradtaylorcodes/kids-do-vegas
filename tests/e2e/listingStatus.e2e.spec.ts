@@ -44,9 +44,19 @@ test('a new Resource is verified today, and the Editor can mark it verified agai
   await expect(lastVerified(page)).toBeDisabled()
   await expect(page.locator('#field-translationStatus')).toContainText('Not translated')
 
+  // A fresh edit session, as when the Editor opens a Listing to check it.
+  await page.reload()
   await page.getByRole('button', { name: 'Mark verified today' }).click()
   await expect(page.getByText('Marked verified today.')).toBeVisible()
   await expect(lastVerified(page)).toHaveValue(today())
+
+  // The action's own save doesn't count as someone else changing the Resource.
+  await page.fill('#field-description', 'Checked and still open.')
+  await page.waitForTimeout(1000)
+  await expect(page.getByText('Document modified')).toHaveCount(0)
+  await page.click('#action-save')
+  await expect(page.getByText('Updated successfully.')).toBeVisible()
+  await expect(page.getByText('Document modified')).toHaveCount(0)
 })
 
 test('an Event has the Mark verified today action', async ({ page }) => {

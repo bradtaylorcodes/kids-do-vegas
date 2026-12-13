@@ -8,7 +8,7 @@ import { useState } from 'react'
  * date through the Listing's mark-verified endpoint, without saving anything else in the form.
  */
 export const MarkVerifiedToday = () => {
-  const { id, collectionSlug } = useDocumentInfo()
+  const { id, collectionSlug, data, setData, incrementVersionCount } = useDocumentInfo()
   const {
     config: { serverURL, routes },
   } = useConfig()
@@ -26,6 +26,7 @@ export const MarkVerifiedToday = () => {
       )
       const body = (await response.json().catch(() => ({}))) as {
         lastVerified?: string
+        updatedAt?: string
         errors?: { message?: string }[]
       }
       if (!response.ok || !body.lastVerified) {
@@ -34,6 +35,9 @@ export const MarkVerifiedToday = () => {
       }
       // Show the new date without marking the form changed: it's already saved.
       setValue(body.lastVerified, true)
+      // Record the save as the admin's own, so the next edit isn't flagged as stale.
+      setData({ ...data, lastVerified: body.lastVerified, updatedAt: body.updatedAt })
+      incrementVersionCount()
       toast.success('Marked verified today.')
     } finally {
       setSaving(false)

@@ -1,5 +1,5 @@
 import { sql, type PostgresAdapter } from '@payloadcms/db-postgres'
-import type { Payload } from 'payload'
+import { createLocalReq, type Payload } from 'payload'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 import { dateInLasVegas } from '../../src/fields/lasVegasTime'
@@ -191,5 +191,39 @@ describe('Mark verified today', () => {
     await expect(
       markVerifiedToday({ payload, collection: 'events', id: event.id }),
     ).rejects.toMatchObject({ status: 400 })
+  })
+})
+
+describe('Mark verified today racing an Editor save', () => {
+  it('keeps the new date when the save waits on it', async () => {
+    await clearCollection(payload, 'users')
+    const editor = await payload.create({
+      collection: 'users',
+      data: { email: 'editor@example.com', password: 'correct-horse-battery', role: 'editor' },
+    })
+    const resource = await createResource()
+    await backdate('resources', resource.id, longAgo)
+
+    // Marking verified is done but not yet committed when the Editor's save starts.
+    const transactionID = await payload.db.beginTransaction()
+    if (!transactionID) throw new Error('The test database must support transactions')
+    const req = await createLocalReq({ user: { ...editor, collection: 'users' } }, payload)
+    req.transactionID = transactionID
+    await markVerifiedToday({ payload, collection: 'resources', id: resource.id, req })
+
+    const save = payload.update({
+      collection: 'resources',
+      id: resource.id,
+      data: { title: 'Cornerstone Park & Lake' },
+    })
+    // Give the save time to reach the database before marking verified commits.
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    await payload.db.commitTransaction(transactionID)
+    await save
+
+    const stored = await payload.findByID({ collection: 'resources', id: resource.id })
+    expect(stored.title).toBe('Cornerstone Park & Lake')
+    expect(dateOf(stored.lastVerified)).toBe(today())
+    await clearCollection(payload, 'users')
   })
 })

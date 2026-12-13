@@ -1,6 +1,7 @@
 import { APIError, type DateField, type Endpoint, type Payload, type PayloadRequest } from 'payload'
 
 import { dateInLasVegas } from './lasVegasTime'
+import { lockLatestListingVersion } from './latestListingVersion'
 
 /** Set in a write's `context` to set Last Verified to today. Only `markVerifiedToday` does. */
 export const markVerifiedContextKey = 'markVerifiedToday'
@@ -37,11 +38,18 @@ export const lastVerifiedField = (): DateField => ({
   },
   hooks: {
     beforeChange: [
-      ({ context, data, operation, originalDoc }) => {
+      async ({ collection, context, data, operation, originalDoc, req }) => {
         const source = data?.source ?? originalDoc?.source
         if (!isHandEntered(source)) return null
         if (operation === 'create' || context[markVerifiedContextKey]) return lastVerifiedToday()
-        return originalDoc?.lastVerified ?? null
+        // The stored date, read under the Listing's lock so a save that overlaps "Mark
+        // verified today" keeps the new date instead of writing back the old one.
+        const id = originalDoc?.id as number | string | undefined
+        const latest =
+          collection && id !== undefined
+            ? await lockLatestListingVersion(req, collection.slug, id)
+            : undefined
+        return latest ? latest.lastVerified : (originalDoc?.lastVerified ?? null)
       },
     ],
   },
@@ -86,7 +94,7 @@ export const markVerifiedToday = async ({
 /**
  * `POST /api/<collection>/:id/mark-verified`, behind the admin's "Mark verified today" button.
  * Acts with the signed-in user's access, so only the Editor can use it. Answers with the new
- * Last Verified.
+ * Last Verified and the Listing's new `updatedAt`.
  */
 export const markVerifiedEndpoint = (collection: ListingCollection): Endpoint => ({
   path: '/:id/mark-verified',
@@ -97,6 +105,6 @@ export const markVerifiedEndpoint = (collection: ListingCollection): Endpoint =>
       throw new APIError('Which Listing?', 400)
     }
     const doc = await markVerifiedToday({ payload: req.payload, collection, id, req })
-    return Response.json({ lastVerified: doc.lastVerified })
+    return Response.json({ lastVerified: doc.lastVerified, updatedAt: doc.updatedAt })
   },
 })
