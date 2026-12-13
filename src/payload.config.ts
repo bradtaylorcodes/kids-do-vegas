@@ -14,6 +14,7 @@ import { Organizations } from './collections/Organizations'
 import { Resources, restrictResourceLinks } from './collections/Resources'
 import { Users } from './collections/Users'
 import { shouldPushSchema } from './db'
+import { emailAdapter } from './email'
 import { listingConstraints } from './fields/listingConstraints'
 import { hasCronSecret } from './jobs/cronSecret'
 import { heartbeat } from './jobs/heartbeat'
@@ -39,6 +40,7 @@ export default buildConfig({
     fallback: true,
   },
   editor: lexicalEditor(),
+  email: emailAdapter(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
