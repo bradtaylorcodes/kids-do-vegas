@@ -1,7 +1,5 @@
 import { APIError, type FieldHook, type SelectField } from 'payload'
 
-import { lockLatestListingVersion } from './latestListingVersion'
-
 export const translationStatuses = [
   { label: 'Not translated', value: 'not-translated' },
   { label: 'Automatic', value: 'automatic' },
@@ -36,23 +34,15 @@ const spanishSent = (locale: string | undefined, value: unknown): unknown => {
 const spanishStored = (value: unknown): unknown =>
   value && typeof value === 'object' ? (value as Record<string, unknown>)[spanish] : undefined
 
-const setStatus: FieldHook = async ({
+const setStatus: FieldHook = ({
   collection,
   context,
   data,
-  operation,
   originalDoc,
   req,
   siblingDocWithLocales,
 }) => {
-  const id = originalDoc?.id as number | string | undefined
-  const latest =
-    operation === 'update' && collection && id !== undefined
-      ? await lockLatestListingVersion(req, collection.slug, id)
-      : undefined
-  const current = (latest?.translationStatus ??
-    originalDoc?.translationStatus ??
-    'not-translated') as TranslationStatus
+  const current = (originalDoc?.translationStatus ?? 'not-translated') as TranslationStatus
 
   const translatable = (collection?.flattenedFields ?? []).filter(
     (field) => 'localized' in field && field.localized,

@@ -1041,10 +1041,6 @@
         "resources_collected_source_check": {
           "name": "resources_collected_source_check",
           "value": "\"source_kind\" IS DISTINCT FROM 'collected' OR (coalesce(\"source_collector\", '') <> '' AND coalesce(\"source_source_id\", '') <> '' AND coalesce(\"source_url\", '') <> '')"
-        },
-        "resources_last_verified_check": {
-          "name": "resources_last_verified_check",
-          "value": "coalesce(\"source_kind\" = 'hand-entered', false) = (\"last_verified\" IS NOT NULL)"
         }
       },
       "isRLSEnabled": false
@@ -1680,10 +1676,6 @@
         "_resources_v_collected_source_check": {
           "name": "_resources_v_collected_source_check",
           "value": "\"version_source_kind\" IS DISTINCT FROM 'collected' OR (coalesce(\"version_source_collector\", '') <> '' AND coalesce(\"version_source_source_id\", '') <> '' AND coalesce(\"version_source_url\", '') <> '')"
-        },
-        "_resources_v_last_verified_check": {
-          "name": "_resources_v_last_verified_check",
-          "value": "coalesce(\"version_source_kind\" = 'hand-entered', false) = (\"version_last_verified\" IS NOT NULL)"
         }
       },
       "isRLSEnabled": false
@@ -2223,10 +2215,6 @@
         "events_collected_source_check": {
           "name": "events_collected_source_check",
           "value": "\"source_kind\" IS DISTINCT FROM 'collected' OR (coalesce(\"source_collector\", '') <> '' AND coalesce(\"source_source_id\", '') <> '' AND coalesce(\"source_url\", '') <> '')"
-        },
-        "events_last_verified_check": {
-          "name": "events_last_verified_check",
-          "value": "coalesce(\"source_kind\" = 'hand-entered', false) = (\"last_verified\" IS NOT NULL)"
         },
         "events_ends_after_start_check": {
           "name": "events_ends_after_start_check",
@@ -2777,10 +2765,6 @@
         "_events_v_collected_source_check": {
           "name": "_events_v_collected_source_check",
           "value": "\"version_source_kind\" IS DISTINCT FROM 'collected' OR (coalesce(\"version_source_collector\", '') <> '' AND coalesce(\"version_source_source_id\", '') <> '' AND coalesce(\"version_source_url\", '') <> '')"
-        },
-        "_events_v_last_verified_check": {
-          "name": "_events_v_last_verified_check",
-          "value": "coalesce(\"version_source_kind\" = 'hand-entered', false) = (\"version_last_verified\" IS NOT NULL)"
         },
         "_events_v_ends_after_start_check": {
           "name": "_events_v_ends_after_start_check",

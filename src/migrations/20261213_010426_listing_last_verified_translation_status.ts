@@ -39,8 +39,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
 
   // Existing hand-entered Listings were last verified the day they were created: noon UTC on
   // their Las Vegas creation date, as src/fields/lastVerified.ts stores it. A version takes its
-  // Listing's date, or its own creation date if its Listing is gone. The checks below then
-  // require the date of every hand-entered Listing and version.
+  // Listing's date, or its own creation date if its Listing is gone.
   const lasVegasNoon = (instant: string) =>
     sql.raw(`((${instant} AT TIME ZONE 'America/Los_Angeles')::date + time '12:00') AT TIME ZONE 'UTC'`)
   for (const table of ['resources', 'events']) {
@@ -55,20 +54,11 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
       WHERE version."version_source_kind" = 'hand-entered';`)
   }
 
-  await db.execute(sql`
-  ALTER TABLE "resources" ADD CONSTRAINT "resources_last_verified_check" CHECK (coalesce("source_kind" = 'hand-entered', false) = ("last_verified" IS NOT NULL));
-  ALTER TABLE "_resources_v" ADD CONSTRAINT "_resources_v_last_verified_check" CHECK (coalesce("version_source_kind" = 'hand-entered', false) = ("version_last_verified" IS NOT NULL));
-  ALTER TABLE "events" ADD CONSTRAINT "events_last_verified_check" CHECK (coalesce("source_kind" = 'hand-entered', false) = ("last_verified" IS NOT NULL));
-  ALTER TABLE "_events_v" ADD CONSTRAINT "_events_v_last_verified_check" CHECK (coalesce("version_source_kind" = 'hand-entered', false) = ("version_last_verified" IS NOT NULL));`)
 }
 
 export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {
   await db.execute(sql`
-   ALTER TABLE "resources" DROP CONSTRAINT "resources_last_verified_check";
-  ALTER TABLE "_resources_v" DROP CONSTRAINT "_resources_v_last_verified_check";
-  ALTER TABLE "events" DROP CONSTRAINT "events_last_verified_check";
-  ALTER TABLE "_events_v" DROP CONSTRAINT "_events_v_last_verified_check";
-  ALTER TABLE "resources" DROP COLUMN "last_verified";
+   ALTER TABLE "resources" DROP COLUMN "last_verified";
   ALTER TABLE "resources" DROP COLUMN "translation_status";
   ALTER TABLE "_resources_v" DROP COLUMN "version_last_verified";
   ALTER TABLE "_resources_v" DROP COLUMN "version_translation_status";

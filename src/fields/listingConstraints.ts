@@ -34,16 +34,7 @@ const collectedSourceCheck = (prefix: string) => {
 }
 
 /**
- * The Postgres check that a hand-entered Listing has a Last Verified date and any other has
- * none (`lastVerified.ts`).
- */
-const lastVerifiedCheck = (prefix: string) =>
-  sql.raw(
-    `coalesce("${prefix}source_kind" = 'hand-entered', false) = ("${prefix}last_verified" IS NOT NULL)`,
-  )
-
-/**
- * Adds the Age Range, collected-Source and Last Verified checks to each Listing collection's table and its
+ * Adds the Age Range and collected-Source checks to each Listing collection's table and its
  * versions table, so they hold on every write path, including drafts, which skip field
  * validation. Every Listing collection must be listed here. Table and column names follow
  * Payload's naming: `_<collection>_v` for versions, whose columns start with `version_`.
@@ -70,7 +61,6 @@ export const listingConstraints =
               `${tableName}_collected_source_check`,
               collectedSourceCheck(`${prefix}source`),
             ),
-            lastVerifiedCheck: check(`${tableName}_last_verified_check`, lastVerifiedCheck(prefix)),
           }),
         })
       }

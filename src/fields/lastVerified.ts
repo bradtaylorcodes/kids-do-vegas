@@ -1,7 +1,7 @@
+import { sql, type PostgresAdapter } from '@payloadcms/db-postgres'
 import { APIError, type DateField, type Endpoint, type Payload, type PayloadRequest } from 'payload'
 
 import { dateInLasVegas } from './lasVegasTime'
-import { lockLatestListingVersion, setPublishedLastVerified } from './latestListingVersion'
 
 /** Set in a write's `context` to set Last Verified to today. Only `markVerifiedToday` does. */
 export const markVerifiedContextKey = 'markVerifiedToday'
@@ -38,25 +38,39 @@ export const lastVerifiedField = (): DateField => ({
   },
   hooks: {
     beforeChange: [
-      async ({ collection, context, data, operation, originalDoc, req }) => {
+      ({ context, data, operation, originalDoc }) => {
         const source = data?.source ?? originalDoc?.source
         if (!isHandEntered(source)) return null
         if (operation === 'create' || context[markVerifiedContextKey]) return lastVerifiedToday()
-        // The stored date, read under the Listing's lock so a save that overlaps "Mark
-        // verified today" keeps the new date instead of writing back the old one.
-        const id = originalDoc?.id as number | string | undefined
-        const latest =
-          collection && id !== undefined
-            ? await lockLatestListingVersion(req, collection.slug, id)
-            : undefined
-        const stored = latest ? latest.lastVerified : originalDoc?.lastVerified
         // A Listing the Editor has just taken over from a Collector starts out verified, like
         // a new one.
-        return stored ?? lastVerifiedToday()
+        return (originalDoc?.lastVerified as null | string | undefined) ?? lastVerifiedToday()
       },
     ],
   },
 })
+
+/**
+ * Sets the Last Verified that visitors see on a published Listing whose latest version is an
+ * unpublished draft. Payload keeps the published Listing in the main table and drafts only as
+ * versions, so this writes the main table directly, in the write's transaction, leaving the
+ * draft unpublished.
+ */
+const setPublishedLastVerified = async (
+  payload: Payload,
+  req: PayloadRequest | undefined,
+  collection: ListingCollection,
+  id: number | string,
+  lastVerified: string,
+): Promise<void> => {
+  const adapter = payload.db as unknown as PostgresAdapter
+  const transactionID = await req?.transactionID
+  const db = (transactionID && adapter.sessions[transactionID]?.db) || adapter.drizzle
+  await db.execute(
+    sql`UPDATE ${sql.identifier(collection)} SET "last_verified" = ${lastVerified}
+      WHERE "id" = ${id} AND "_status" = 'published'`,
+  )
+}
 
 /** The collections whose records are Listings. */
 export type ListingCollection = 'events' | 'resources'
@@ -96,7 +110,7 @@ export const markVerifiedToday = async ({
   })
   // Visitors see the published Listing, so give it the new date too.
   if (draft && doc.lastVerified) {
-    await setPublishedLastVerified({ payload, req, collection, id, lastVerified: doc.lastVerified })
+    await setPublishedLastVerified(payload, req, collection, id, doc.lastVerified)
   }
   return doc
 }

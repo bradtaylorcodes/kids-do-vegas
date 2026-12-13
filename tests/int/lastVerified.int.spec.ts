@@ -1,5 +1,5 @@
 import { sql, type PostgresAdapter } from '@payloadcms/db-postgres'
-import { createLocalReq, type Payload } from 'payload'
+import type { Payload } from 'payload'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 import { dateInLasVegas } from '../../src/fields/lasVegasTime'
@@ -133,21 +133,6 @@ describe('Last Verified', () => {
     expect(event.lastVerified).toBeNull()
   })
 
-  it('is required of a hand-entered Listing by Postgres itself, and refused on a collected one', async () => {
-    const resource = await createResource()
-    const drizzle = (payload.db as unknown as PostgresAdapter).drizzle
-
-    await expect(
-      drizzle.execute(sql`UPDATE resources SET last_verified = NULL WHERE id = ${resource.id}`),
-    ).rejects.toThrow()
-    await expect(
-      drizzle.execute(
-        sql`UPDATE resources SET source_kind = 'collected', source_collector = 'x',
-          source_source_id = 'y', source_url = 'https://x.org' WHERE id = ${resource.id}`,
-      ),
-    ).rejects.toThrow()
-  })
-
   it('is today when the Editor takes over a collected Listing by hand', async () => {
     const event = await createEvent({
       source: {
@@ -231,39 +216,5 @@ describe('Mark verified today', () => {
     await expect(
       markVerifiedToday({ payload, collection: 'events', id: event.id }),
     ).rejects.toMatchObject({ status: 400 })
-  })
-})
-
-describe('Mark verified today racing an Editor save', () => {
-  it('keeps the new date when the save waits on it', async () => {
-    await clearCollection(payload, 'users')
-    const editor = await payload.create({
-      collection: 'users',
-      data: { email: 'editor@example.com', password: 'correct-horse-battery', role: 'editor' },
-    })
-    const resource = await createResource()
-    await backdate('resources', resource.id, longAgo)
-
-    // Marking verified is done but not yet committed when the Editor's save starts.
-    const transactionID = await payload.db.beginTransaction()
-    if (!transactionID) throw new Error('The test database must support transactions')
-    const req = await createLocalReq({ user: { ...editor, collection: 'users' } }, payload)
-    req.transactionID = transactionID
-    await markVerifiedToday({ payload, collection: 'resources', id: resource.id, req })
-
-    const save = payload.update({
-      collection: 'resources',
-      id: resource.id,
-      data: { title: 'Cornerstone Park & Lake' },
-    })
-    // Give the save time to reach the database before marking verified commits.
-    await new Promise((resolve) => setTimeout(resolve, 300))
-    await payload.db.commitTransaction(transactionID)
-    await save
-
-    const stored = await payload.findByID({ collection: 'resources', id: resource.id })
-    expect(stored.title).toBe('Cornerstone Park & Lake')
-    expect(dateOf(stored.lastVerified)).toBe(today())
-    await clearCollection(payload, 'users')
   })
 })
