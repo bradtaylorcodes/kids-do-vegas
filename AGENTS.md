@@ -85,6 +85,19 @@ Payload's email adapter is chosen in `src/email.ts`:
 
 Set them in Vercel for the Production and Preview environments. Previews can send real email (ADR 0003). The `EMAIL_FROM_ADDRESS` domain (`kidsdovegas.com` by default) must be verified in Resend first, or Resend rejects every send.
 
+### Analytics
+
+PostHog (US cloud) records page views and referrers on public pages, and nothing else (`src/analytics.ts`). It keeps its state in page memory, so it sets no cookies and uses no browser storage. Autocapture, session recording, surveys, feature flags and loading further scripts are all off in the code, so PostHog's project settings can't turn them on. The script and events go through `/ingest` on the site's own domain (rewrites in `next.config.ts`; `src/proxy.ts` skips `/ingest`), so ad blockers don't hide visits.
+
+It loads only on Vercel's production deployment (`VERCEL_ENV=production`), never on previews or locally, and only when `NEXT_PUBLIC_POSTHOG_KEY` is set. `ENABLE_ANALYTICS=1` loads it anywhere: set it for production on a host other than Vercel (the Dockerfile takes both as build arguments and keeps them in the running image). The end-to-end tests set it with a placeholder key, so every test loads PostHog's real script through `/ingest`. The analytics tests answer PostHog's event requests themselves (`tests/e2e/analytics.e2e.spec.ts`); PostHog drops the other tests' events, which come from an automated browser with a key that isn't a real project. Public pages render at build time, so both variables must be set when the app is built. In PostHog's project settings, turn on "Discard client IP data".
+
+| Variable | Required | Default |
+| --- | --- | --- |
+| `NEXT_PUBLIC_POSTHOG_KEY` | In production, for analytics | none: analytics off |
+| `ENABLE_ANALYTICS` | For production off Vercel, and tests: `1` loads analytics anywhere | unset |
+
+`pnpm test:e2e` reuses a running `pnpm dev`, which doesn't load analytics, so the analytics tests fail against it with a message saying so. Stop it, or start it with `ENABLE_ANALYTICS=1 NEXT_PUBLIC_POSTHOG_KEY=phc_e2e_placeholder pnpm dev`.
+
 ### End-to-end testing tools
 
 Playwright MCP is configured in `.mcp.json` for checking the running app in a browser. It's pinned in `devDependencies` and runs headless Chromium with an in-memory profile, so no sign-in carries over between sessions. It uses a newer Playwright than the tests, so install its browser once with `pnpm exec playwright-mcp install-browser chromium`.
