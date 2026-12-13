@@ -33,6 +33,12 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
     // CI runs these against a production build: never let it send real email.
-    env: { EMAIL_CAPTURE: '1' },
+    // Analytics loads with a placeholder key; the analytics tests answer its events
+    // themselves. CI builds with the same values, since public pages render at build time.
+    env: {
+      EMAIL_CAPTURE: '1',
+      ENABLE_ANALYTICS: '1',
+      NEXT_PUBLIC_POSTHOG_KEY: 'phc_e2e_placeholder',
+    },
   },
 })

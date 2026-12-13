@@ -31,6 +31,7 @@ function homeInRememberedLanguage(request: NextRequest) {
 }
 
 export const config = {
-  // Public pages only: not the admin, the API, Next's own files, or anything with a file extension.
-  matcher: ['/((?!admin|api|_next|_vercel|.*\\..*).*)'],
+  // Public pages only: not the admin, the API, analytics (`/ingest`, rewritten to PostHog in
+  // next.config.ts), Next's own files, or anything with a file extension.
+  matcher: ['/((?!admin|api|ingest|_next|_vercel|.*\\..*).*)'],
 }

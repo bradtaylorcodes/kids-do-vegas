@@ -4,6 +4,8 @@ import createNextIntlPlugin from 'next-intl/plugin'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
+import { posthogAssetsHost, posthogIngestHost } from './src/analytics'
+
 const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
 
@@ -23,6 +25,15 @@ const nextConfig: NextConfig = {
   },
   turbopack: {
     root: path.resolve(dirname),
+  },
+  // Analytics goes through the site's own domain so ad blockers don't hide visits
+  // (src/analytics.ts). PostHog's scripts come from its assets host, events from its API.
+  async rewrites() {
+    return [
+      { source: '/ingest/static/:path*', destination: `${posthogAssetsHost}/static/:path*` },
+      { source: '/ingest/array/:path*', destination: `${posthogAssetsHost}/array/:path*` },
+      { source: '/ingest/:path*', destination: `${posthogIngestHost}/:path*` },
+    ]
   },
   // Nothing is indexed until launch (M5): previews and the empty production site included.
   async headers() {

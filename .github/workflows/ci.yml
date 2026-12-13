@@ -50,6 +50,10 @@ jobs:
   e2e:
     name: Production build and end-to-end tests
     runs-on: ubuntu-latest
+    env:
+      # Public pages render at build time, so the build needs these too (playwright.config.ts).
+      ENABLE_ANALYTICS: '1'
+      NEXT_PUBLIC_POSTHOG_KEY: phc_e2e_placeholder
     services:
       postgres:
         image: postgres:17-alpine
