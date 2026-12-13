@@ -9,7 +9,6 @@ import { listingFields } from '../fields/listing'
 import type { PostgresSchemaHook } from '../fields/listingConstraints'
 import { firstFreeSlug, slugify, type GenerateSlug } from '../fields/slug'
 import { websiteField } from '../fields/website'
-import { deleteProblemReports } from './ProblemReports'
 
 export const eventKinds = [
   { label: 'Special', value: 'special' },
@@ -141,7 +140,6 @@ export const Events: CollectionConfig = {
   },
   // Drafts, and the revision history that comes with them.
   versions: { drafts: true },
-  hooks: { beforeDelete: [deleteProblemReports] },
   // Valley-wide is derived from the Location, so load it even when a query omits it.
   forceSelect: { location: true },
   access: {

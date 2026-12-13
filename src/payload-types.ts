@@ -364,15 +364,14 @@ export interface Event {
  */
 export interface ProblemReport {
   id: number;
-  listing:
-    | {
-        relationTo: 'resources';
-        value: number | Resource;
-      }
-    | {
-        relationTo: 'events';
-        value: number | Event;
-      };
+  /**
+   * The Resource this report is about, or…
+   */
+  resource?: (number | null) | Resource;
+  /**
+   * …the Event it is about. Choose one, not both.
+   */
+  event?: (number | null) | Event;
   reason: 'closed' | 'wrong-time' | 'wrong-price' | 'other';
   message: string;
   /**
@@ -733,7 +732,8 @@ export interface EventsSelect<T extends boolean = true> {
  * via the `definition` "problem-reports_select".
  */
 export interface ProblemReportsSelect<T extends boolean = true> {
-  listing?: T;
+  resource?: T;
+  event?: T;
   reason?: T;
   message?: T;
   email?: T;

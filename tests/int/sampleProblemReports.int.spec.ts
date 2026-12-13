@@ -51,10 +51,8 @@ describe('the sample Problem Reports', () => {
       'open',
       'resolved',
     ])
-    expect([...new Set(docs.map((doc) => doc.listing.relationTo))].sort()).toEqual([
-      'events',
-      'resources',
-    ])
+    expect(docs.some((doc) => doc.resource)).toBe(true)
+    expect(docs.some((doc) => doc.event)).toBe(true)
     expect(docs.some((doc) => doc.email)).toBe(true)
     expect(docs.some((doc) => !doc.email)).toBe(true)
   })

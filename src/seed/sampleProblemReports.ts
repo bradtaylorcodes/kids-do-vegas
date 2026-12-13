@@ -55,7 +55,7 @@ export const seedSampleProblemReports = async (payload: Payload): Promise<void> 
     if (!doc) throw new Error(`Sample Problem Report needs the Listing ${listing.title}`)
     await payload.create({
       collection: 'problem-reports',
-      data: { ...report, listing: { relationTo: listing.relationTo, value: doc.id } },
+      data: { ...report, [listing.relationTo === 'resources' ? 'resource' : 'event']: doc.id },
     })
   }
   payload.logger.info(`Seeded ${sampleProblemReports.length} sample Problem Reports`)

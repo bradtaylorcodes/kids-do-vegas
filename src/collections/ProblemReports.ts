@@ -1,11 +1,10 @@
-import type {
-  CollectionBeforeDeleteHook,
-  CollectionConfig,
-  RelationshipFieldValidation,
-} from 'payload'
+import { sql } from '@payloadcms/db-postgres/drizzle'
+import { check, type PgTableWithColumns } from '@payloadcms/db-postgres/drizzle/pg-core'
+import type { CollectionConfig, RelationshipField, RelationshipFieldValidation } from 'payload'
 import { validations } from 'payload'
 
 import { isEditor } from '../access/isEditor'
+import type { PostgresSchemaHook } from '../fields/listingConstraints'
 
 export const problemReportReasons = [
   { label: 'Closed', value: 'closed' },
@@ -20,36 +19,63 @@ export const problemReportStatuses = [
   { label: 'Dismissed', value: 'dismissed' },
 ] as const
 
-/** The collections a Problem Report can link to. */
-const listingCollections = ['resources', 'events'] as const
+const isSet = (value: unknown): boolean => value !== null && value !== undefined && value !== ''
 
-/**
- * Deletes a Listing's Problem Reports along with it. Postgres would only clear the link,
- * leaving reports about nothing that the Editor could no longer save. Runs before the
- * delete, while the link still exists, in the same transaction. Add it to the
- * `beforeDelete` hooks of every collection a Problem Report can link to.
- */
-export const deleteProblemReports: CollectionBeforeDeleteHook = async ({ collection, id, req }) => {
-  await req.payload.delete({
-    collection: 'problem-reports',
-    where: {
-      and: [
-        { 'listing.relationTo': { equals: collection.slug } },
-        { 'listing.value': { equals: id } },
-      ],
-    },
-    req,
-  })
+/** Postgres refuses the same, but this gives the Editor a clear message. */
+const exactlyOneListing: RelationshipFieldValidation = (value, options) => {
+  const { resource, event } = options.siblingData as { resource?: unknown; event?: unknown }
+  if (!isSet(resource) && !isSet(event)) return 'Choose the Resource or Event this report is about.'
+  if (isSet(resource) && isSet(event)) return 'Choose a Resource or an Event, not both.'
+  return validations.relationship(value, options)
 }
 
-/** Payload's own check accepts a link to any collection, so also refuse other collections. */
-const linksToListing: RelationshipFieldValidation = (value, options) => {
-  const relationTo =
-    value && typeof value === 'object' && 'relationTo' in value ? value.relationTo : undefined
-  if (relationTo !== undefined && !(listingCollections as readonly string[]).includes(relationTo)) {
-    return 'A Problem Report must link to a Resource or an Event.'
+const listingField = (
+  name: 'resource' | 'event',
+  relationTo: 'resources' | 'events',
+  description: string,
+) =>
+  ({
+    name,
+    type: 'relationship',
+    relationTo,
+    validate: exactlyOneListing,
+    admin: { width: '50%', description },
+  }) satisfies RelationshipField
+
+/**
+ * Makes Postgres delete a Listing's Problem Reports with it, on every write path, rather
+ * than leaving reports about nothing. Runs as the adapter's `beforeSchemaInit`, like
+ * `restrictResourceLinks`.
+ */
+export const cascadeProblemReportLinks: PostgresSchemaHook = ({ adapter, schema }) => {
+  const columns = adapter.rawTables.problem_reports?.columns
+  if (!columns?.resource?.reference || !columns.event?.reference) {
+    throw new Error(
+      'The Problem Reports table is not built the way cascadeProblemReportLinks expects',
+    )
   }
-  return validations.relationship(value, options)
+  columns.resource.reference.onDelete = 'cascade'
+  columns.event.reference.onDelete = 'cascade'
+  return schema
+}
+
+/**
+ * Postgres checks that every Problem Report links to exactly one Listing: a Resource or an
+ * Event. Runs as the adapter's `afterSchemaInit`.
+ */
+export const problemReportConstraints: PostgresSchemaHook = ({ schema, extendTable }) => {
+  const table = schema.tables.problem_reports as PgTableWithColumns<never> | undefined
+  if (!table) throw new Error('The Problem Reports table is missing')
+  extendTable({
+    table,
+    extraConfig: () => ({
+      oneListingCheck: check(
+        'problem_reports_one_listing_check',
+        sql.raw('num_nonnulls("resource_id", "event_id") = 1'),
+      ),
+    }),
+  })
+  return schema
 }
 
 /**
@@ -62,9 +88,10 @@ export const ProblemReports: CollectionConfig = {
   labels: { singular: 'Problem Report', plural: 'Problem Reports' },
   admin: {
     useAsTitle: 'message',
-    defaultColumns: ['message', 'listing', 'reason', 'status', 'createdAt'],
+    defaultColumns: ['message', 'resource', 'event', 'reason', 'status', 'createdAt'],
   },
-  defaultSort: '-createdAt',
+  // Open reports first (in the order of the statuses), newest first within each status.
+  defaultSort: ['status', '-createdAt'],
   access: {
     read: isEditor,
     create: isEditor,
@@ -73,11 +100,11 @@ export const ProblemReports: CollectionConfig = {
   },
   fields: [
     {
-      name: 'listing',
-      type: 'relationship',
-      relationTo: [...listingCollections],
-      required: true,
-      validate: linksToListing,
+      type: 'row',
+      fields: [
+        listingField('resource', 'resources', 'The Resource this report is about, or…'),
+        listingField('event', 'events', '…the Event it is about. Choose one, not both.'),
+      ],
     },
     {
       name: 'reason',
