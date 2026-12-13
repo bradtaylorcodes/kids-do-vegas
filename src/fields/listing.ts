@@ -1,6 +1,8 @@
 import type { Field, NumberField, TextFieldSingleValidation } from 'payload'
 
+import { lastVerifiedField } from './lastVerified'
 import { slugField, type GenerateSlug } from './slug'
+import { translationStatusField } from './translationStatus'
 import { isWebsiteUrl } from './website'
 
 /** The youngest and oldest child age a Listing's Age Range can cover. */
@@ -154,4 +156,6 @@ export const listingFields = ({ generateSlug }: { generateSlug?: GenerateSlug } 
       },
     ],
   },
+  lastVerifiedField(),
+  translationStatusField(),
 ]

@@ -5,6 +5,7 @@ import { validations } from 'payload'
 
 import { isEditor, userIsEditor } from '../access/isEditor'
 import { dateInLasVegas, lasVegasTimeZone } from '../fields/lasVegasTime'
+import { markVerifiedEndpoint } from '../fields/lastVerified'
 import { listingFields } from '../fields/listing'
 import type { PostgresSchemaHook } from '../fields/listingConstraints'
 import { firstFreeSlug, slugify, type GenerateSlug } from '../fields/slug'
@@ -136,8 +137,9 @@ export const Events: CollectionConfig = {
   disableDuplicate: true,
   admin: {
     useAsTitle: 'title',
-    defaultColumns: ['title', 'startsAt', 'kind', '_status'],
+    defaultColumns: ['title', 'startsAt', 'kind', 'translationStatus', '_status'],
   },
+  endpoints: [markVerifiedEndpoint('events')],
   // Drafts, and the revision history that comes with them.
   versions: { drafts: true },
   // Valley-wide is derived from the Location, so load it even when a query omits it.

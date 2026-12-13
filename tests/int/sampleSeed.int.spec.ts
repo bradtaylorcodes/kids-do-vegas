@@ -122,4 +122,26 @@ describe('the sample seed', () => {
       expect(new Date(doc.endsAt).getTime()).toBeGreaterThan(new Date(doc.startsAt).getTime())
     }
   })
+
+  it('loads Resources and Events in every Translation Status', async () => {
+    await seedSample(payload)
+
+    for (const collection of ['resources', 'events'] as const) {
+      const { docs } = await payload.find({ collection, pagination: false, depth: 0 })
+      expect([...new Set(docs.map((doc) => doc.translationStatus))].sort()).toEqual([
+        'automatic',
+        'edited',
+        'not-translated',
+      ])
+    }
+  })
+
+  it('gives hand-entered Listings a Last Verified date, and collected ones none', async () => {
+    await seedSample(payload)
+
+    const { docs } = await payload.find({ collection: 'events', pagination: false, depth: 0 })
+    for (const doc of docs) {
+      expect(Boolean(doc.lastVerified)).toBe(doc.source?.kind === 'hand-entered')
+    }
+  })
 })
