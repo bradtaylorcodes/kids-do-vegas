@@ -38,22 +38,37 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   }
 
   // Existing hand-entered Listings were last verified the day they were created: noon UTC on
-  // their Las Vegas creation date, as src/fields/lastVerified.ts stores it.
+  // their Las Vegas creation date, as src/fields/lastVerified.ts stores it. A version takes its
+  // Listing's date, or its own creation date if its Listing is gone. The checks below then
+  // require the date of every hand-entered Listing and version.
+  const lasVegasNoon = (instant: string) =>
+    sql.raw(`((${instant} AT TIME ZONE 'America/Los_Angeles')::date + time '12:00') AT TIME ZONE 'UTC'`)
   for (const table of ['resources', 'events']) {
     await db.execute(sql`
     UPDATE ${sql.identifier(table)}
-      SET "last_verified" = (("created_at" AT TIME ZONE 'America/Los_Angeles')::date + time '12:00') AT TIME ZONE 'UTC'
+      SET "last_verified" = ${lasVegasNoon('"created_at"')}
       WHERE "source_kind" = 'hand-entered';
     UPDATE ${sql.identifier(`_${table}_v`)} AS version
-      SET "version_last_verified" = listing."last_verified"
-      FROM ${sql.identifier(table)} AS listing
-      WHERE version."parent_id" = listing."id" AND version."version_source_kind" = 'hand-entered';`)
+      SET "version_last_verified" = ${lasVegasNoon(
+        `coalesce((SELECT listing."created_at" FROM "${table}" AS listing WHERE listing."id" = version."parent_id"), version."created_at")`,
+      )}
+      WHERE version."version_source_kind" = 'hand-entered';`)
   }
+
+  await db.execute(sql`
+  ALTER TABLE "resources" ADD CONSTRAINT "resources_last_verified_check" CHECK (coalesce("source_kind" = 'hand-entered', false) = ("last_verified" IS NOT NULL));
+  ALTER TABLE "_resources_v" ADD CONSTRAINT "_resources_v_last_verified_check" CHECK (coalesce("version_source_kind" = 'hand-entered', false) = ("version_last_verified" IS NOT NULL));
+  ALTER TABLE "events" ADD CONSTRAINT "events_last_verified_check" CHECK (coalesce("source_kind" = 'hand-entered', false) = ("last_verified" IS NOT NULL));
+  ALTER TABLE "_events_v" ADD CONSTRAINT "_events_v_last_verified_check" CHECK (coalesce("version_source_kind" = 'hand-entered', false) = ("version_last_verified" IS NOT NULL));`)
 }
 
 export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {
   await db.execute(sql`
-   ALTER TABLE "resources" DROP COLUMN "last_verified";
+   ALTER TABLE "resources" DROP CONSTRAINT "resources_last_verified_check";
+  ALTER TABLE "_resources_v" DROP CONSTRAINT "_resources_v_last_verified_check";
+  ALTER TABLE "events" DROP CONSTRAINT "events_last_verified_check";
+  ALTER TABLE "_events_v" DROP CONSTRAINT "_events_v_last_verified_check";
+  ALTER TABLE "resources" DROP COLUMN "last_verified";
   ALTER TABLE "resources" DROP COLUMN "translation_status";
   ALTER TABLE "_resources_v" DROP COLUMN "version_last_verified";
   ALTER TABLE "_resources_v" DROP COLUMN "version_translation_status";

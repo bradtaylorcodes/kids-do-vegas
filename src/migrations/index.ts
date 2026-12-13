@@ -5,7 +5,7 @@ import * as migration_20261207_011958_organizations_locations from './20261207_0
 import * as migration_20261207_030601_resources from './20261207_030601_resources';
 import * as migration_20261212_012129_events from './20261212_012129_events';
 import * as migration_20261212_021205_heartbeat_job from './20261212_021205_heartbeat_job';
-import * as migration_20261213_004018_listing_last_verified_translation_status from './20261213_004018_listing_last_verified_translation_status';
+import * as migration_20261213_010426_listing_last_verified_translation_status from './20261213_010426_listing_last_verified_translation_status';
 
 export const migrations = [
   {
@@ -44,8 +44,8 @@ export const migrations = [
     name: '20261212_021205_heartbeat_job',
   },
   {
-    up: migration_20261213_004018_listing_last_verified_translation_status.up,
-    down: migration_20261213_004018_listing_last_verified_translation_status.down,
-    name: '20261213_004018_listing_last_verified_translation_status'
+    up: migration_20261213_010426_listing_last_verified_translation_status.up,
+    down: migration_20261213_010426_listing_last_verified_translation_status.down,
+    name: '20261213_010426_listing_last_verified_translation_status'
   },
 ];

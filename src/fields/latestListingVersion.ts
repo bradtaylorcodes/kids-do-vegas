@@ -1,5 +1,12 @@
 import { sql, type PostgresAdapter } from '@payloadcms/db-postgres'
-import type { PayloadRequest } from 'payload'
+import type { Payload, PayloadRequest } from 'payload'
+
+/** The database connection for a write: its transaction's, when it has one. */
+const drizzleFor = async (payload: Payload, req?: PayloadRequest) => {
+  const adapter = payload.db as unknown as PostgresAdapter
+  const transactionID = await req?.transactionID
+  return (transactionID && adapter.sessions[transactionID]?.db) || adapter.drizzle
+}
 
 /** What a Listing's hooks need to know about its latest saved version. */
 export interface LatestListingVersion {
@@ -18,9 +25,7 @@ export const lockLatestListingVersion = async (
   collection: string,
   id: number | string,
 ): Promise<LatestListingVersion | undefined> => {
-  const adapter = req.payload.db as unknown as PostgresAdapter
-  const transactionID = await req.transactionID
-  const db = (transactionID && adapter.sessions[transactionID]?.db) || adapter.drizzle
+  const db = await drizzleFor(req.payload, req)
   await db.execute(sql`SELECT 1 FROM ${sql.identifier(collection)} WHERE "id" = ${id} FOR UPDATE`)
   const { rows } = await db.execute(
     sql`SELECT "version_last_verified" AS "lastVerified",
@@ -35,4 +40,29 @@ export const lockLatestListingVersion = async (
     lastVerified: row.lastVerified ? new Date(row.lastVerified).toISOString() : null,
     translationStatus: row.translationStatus,
   }
+}
+
+/**
+ * Sets the Last Verified that visitors see on a published Listing whose latest version is an
+ * unpublished draft. Payload keeps the published Listing in the main table and drafts only as
+ * versions, so this writes the main table directly, leaving the draft unpublished.
+ */
+export const setPublishedLastVerified = async ({
+  payload,
+  req,
+  collection,
+  id,
+  lastVerified,
+}: {
+  payload: Payload
+  req?: PayloadRequest
+  collection: string
+  id: number | string
+  lastVerified: string
+}): Promise<void> => {
+  const db = await drizzleFor(payload, req)
+  await db.execute(
+    sql`UPDATE ${sql.identifier(collection)} SET "last_verified" = ${lastVerified}
+      WHERE "id" = ${id} AND "_status" = 'published'`,
+  )
 }

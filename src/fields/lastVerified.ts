@@ -1,7 +1,7 @@
 import { APIError, type DateField, type Endpoint, type Payload, type PayloadRequest } from 'payload'
 
 import { dateInLasVegas } from './lasVegasTime'
-import { lockLatestListingVersion } from './latestListingVersion'
+import { lockLatestListingVersion, setPublishedLastVerified } from './latestListingVersion'
 
 /** Set in a write's `context` to set Last Verified to today. Only `markVerifiedToday` does. */
 export const markVerifiedContextKey = 'markVerifiedToday'
@@ -49,7 +49,10 @@ export const lastVerifiedField = (): DateField => ({
           collection && id !== undefined
             ? await lockLatestListingVersion(req, collection.slug, id)
             : undefined
-        return latest ? latest.lastVerified : (originalDoc?.lastVerified ?? null)
+        const stored = latest ? latest.lastVerified : originalDoc?.lastVerified
+        // A Listing the Editor has just taken over from a Collector starts out verified, like
+        // a new one.
+        return stored ?? lastVerifiedToday()
       },
     ],
   },
@@ -60,8 +63,9 @@ export type ListingCollection = 'events' | 'resources'
 
 /**
  * Records that a person checked a hand-entered Listing today: sets its Last Verified to today
- * and changes nothing else. A Listing with unpublished changes stays that way, and the new date
- * goes live when they are published. Refuses a collected Listing with a 400.
+ * and changes nothing else. A Listing with unpublished changes keeps them unpublished, and
+ * both its draft and its published version get the new date. Refuses a collected Listing with
+ * a 400.
  *
  * Pass the request to act as its user, with their access; without one, access isn't checked.
  */
@@ -81,14 +85,20 @@ export const markVerifiedToday = async ({
   if (!isHandEntered(latest.source)) {
     throw new APIError('Only a hand-entered Listing has a Last Verified date.', 400)
   }
-  return payload.update({
+  const draft = latest._status === 'draft'
+  const doc = await payload.update({
     collection,
     id,
     data: {},
-    draft: latest._status === 'draft',
+    draft,
     context: { [markVerifiedContextKey]: true },
     ...access,
   })
+  // Visitors see the published Listing, so give it the new date too.
+  if (draft && doc.lastVerified) {
+    await setPublishedLastVerified({ payload, req, collection, id, lastVerified: doc.lastVerified })
+  }
+  return doc
 }
 
 /**

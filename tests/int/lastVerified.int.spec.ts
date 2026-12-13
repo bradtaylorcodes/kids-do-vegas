@@ -132,6 +132,40 @@ describe('Last Verified', () => {
     })
     expect(event.lastVerified).toBeNull()
   })
+
+  it('is required of a hand-entered Listing by Postgres itself, and refused on a collected one', async () => {
+    const resource = await createResource()
+    const drizzle = (payload.db as unknown as PostgresAdapter).drizzle
+
+    await expect(
+      drizzle.execute(sql`UPDATE resources SET last_verified = NULL WHERE id = ${resource.id}`),
+    ).rejects.toThrow()
+    await expect(
+      drizzle.execute(
+        sql`UPDATE resources SET source_kind = 'collected', source_collector = 'x',
+          source_source_id = 'y', source_url = 'https://x.org' WHERE id = ${resource.id}`,
+      ),
+    ).rejects.toThrow()
+  })
+
+  it('is today when the Editor takes over a collected Listing by hand', async () => {
+    const event = await createEvent({
+      source: {
+        kind: 'collected',
+        collector: 'library-calendar',
+        sourceId: 'lvccld-1',
+        url: 'https://lvccld.org/events/1',
+      },
+    })
+
+    const handEntered = await payload.update({
+      collection: 'events',
+      id: event.id,
+      data: { source: { kind: 'hand-entered' } },
+    })
+
+    expect(dateOf(handEntered.lastVerified)).toBe(today())
+  })
 })
 
 describe('Mark verified today', () => {
@@ -155,7 +189,7 @@ describe('Mark verified today', () => {
     expect(stored.title).toBe('Cornerstone Park')
   })
 
-  it('leaves unpublished changes unpublished', async () => {
+  it('leaves unpublished changes unpublished, but shows visitors the new date', async () => {
     const resource = await createResource()
     await backdate('resources', resource.id, longAgo)
     await payload.update({
@@ -169,6 +203,12 @@ describe('Mark verified today', () => {
 
     const published = await payload.findByID({ collection: 'resources', id: resource.id })
     expect(published.title).toBe('Cornerstone Park')
+    const visible = await payload.find({
+      collection: 'resources',
+      where: { id: { equals: resource.id } },
+      overrideAccess: false,
+    })
+    expect(dateOf(visible.docs[0]?.lastVerified)).toBe(today())
     const latest = await payload.findByID({
       collection: 'resources',
       id: resource.id,

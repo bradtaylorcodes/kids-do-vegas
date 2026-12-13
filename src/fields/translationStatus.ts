@@ -63,6 +63,10 @@ const setStatus: FieldHook = async ({
     return textOf(sent) !== textOf(spanishStored(siblingDocWithLocales?.[name]))
   })
 
+  // Restoring a version brings back its Spanish, so bring back the status that went with it.
+  if (context.isRestoringVersion) {
+    return (data?.translationStatus as TranslationStatus | undefined) ?? current
+  }
   if (context[automaticTranslationKey]) {
     if (current === 'edited') {
       throw new APIError(
@@ -77,7 +81,8 @@ const setStatus: FieldHook = async ({
 
 /**
  * Where a Listing's Spanish text stands. Never set directly: it starts as Not translated,
- * becomes Edited when a save changes any Spanish text, and becomes Automatic only when
+ * becomes Edited when a save changes any Spanish text, comes back with a restored version's
+ * Spanish, and becomes Automatic only when
  * automatic translation writes with `automaticTranslationContext`, which never overwrites
  * Edited.
  */
