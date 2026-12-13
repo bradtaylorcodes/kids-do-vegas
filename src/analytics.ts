@@ -1,3 +1,5 @@
+import type { PostHogConfig } from 'posthog-js'
+
 /**
  * PostHog analytics: page views and referrers only, with nothing stored in the browser.
  * The script and events go through `/ingest` on the site's own domain (rewrites in
@@ -18,7 +20,9 @@ export const posthogScriptPath = `${ingestPath}/static/array.js`
 
 /**
  * Options for `posthog.init`. Anything not needed for page views and referrers is off,
- * so the project's remote settings can't turn it on either.
+ * so the project's remote settings can't turn it on either. Checked against the types of
+ * the `posthog-js` dev dependency: the site loads PostHog's latest script instead, so a
+ * typecheck error here can mean PostHog renamed or dropped an option.
  */
 export const posthogOptions = {
   api_host: ingestPath,
@@ -44,7 +48,7 @@ export const posthogOptions = {
   // Nothing identifies a visitor, so no person profiles are made. Set explicitly because the
   // script is always PostHog's latest, whose default could change.
   person_profiles: 'identified_only',
-} as const
+} as const satisfies Partial<PostHogConfig>
 
 /**
  * The PostHog project key when analytics should load, otherwise undefined.
