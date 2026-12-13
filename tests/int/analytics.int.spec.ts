@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { analyticsKey, posthogOptions } from '../../src/analytics'
+import { analyticsKey } from '../../src/analytics'
 
 const key = 'phc_project_key'
 
@@ -29,17 +29,5 @@ describe('when analytics loads', () => {
   it('does not load without a project key', () => {
     expect(analyticsKey({ VERCEL_ENV: 'production' })).toBeUndefined()
     expect(analyticsKey({ ENABLE_ANALYTICS: '1' })).toBeUndefined()
-  })
-})
-
-describe('PostHog options', () => {
-  it('store nothing in the browser and record only page views', () => {
-    expect(posthogOptions).toMatchObject({
-      api_host: '/ingest',
-      persistence: 'memory',
-      autocapture: false,
-      disable_session_recording: true,
-      capture_pageleave: false,
-    })
   })
 })

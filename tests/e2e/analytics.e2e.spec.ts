@@ -1,6 +1,8 @@
 import { expect, test, type Page, type Request } from '@playwright/test'
 import { gunzipSync } from 'node:zlib'
 
+import { ingestPath, posthogScriptPath } from '../../src/analytics'
+
 /**
  * Runs with analytics enabled: Playwright's web server and CI's build set
  * ENABLE_ANALYTICS=1 with a placeholder project key (playwright.config.ts).
@@ -8,8 +10,8 @@ import { gunzipSync } from 'node:zlib'
  * these tests never send any to PostHog. Other tests send none either: PostHog drops
  * events from automated browsers, which these tests get around below.
  */
-const isScript = (url: URL) => url.pathname.startsWith('/ingest/static/')
-const isEvent = (url: URL) => url.pathname.startsWith('/ingest/') && !isScript(url)
+const isScript = (url: URL) => url.pathname.startsWith(`${ingestPath}/static/`)
+const isEvent = (url: URL) => url.pathname.startsWith(`${ingestPath}/`) && !isScript(url)
 
 type CapturedEvent = { event: string; properties: Record<string, unknown> }
 
@@ -53,7 +55,7 @@ test.describe('Analytics', () => {
   test.beforeEach(async ({ request }) => {
     const html = await (await request.get('/')).text()
     expect(
-      html.includes('/ingest/static/array.js'),
+      html.includes(posthogScriptPath),
       'The server is not loading analytics. If `pnpm test:e2e` reused your `pnpm dev`, stop it ' +
         'or start it with ENABLE_ANALYTICS=1 NEXT_PUBLIC_POSTHOG_KEY=phc_e2e_placeholder.',
     ).toBe(true)
@@ -62,7 +64,7 @@ test.describe('Analytics', () => {
   test('/ingest reaches PostHog, not the public pages', async ({ request }) => {
     // Feature flags are read-only and record nothing. Without `ingest` in the proxy's
     // matcher, next-intl would treat this as an English page and answer with a 404.
-    const response = await request.get('/ingest/flags')
+    const response = await request.get(`${ingestPath}/flags`)
 
     expect(response.status()).toBe(200)
     expect(response.headers()['content-type']).toContain('application/json')
@@ -76,7 +78,7 @@ test.describe('Analytics', () => {
 
     const scriptResponse = await script
     expect(scriptResponse.status()).toBe(200)
-    expect(new URL(scriptResponse.url()).pathname).toBe('/ingest/static/array.js')
+    expect(new URL(scriptResponse.url()).pathname).toBe(posthogScriptPath)
 
     await expect.poll(() => pageviews().length).toBe(1)
     expect(pageviews()[0].properties).toMatchObject({

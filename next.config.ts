@@ -4,7 +4,7 @@ import createNextIntlPlugin from 'next-intl/plugin'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
-import { posthogAssetsHost, posthogIngestHost } from './src/analytics'
+import { ingestPath, posthogAssetsHost, posthogIngestHost } from './src/analytics'
 
 const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
@@ -33,9 +33,9 @@ const nextConfig: NextConfig = {
   // but public pages rely on that redirect (`/resources/` to `/resources`).
   async rewrites() {
     return [
-      { source: '/ingest/static/:path*', destination: `${posthogAssetsHost}/static/:path*` },
-      { source: '/ingest/array/:path*', destination: `${posthogAssetsHost}/array/:path*` },
-      { source: '/ingest/:path*', destination: `${posthogIngestHost}/:path*` },
+      { source: `${ingestPath}/static/:path*`, destination: `${posthogAssetsHost}/static/:path*` },
+      { source: `${ingestPath}/array/:path*`, destination: `${posthogAssetsHost}/array/:path*` },
+      { source: `${ingestPath}/:path*`, destination: `${posthogIngestHost}/:path*` },
     ]
   },
   // Nothing is indexed until launch (M5): previews and the empty production site included.

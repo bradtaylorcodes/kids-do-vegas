@@ -8,15 +8,20 @@
 export const posthogIngestHost = 'https://us.i.posthog.com'
 export const posthogAssetsHost = 'https://us-assets.i.posthog.com'
 
-export const posthogScriptPath = '/ingest/static/array.js'
+/**
+ * The site path analytics goes through. The proxy matcher in src/proxy.ts can't import it
+ * (Next reads the matcher statically), so change it there too.
+ */
+export const ingestPath = '/ingest'
+
+export const posthogScriptPath = `${ingestPath}/static/array.js`
 
 /**
  * Options for `posthog.init`. Anything not needed for page views and referrers is off,
  * so the project's remote settings can't turn it on either.
  */
 export const posthogOptions = {
-  api_host: '/ingest',
-  ui_host: 'https://us.posthog.com',
+  api_host: ingestPath,
   // Kept in page memory only: no cookies, localStorage or sessionStorage.
   persistence: 'memory',
   // The first page view, then one for each client-side navigation.
@@ -36,6 +41,8 @@ export const posthogOptions = {
   // No feature flags, and no further scripts (recorder, surveys, site apps).
   advanced_disable_flags: true,
   disable_external_dependency_loading: true,
+  // Nothing identifies a visitor, so no person profiles are made. Set explicitly because the
+  // script is always PostHog's latest, whose default could change.
   person_profiles: 'identified_only',
 } as const
 
