@@ -1,15 +1,12 @@
-import { sql } from '@payloadcms/db-postgres/drizzle'
-import { check, type PgTableWithColumns } from '@payloadcms/db-postgres/drizzle/pg-core'
 import type { CollectionConfig, DateField, DateFieldValidation, Where } from 'payload'
 import { validations } from 'payload'
 
-import { isEditor, userIsEditor } from '../access/isEditor'
-import { dateInLasVegas, lasVegasTimeZone } from '../fields/lasVegasTime'
-import { markVerifiedEndpoint } from '../fields/lastVerified'
-import { listingFields } from '../fields/listing'
-import type { PostgresSchemaHook } from '../fields/listingConstraints'
-import { firstFreeSlug, slugify, type GenerateSlug } from '../fields/slug'
-import { websiteField } from '../fields/website'
+import { isEditor, userIsEditor } from '../../access/isEditor'
+import { lasVegasTimeZone } from '../../fields/lasVegasTime'
+import { markVerifiedEndpoint } from '../../fields/lastVerified'
+import { listingFields } from '../../fields/listing'
+import { websiteField } from '../../fields/website'
+import { titleAndDate } from './slug'
 
 export const eventKinds = [
   { label: 'Special', value: 'special' },
@@ -58,73 +55,6 @@ const timeField = (
     required: true,
   },
 })
-
-/**
- * The title plus the Las Vegas date of the start, like "baby-storytime-2026-12-03", with
- * "-2", "-3" and so on for the same title on the same day. Waits for both.
- */
-const titleAndDate: GenerateSlug = ({ data, req, collection, id }) => {
-  const { title, startsAt } = data
-  if (typeof title !== 'string' || !slugify(title)) return undefined
-  if (typeof startsAt !== 'string' && !(startsAt instanceof Date)) return undefined
-  // Leave a start that isn't a date to the field's own validation.
-  if (!Number.isFinite(new Date(startsAt).getTime())) return undefined
-  const base = `${slugify(title)}-${dateInLasVegas(startsAt)}`
-  return firstFreeSlug({ req, collection, base, exceptId: id })
-}
-
-/**
- * Makes Postgres refuse to delete a Location that an Event uses, rather than quietly making
- * the Event Valley-wide. Old revisions keep Payload's default of clearing the link. Runs as
- * the adapter's `beforeSchemaInit`, like `restrictResourceLinks`.
- */
-export const restrictEventLinks: PostgresSchemaHook = ({ adapter, schema }) => {
-  const locationColumn = adapter.rawTables.events?.columns.location
-  if (!locationColumn?.reference) {
-    throw new Error('The Events table is not built the way restrictEventLinks expects')
-  }
-  locationColumn.reference.onDelete = 'restrict'
-  return schema
-}
-
-/**
- * Postgres checks that every stored Event, including drafts, ends at or after its start, and
- * that a published Event has its times, in Las Vegas time. Runs as the adapter's
- * `afterSchemaInit`.
- */
-export const eventConstraints: PostgresSchemaHook = ({ schema, extendTable }) => {
-  const tables: [string, string][] = [
-    ['events', ''],
-    ['_events_v', 'version_'],
-  ]
-  for (const [tableName, prefix] of tables) {
-    const table = schema.tables[tableName] as PgTableWithColumns<never> | undefined
-    if (!table) throw new Error(`Event table ${tableName} is missing`)
-    const column = (name: string) => `"${prefix}${name}"`
-    extendTable({
-      table,
-      extraConfig: () => ({
-        endsAfterStartCheck: check(
-          `${tableName}_ends_after_start_check`,
-          sql.raw(
-            `${column('starts_at')} IS NULL OR ${column('ends_at')} IS NULL OR ${column('ends_at')} >= ${column('starts_at')}`,
-          ),
-        ),
-        ...(prefix
-          ? {}
-          : {
-              publishedTimesCheck: check(
-                `${tableName}_published_times_check`,
-                sql.raw(
-                  `"_status" IS DISTINCT FROM 'published' OR ("starts_at" IS NOT NULL AND "startsat_tz" IS NOT NULL AND "ends_at" IS NOT NULL AND "endsat_tz" IS NOT NULL)`,
-                ),
-              ),
-            }),
-      }),
-    })
-  }
-  return schema
-}
 
 /** What visitors may see: published Events the Editor hasn't hidden. */
 const visibleToVisitors: Where = {
