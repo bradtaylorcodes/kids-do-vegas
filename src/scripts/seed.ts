@@ -8,9 +8,9 @@
 import 'dotenv/config'
 import { getPayload } from 'payload'
 
-import { shouldPushSchema } from '../db'
-import { refuseNonLocalDatabase } from './localDatabase'
-import { seed } from './seed'
+import { shouldPushSchema } from '../db/push'
+import { refuseNonLocalDatabase } from '../seed/localDatabase'
+import { seed } from '../seed/seed'
 
 // The seed wipes the database and creates an Editor with a known password, so
 // it only ever runs against a database on this machine (local or CI service container).

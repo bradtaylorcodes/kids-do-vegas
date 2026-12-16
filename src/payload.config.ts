@@ -8,19 +8,21 @@ import sharp from 'sharp'
 import { isEditor } from './access/isEditor'
 import { Areas } from './collections/Areas'
 import { Categories } from './collections/Categories'
-import { eventConstraints, Events, restrictEventLinks } from './collections/Events'
+import { Events } from './collections/Events'
+import { eventConstraints, restrictEventLinks } from './collections/Events/schema'
 import { Locations } from './collections/Locations'
 import { Organizations } from './collections/Organizations'
+import { ProblemReports } from './collections/ProblemReports'
 import {
   cascadeProblemReportLinks,
   problemReportConstraints,
-  ProblemReports,
-} from './collections/ProblemReports'
-import { Resources, restrictResourceLinks } from './collections/Resources'
+} from './collections/ProblemReports/schema'
+import { Resources } from './collections/Resources'
+import { restrictResourceLinks } from './collections/Resources/schema'
 import { Users } from './collections/Users'
-import { shouldPushSchema } from './db'
+import { listingConstraints } from './db/listingConstraints'
+import { shouldPushSchema } from './db/push'
 import { emailAdapter } from './email'
-import { listingConstraints } from './fields/listingConstraints'
 import { hasCronSecret } from './jobs/cronSecret'
 import { heartbeat } from './jobs/heartbeat'
 

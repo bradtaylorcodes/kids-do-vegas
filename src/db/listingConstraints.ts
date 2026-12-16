@@ -1,13 +1,9 @@
-import type { postgresAdapter } from '@payloadcms/db-postgres'
 import { sql } from '@payloadcms/db-postgres/drizzle'
 import { check, type PgTableWithColumns } from '@payloadcms/db-postgres/drizzle/pg-core'
 import type { CollectionSlug } from 'payload'
 
-import { oldestAge, youngestAge } from './listing'
-
-export type PostgresSchemaHook = NonNullable<
-  Parameters<typeof postgresAdapter>[0]['afterSchemaInit']
->[number]
+import { oldestAge, youngestAge } from '../fields/listing'
+import type { PostgresSchemaHook } from './schemaHook'
 
 /**
  * The Postgres check that a stored Age Range is whole years from 0 to 18 with min ≤ max.
