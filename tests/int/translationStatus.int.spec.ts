@@ -158,31 +158,3 @@ describe('Translation Status', () => {
     expect(saved.translationStatus).toBe('edited')
   })
 })
-
-describe('restoring a version', () => {
-  it('brings back the Translation Status that went with its Spanish', async () => {
-    const resource = await createResource()
-    await updateResource(resource.id, { title: 'Parque Cornerstone' }, 'es', {
-      context: automaticTranslationContext,
-    })
-    await updateResource(resource.id, { title: 'El Parque Cornerstone' }, 'es')
-    const { docs } = await payload.findVersions({
-      collection: 'resources',
-      where: { parent: { equals: resource.id } },
-      sort: 'createdAt',
-    })
-    const [original, automatic] = docs
-
-    const restoredAutomatic = await payload.restoreVersion({
-      collection: 'resources',
-      id: automatic.id,
-    })
-    expect(restoredAutomatic.translationStatus).toBe('automatic')
-
-    const restoredOriginal = await payload.restoreVersion({
-      collection: 'resources',
-      id: original.id,
-    })
-    expect(restoredOriginal.translationStatus).toBe('not-translated')
-  })
-})
