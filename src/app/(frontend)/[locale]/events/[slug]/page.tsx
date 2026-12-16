@@ -5,7 +5,7 @@ import React from 'react'
 
 import { listingLang, TranslationNote } from '@/components/TranslationNote'
 import { getEvent } from '@/data/events'
-import { placeLabel } from '@/data/relations'
+import { locationLabel } from '@/data/relations'
 import { lasVegasTimeRange } from '@/fields/lasVegasTime'
 import { localeAlternates } from '@/i18n/metadata'
 import type { Locale } from '@/i18n/routing'
@@ -55,7 +55,7 @@ export default async function EventPage({ params }: Props) {
         <dt>{t('when')}</dt>
         <dd>{lasVegasTimeRange(event.startsAt, event.endsAt, locale)}</dd>
         <dt>{t('location')}</dt>
-        <dd>{location ? placeLabel(location) : t('valleyWide')}</dd>
+        <dd>{location ? locationLabel(location) : t('valleyWide')}</dd>
         {event.organization && (
           <>
             <dt>{t('organization')}</dt>

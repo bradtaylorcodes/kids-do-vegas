@@ -2,7 +2,13 @@ import type { TranslationStatus } from '@/fields/translationStatus'
 import type { Locale } from '@/i18n/routing'
 
 import { cachedRead } from './cachedRead'
-import { categoryNameOf, payload, placeOf, translationStatusOf, type PlaceView } from './relations'
+import {
+  categoryNameOf,
+  payload,
+  locationOf,
+  translationStatusOf,
+  type LocationView,
+} from './relations'
 
 /** What a Resource page shows. Text fields are in the page's language, or English if missing. */
 export interface ResourceView {
@@ -13,7 +19,7 @@ export interface ResourceView {
   translationStatus: TranslationStatus
   category: string | null
   /** None makes the Resource Valley-wide. */
-  locations: PlaceView[]
+  locations: LocationView[]
 }
 
 /**
@@ -44,7 +50,7 @@ export const getResource = cachedRead(
       schedule: resource.schedule ?? null,
       translationStatus: translationStatusOf(resource.translationStatus),
       category: categoryNameOf(resource.category),
-      locations: (resource.locations ?? []).flatMap((location) => placeOf(location) ?? []),
+      locations: (resource.locations ?? []).flatMap((location) => locationOf(location) ?? []),
     }
   },
 )

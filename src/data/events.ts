@@ -5,9 +5,9 @@ import { cachedRead } from './cachedRead'
 import {
   organizationNameOf,
   payload,
-  placeOf,
+  locationOf,
   translationStatusOf,
-  type PlaceView,
+  type LocationView,
 } from './relations'
 
 /** What an Event page shows. Text fields are in the page's language, or English if missing. */
@@ -19,7 +19,7 @@ export interface EventView {
   startsAt: string
   endsAt: string
   /** None makes the Event Valley-wide. */
-  location: PlaceView | null
+  location: LocationView | null
   organization: string | null
 }
 
@@ -51,7 +51,7 @@ export const getEvent = cachedRead(
       translationStatus: translationStatusOf(event.translationStatus),
       startsAt: event.startsAt,
       endsAt: event.endsAt,
-      location: placeOf(event.location) ?? null,
+      location: locationOf(event.location) ?? null,
       organization: organizationNameOf(event.organization),
     }
   },

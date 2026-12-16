@@ -12,15 +12,18 @@ const populated = <T extends object>(value: number | T | null | undefined): T | 
   value && typeof value === 'object' ? value : undefined
 
 /** A Location as a page shows it: its name and its Area's name. */
-export interface PlaceView {
+export interface LocationView {
   name: string
   area: string | null
 }
 
 /** How a page names a Location: "Clark County Library, East", or just its name with no Area. */
-export const placeLabel = ({ name, area }: PlaceView): string => (area ? `${name}, ${area}` : name)
+export const locationLabel = ({ name, area }: LocationView): string =>
+  area ? `${name}, ${area}` : name
 
-export const placeOf = (value: number | Location | null | undefined): PlaceView | undefined => {
+export const locationOf = (
+  value: number | Location | null | undefined,
+): LocationView | undefined => {
   const location = populated(value)
   if (!location) return undefined
   return { name: location.name, area: populated<Area>(location.area)?.name ?? null }
