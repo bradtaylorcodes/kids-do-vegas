@@ -30,6 +30,10 @@ _Avoid_: Featured event, highlight
 An Event that happens routinely and frequently, such as storytime or open swim, shown apart from Special Events so it does not crowd them out.
 _Avoid_: Routine event, weekly event, recurring event (a Regular need not be stored as a Recurring Event)
 
+**Hidden**:
+An Event the Editor has kept from visitors, even though it is published. A Collector never un-hides it.
+_Avoid_: Suppressed, removed, unpublished
+
 **Program**:
 An offering with a defined run that requires registration, such as an 8-week swim class or a summer camp.
 _Avoid_: Class, camp, course (these are kinds of Program, not separate concepts)
