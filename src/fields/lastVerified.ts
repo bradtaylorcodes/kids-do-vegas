@@ -41,9 +41,7 @@ export const lastVerifiedField = (): DateField => ({
         const source = data?.source ?? originalDoc?.source
         if (!isHandEntered(source)) return null
         if (operation === 'create' || context[markVerifiedContextKey]) return lastVerifiedToday()
-        // A Listing the Editor has just taken over from a Collector starts out verified, like
-        // a new one.
-        return (originalDoc?.lastVerified as null | string | undefined) ?? lastVerifiedToday()
+        return (originalDoc?.lastVerified as null | string | undefined) ?? null
       },
     ],
   },

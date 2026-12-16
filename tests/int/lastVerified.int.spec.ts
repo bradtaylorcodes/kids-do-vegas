@@ -132,25 +132,6 @@ describe('Last Verified', () => {
     })
     expect(event.lastVerified).toBeNull()
   })
-
-  it('is today when the Editor takes over a collected Listing by hand', async () => {
-    const event = await createEvent({
-      source: {
-        kind: 'collected',
-        collector: 'library-calendar',
-        sourceId: 'lvccld-1',
-        url: 'https://lvccld.org/events/1',
-      },
-    })
-
-    const handEntered = await payload.update({
-      collection: 'events',
-      id: event.id,
-      data: { source: { kind: 'hand-entered' } },
-    })
-
-    expect(dateOf(handEntered.lastVerified)).toBe(today())
-  })
 })
 
 describe('Mark verified today', () => {
