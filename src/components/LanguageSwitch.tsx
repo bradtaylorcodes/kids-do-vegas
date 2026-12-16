@@ -1,6 +1,7 @@
 'use client'
 
 import { useLocale, useTranslations } from 'next-intl'
+import { useParams } from 'next/navigation'
 import React from 'react'
 
 import { rememberLanguage } from '@/i18n/languageChoice'
@@ -12,11 +13,14 @@ export function LanguageSwitch() {
   const t = useTranslations('LanguageSwitch')
   const locale = useLocale()
   const pathname = usePathname()
+  // A dynamic page, like a Resource, needs its params to link to the same Listing.
+  const params = useParams()
   const other = routing.locales.find((l) => l !== locale) ?? routing.defaultLocale
 
   return (
     <Link
-      href={pathname}
+      // @ts-expect-error -- The params always fit the current pathname.
+      href={{ pathname, params }}
       locale={other}
       lang={other}
       hrefLang={other}

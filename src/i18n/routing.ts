@@ -18,7 +18,9 @@ export const routing = defineRouting({
   pathnames: {
     '/': '/',
     '/resources': { en: '/resources', es: '/recursos' },
+    '/resources/[slug]': { en: '/resources/[slug]', es: '/recursos/[slug]' },
     '/events': { en: '/events', es: '/eventos' },
+    '/events/[slug]': { en: '/events/[slug]', es: '/eventos/[slug]' },
     '/areas': { en: '/areas', es: '/areas' },
   },
 })

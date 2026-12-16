@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { isEditor } from '../access/isEditor'
 import { websiteField } from '../fields/website'
+import { revalidatePublicPages } from '../hooks/revalidatePublicPages'
 
 export const Organizations: CollectionConfig = {
   slug: 'organizations',
@@ -9,6 +10,7 @@ export const Organizations: CollectionConfig = {
     useAsTitle: 'name',
     defaultColumns: ['name', 'website', 'phone'],
   },
+  hooks: revalidatePublicPages(),
   access: {
     read: () => true,
     create: isEditor,

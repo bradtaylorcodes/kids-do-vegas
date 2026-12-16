@@ -33,3 +33,14 @@ export const lasVegasTime = (date: string, time: string): Date => {
   const guess = new Date(asUtc.getTime() - offsetMinutes(asUtc) * 60_000)
   return new Date(asUtc.getTime() - offsetMinutes(guess) * 60_000)
 }
+
+/**
+ * When an Event happens, in Las Vegas time and a page's language, like "Thursday, December 3,
+ * 2026, 10:00 – 10:30 AM".
+ */
+export const lasVegasTimeRange = (start: string, end: string, locale: string): string =>
+  new Intl.DateTimeFormat(locale, {
+    timeZone: lasVegasTimeZone,
+    dateStyle: 'full',
+    timeStyle: 'short',
+  }).formatRange(new Date(start), new Date(end))

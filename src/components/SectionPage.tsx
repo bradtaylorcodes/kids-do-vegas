@@ -7,7 +7,8 @@ import { localeAlternates } from '@/i18n/metadata'
 import type { Pathname } from '@/i18n/routing'
 
 type Section = {
-  href: Exclude<Pathname, '/'>
+  // Fixed pathnames only: a dynamic one would need its params.
+  href: Exclude<Pathname, '/' | `${string}[${string}]`>
   namespace: 'ResourcesPage' | 'EventsPage' | 'AreasPage'
 }
 

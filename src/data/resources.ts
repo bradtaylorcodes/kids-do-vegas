@@ -1,0 +1,56 @@
+import type { TranslationStatus } from '@/fields/translationStatus'
+import type { Locale } from '@/i18n/routing'
+
+import { cachedRead } from './cachedRead'
+import {
+  categoryNameOf,
+  payload,
+  locationOf,
+  translationStatusOf,
+  type LocationView,
+} from './relations'
+
+/** What a Resource page shows. Text fields are in the page's language, or English if missing. */
+export interface ResourceView {
+  title: string
+  description: string | null
+  priceNote: string | null
+  schedule: string | null
+  translationStatus: TranslationStatus
+  category: string | null
+  /** None makes the Resource Valley-wide. */
+  locations: LocationView[]
+}
+
+/**
+ * The published Resource with this slug, or null. Visitors' access rules decide what is
+ * visible, so drafts never come back.
+ */
+export const getResource = cachedRead(
+  ['resources', 'categories', 'locations', 'areas', 'organizations'],
+  async (slug: string, locale: Locale): Promise<ResourceView | null> => {
+    const { docs } = await (
+      await payload()
+    ).find({
+      collection: 'resources',
+      where: { slug: { equals: slug } },
+      locale,
+      depth: 2,
+      limit: 1,
+      pagination: false,
+      overrideAccess: false,
+    })
+    const resource = docs[0]
+    if (!resource) return null
+
+    return {
+      title: resource.title,
+      description: resource.description ?? null,
+      priceNote: resource.priceNote ?? null,
+      schedule: resource.schedule ?? null,
+      translationStatus: translationStatusOf(resource.translationStatus),
+      category: categoryNameOf(resource.category),
+      locations: (resource.locations ?? []).flatMap((location) => locationOf(location) ?? []),
+    }
+  },
+)

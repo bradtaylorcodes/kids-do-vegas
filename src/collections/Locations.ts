@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { isEditor } from '../access/isEditor'
 import { countOf, refuseDeleteWhileUsed } from '../hooks/refuseDeleteWhileUsed'
+import { revalidatePublicPages } from '../hooks/revalidatePublicPages'
 
 /**
  * A Google Maps directions link to an address. It opens the Maps app on phones and
@@ -25,6 +26,7 @@ export const Locations: CollectionConfig = {
     delete: isEditor,
   },
   hooks: {
+    ...revalidatePublicPages(),
     beforeDelete: [
       // Removing a Resource's only Location would quietly make it Valley-wide, so the Editor
       // decides what each Resource becomes first. Postgres refuses this too.
