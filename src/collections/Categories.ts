@@ -3,6 +3,7 @@ import type { CollectionConfig } from 'payload'
 import { isEditor } from '../access/isEditor'
 import { slugField } from '../fields/slug'
 import { countOf, refuseDeleteWhileUsed } from '../hooks/refuseDeleteWhileUsed'
+import { revalidatePublicPages } from '../hooks/revalidatePublicPages'
 
 export const Categories: CollectionConfig = {
   slug: 'categories',
@@ -19,6 +20,7 @@ export const Categories: CollectionConfig = {
     delete: isEditor,
   },
   hooks: {
+    ...revalidatePublicPages(),
     beforeDelete: [
       // Its Resources require a Category, and Postgres refuses this too.
       refuseDeleteWhileUsed({

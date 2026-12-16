@@ -86,6 +86,10 @@ _Avoid_: Admin, moderator, owner
 Where a Listing's Spanish text stands: Not translated, Automatic (machine-translated, shown with an "Automatically translated" note), or Edited (corrected by the Editor and never overwritten automatically).
 _Avoid_: Spanish status, translation state
 
+**Translation Note**:
+The note a Spanish page shows with a Listing that is not Edited: "Not yet translated" over the English text of a Not translated Listing, or "Automatically translated" over an Automatic one. English pages never show it.
+_Avoid_: Translation banner, translation warning
+
 ### Members
 
 **Member**:

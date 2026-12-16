@@ -14,6 +14,12 @@ const nextConfig: NextConfig = {
   // production, the admin and the API get separate copies of Payload's error classes, so
   // API validation errors lose their field details and the admin can't mark the field.
   serverExternalPackages: ['payload'],
+  env: {
+    // A new value for every build, written into the build. `cachedRead` (src/data) puts it in
+    // its cache keys off Vercel, so each build starts with an empty data cache: the entries in
+    // `.next/cache` outlive a rebuild.
+    BUILD_CACHE_KEY: String(Date.now()),
+  },
   webpack: (webpackConfig) => {
     webpackConfig.resolve.extensionAlias = {
       '.cjs': ['.cts', '.cjs'],

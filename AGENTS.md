@@ -23,7 +23,7 @@ pnpm dev                # app on http://localhost:3000, admin at /admin
 | `pnpm seed` | Drop the local database, rebuild the schema, and load the seed (the reference seed, sample Organizations, Locations, Resources and Events from `src/seed/sample.ts`, sample Problem Reports from `src/seed/sampleProblemReports.ts`, and the local Editor). |
 | `pnpm seed:reference` | Create any missing launch Areas and Categories (`src/seed/reference.ts`). Matches by slug and never changes existing records, so it's safe to re-run. Runs on every deploy. |
 | `pnpm test` | Vitest integration tests against Payload's Local API and a real Postgres database (`kidsdovegas_test`, created automatically). Never mock the database. Run one file with `pnpm test tests/int/users.int.spec.ts`. |
-| `pnpm test:e2e` | Playwright end-to-end tests. Runs `pnpm seed` first, then uses your running `pnpm dev` or starts one. |
+| `pnpm test:e2e` | Playwright end-to-end tests. Runs `pnpm seed` first, then uses your running `pnpm dev` or starts one. The revalidation tests need a production build and fail against `pnpm dev`. To run everything as CI does, stop it, run `ENABLE_ANALYTICS=1 NEXT_PUBLIC_POSTHOG_KEY=phc_e2e_placeholder pnpm build`, then `CI=1 pnpm test:e2e`, which starts `pnpm start`. |
 | `pnpm verify` | Typecheck, lint, format check, `pnpm test`, and `pnpm test:e2e`. Run before calling work done. |
 | `pnpm typecheck` / `pnpm lint` / `pnpm format:check` | Individually. Generated files (migrations, `payload-types.ts`) are excluded in `.prettierignore`. |
 | `pnpm generate:types` / `pnpm generate:importmap` | Regenerate `src/payload-types.ts` and the admin import map after changing collections or admin components. |
@@ -66,6 +66,8 @@ Locally, the same call works against `http://localhost:$PORT` with the `CRON_SEC
 Public pages live under `src/app/(frontend)/[locale]`: English at the root, Spanish under `/es`. Routing, including the translated Spanish path segments (`/es/recursos`, `/es/eventos`), is in `src/i18n/routing.ts`. The browser's language is never used. The language switch sets a one-year `language` cookie, the only cookie on public pages, and a visitor who arrives at `/` with `language=es` is sent to `/es` (`src/proxy.ts`). No other URL redirects. A new public section needs an entry in its `pathnames` and its own `hreflang` links (`localeAlternates` in `src/i18n/metadata.ts`).
 
 Site text (navigation, footer, notes) is in `messages/en.json` and `messages/es.json`, translated by hand. Add every key to both: a test fails if Spanish is missing one. Listing content is translated in Payload, not here.
+
+Public pages read Payload only through `src/data/`, one function per thing a page shows, each wrapped in `cachedRead` ([ADR 0004](docs/adr/0004-public-reads-and-tagged-caching.md)). It caches the result tagged with every collection in it, relationships included, and a hook on each public collection clears its tag on every save. A page that calls Payload itself is never refreshed. Listing pages render on their first request and stay cached until a save clears one of their tags, or for an hour at most for Events. `pnpm dev` renders every request instead.
 
 Every response is sent with `X-Robots-Tag: noindex` until launch (`next.config.ts`). hreflang links are absolute: set `SITE_URL` outside Vercel, which otherwise uses its own deployment URL.
 

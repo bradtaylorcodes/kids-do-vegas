@@ -1,0 +1,136 @@
+import { expect, test, type Page } from '@playwright/test'
+import type { CollectionSlug } from 'payload'
+
+import { localEditor } from '../../src/seed/localEditor'
+import { login } from '../helpers/login'
+import { findOne } from '../helpers/records'
+
+/**
+ * Saving in the admin refreshes the public pages that show what changed (ADR 0004). Only a
+ * production build caches pages: `pnpm dev` renders every request, so these would pass
+ * without any revalidation. Each test loads its page first, so it is cached before the edit,
+ * and puts back what it changed.
+ */
+test.beforeEach(async ({ page, request }) => {
+  const response = await request.get('/resources/green-valley-library')
+  expect(
+    response.headers()['x-nextjs-cache'],
+    'Listing pages are not being cached, so revalidation can’t be tested. If `pnpm test:e2e` ' +
+      'reused your `pnpm dev`, stop it and run against a production build: `pnpm build`, then ' +
+      '`CI=1 pnpm test:e2e` (AGENTS.md).',
+  ).toBeDefined()
+
+  await login(page, localEditor)
+  await expect(page).toHaveURL(/\/admin$/)
+})
+
+/** Changes a field in the admin and saves, as the Editor would. */
+const editInAdmin = async (
+  page: Page,
+  collection: CollectionSlug,
+  id: number,
+  locale: 'en' | 'es',
+  field: string,
+  value: string,
+) => {
+  await page.goto(`/admin/collections/${collection}/${id}?locale=${locale}`)
+  await page.fill(`#field-${field}`, value)
+  await page.click('#action-save')
+  await expect(page.getByText('Updated successfully.')).toBeVisible()
+}
+
+/** Puts a field back through the REST API, as the signed-in Editor. */
+const restore = async (
+  page: Page,
+  collection: CollectionSlug,
+  id: number,
+  locale: 'en' | 'es',
+  data: Record<string, string>,
+) => {
+  const response = await page.request.patch(`/api/${collection}/${id}?locale=${locale}`, { data })
+  expect(response.ok(), `restoring ${collection} ${id}`).toBe(true)
+}
+
+/** Visits a page and returns its main content. */
+const visit = async (page: Page, path: string) => {
+  const response = await page.goto(path)
+  expect(response?.status(), path).toBe(200)
+  return page.getByRole('main')
+}
+
+test('editing a Resource’s Spanish refreshes its Spanish page and keeps its English one', async ({
+  page,
+}) => {
+  // An Edited Resource, so changing its Spanish leaves its Translation Status as it was.
+  const { id } = await findOne(page.request, 'resources', 'title', 'Free Grocery Distribution')
+  const spanishPage = '/es/recursos/free-grocery-distribution'
+  const englishPage = '/resources/free-grocery-distribution'
+  const original = 'Alimentos gratuitos para familias, sin necesidad de registrarse.'
+  const english = 'Free groceries for families, no sign-up needed.'
+  const edited = `Alimentos gratuitos para familias, cada mes ${Date.now()}.`
+  await expect(await visit(page, spanishPage)).toContainText(original)
+  await expect(await visit(page, englishPage)).toContainText(english)
+
+  try {
+    await editInAdmin(page, 'resources', id, 'es', 'description', edited)
+
+    await expect(await visit(page, spanishPage)).toContainText(edited)
+    const englishMain = await visit(page, englishPage)
+    await expect(englishMain).toContainText(english)
+    await expect(englishMain).not.toContainText(edited)
+  } finally {
+    await restore(page, 'resources', id, 'es', { description: original })
+  }
+  await expect(await visit(page, spanishPage)).toContainText(original)
+})
+
+test('renaming a Location refreshes an Event at it', async ({ page }) => {
+  const { slug } = await findOne(page.request, 'events', 'title', 'Teen Open Mic Night')
+  const { id } = await findOne(page.request, 'locations', 'name', 'Clark County Library')
+  const eventPage = `/events/${slug}`
+  const renamed = `Clark County Library ${Date.now()}`
+  await expect(await visit(page, eventPage)).toContainText('Clark County Library, East')
+
+  try {
+    await editInAdmin(page, 'locations', id, 'en', 'name', renamed)
+
+    await expect(await visit(page, eventPage)).toContainText(`${renamed}, East`)
+  } finally {
+    await restore(page, 'locations', id, 'en', { name: 'Clark County Library' })
+  }
+})
+
+test('renaming a Category refreshes a Resource in it', async ({ page }) => {
+  const { id } = await findOne(page.request, 'categories', 'slug', 'music-arts')
+  const resourcePage = '/resources/teen-makerspace'
+  const renamed = `Music, Arts & Crafts ${Date.now()}`
+  await expect(await visit(page, resourcePage)).toContainText('Music & Arts')
+
+  try {
+    await editInAdmin(page, 'categories', id, 'en', 'name', renamed)
+
+    await expect(await visit(page, resourcePage)).toContainText(renamed)
+  } finally {
+    await restore(page, 'categories', id, 'en', { name: 'Music & Arts' })
+  }
+})
+
+test('renaming an Area refreshes an Event through its Location', async ({ page }) => {
+  const { slug } = await findOne(page.request, 'events', 'title', 'Dinosaur Discovery Day')
+  const { id } = await findOne(page.request, 'areas', 'slug', 'downtown-central')
+  const eventPage = `/es/eventos/${slug}`
+  const renamed = `Downtown ${Date.now()}`
+  await expect(await visit(page, eventPage)).toContainText(
+    'Discovery Children’s Museum, Downtown/Central',
+  )
+
+  try {
+    await editInAdmin(page, 'areas', id, 'en', 'name', renamed)
+
+    await expect(await visit(page, eventPage)).toContainText(
+      `Discovery Children’s Museum, ${renamed}`,
+    )
+  } finally {
+    await restore(page, 'areas', id, 'en', { name: 'Downtown/Central' })
+  }
+})

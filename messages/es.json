@@ -40,5 +40,15 @@
   "TranslationNote": {
     "notTranslated": "Aún no traducido",
     "automatic": "Traducido automáticamente"
+  },
+  "ListingPage": {
+    "category": "Categoría",
+    "locations": "Ubicaciones",
+    "location": "Ubicación",
+    "valleyWide": "En todo el valle",
+    "schedule": "Horario",
+    "price": "Precio",
+    "when": "Cuándo",
+    "organization": "Organización"
   }
 }

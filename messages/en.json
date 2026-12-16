@@ -40,5 +40,15 @@
   "TranslationNote": {
     "notTranslated": "Not yet translated",
     "automatic": "Automatically translated"
+  },
+  "ListingPage": {
+    "category": "Category",
+    "locations": "Locations",
+    "location": "Location",
+    "valleyWide": "Valley-wide",
+    "schedule": "Schedule",
+    "price": "Price",
+    "when": "When",
+    "organization": "Organization"
   }
 }

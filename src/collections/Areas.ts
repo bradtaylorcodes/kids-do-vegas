@@ -3,6 +3,7 @@ import type { CollectionConfig } from 'payload'
 import { isEditor } from '../access/isEditor'
 import { slugField } from '../fields/slug'
 import { countOf, refuseDeleteWhileUsed } from '../hooks/refuseDeleteWhileUsed'
+import { revalidatePublicPages } from '../hooks/revalidatePublicPages'
 
 export const Areas: CollectionConfig = {
   slug: 'areas',
@@ -19,6 +20,7 @@ export const Areas: CollectionConfig = {
     delete: isEditor,
   },
   hooks: {
+    ...revalidatePublicPages(),
     beforeDelete: [
       // Postgres refuses this too, since a Location's Area can't be empty; this says why.
       refuseDeleteWhileUsed({

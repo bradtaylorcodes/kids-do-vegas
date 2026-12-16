@@ -1,0 +1,58 @@
+import type { TranslationStatus } from '@/fields/translationStatus'
+import type { Locale } from '@/i18n/routing'
+
+import { cachedRead } from './cachedRead'
+import {
+  organizationNameOf,
+  payload,
+  placeOf,
+  translationStatusOf,
+  type PlaceView,
+} from './relations'
+
+/** What an Event page shows. Text fields are in the page's language, or English if missing. */
+export interface EventView {
+  title: string
+  description: string | null
+  priceNote: string | null
+  translationStatus: TranslationStatus
+  startsAt: string
+  endsAt: string
+  /** None makes the Event Valley-wide. */
+  location: PlaceView | null
+  organization: string | null
+}
+
+/**
+ * The Event with this slug, or null. Visitors' access rules decide what is visible, so
+ * drafts and Hidden Events never come back. Ended Events still do.
+ */
+export const getEvent = cachedRead(
+  ['events', 'locations', 'areas', 'organizations'],
+  async (slug: string, locale: Locale): Promise<EventView | null> => {
+    const { docs } = await (
+      await payload()
+    ).find({
+      collection: 'events',
+      where: { slug: { equals: slug } },
+      locale,
+      depth: 2,
+      limit: 1,
+      pagination: false,
+      overrideAccess: false,
+    })
+    const event = docs[0]
+    if (!event) return null
+
+    return {
+      title: event.title,
+      description: event.description ?? null,
+      priceNote: event.priceNote ?? null,
+      translationStatus: translationStatusOf(event.translationStatus),
+      startsAt: event.startsAt,
+      endsAt: event.endsAt,
+      location: placeOf(event.location) ?? null,
+      organization: organizationNameOf(event.organization),
+    }
+  },
+)
