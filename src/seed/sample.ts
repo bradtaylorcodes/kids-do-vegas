@@ -2,6 +2,7 @@ import type { Payload, RequiredDataFromCollectionSlug } from 'payload'
 
 import { dateInLasVegas, lasVegasTime, lasVegasTimeZone } from '../fields/lasVegasTime'
 import { slugify } from '../fields/slug'
+import { automaticTranslationContext } from '../fields/translationStatus'
 import type { Event, Resource } from '../payload-types'
 
 /**
@@ -90,6 +91,12 @@ interface Translated {
   es?: string
 }
 
+/**
+ * Who wrote a sample Listing's Spanish: the Editor (Edited, the default) or automatic
+ * translation (Automatic). A Listing with no Spanish is Not translated.
+ */
+type SpanishBy = 'editor' | 'automatic'
+
 interface SampleResource {
   title: Translated
   description: Translated
@@ -105,11 +112,12 @@ interface SampleResource {
   costTier: Resource['costTier']
   website?: string
   phone?: string
+  spanishBy?: SpanishBy
 }
 
 /**
  * Sample Resources covering the edge cases: Valley-wide ones, All Ages ones, every Cost
- * Tier, several Locations, and some with no Spanish text.
+ * Tier, several Locations, and every Translation Status.
  */
 export const sampleResources: SampleResource[] = [
   {
@@ -163,6 +171,7 @@ export const sampleResources: SampleResource[] = [
   },
   {
     title: { en: 'Nevada 211', es: 'Nevada 211' },
+    spanishBy: 'automatic',
     description: {
       en: 'A free helpline for food, housing, childcare and other help, open every day.',
       es: 'Una línea de ayuda gratuita para comida, vivienda, cuidado infantil y más, abierta todos los días.',
@@ -203,6 +212,7 @@ export const sampleResources: SampleResource[] = [
   },
   {
     title: { en: 'Cornerstone Park', es: 'Parque Cornerstone' },
+    spanishBy: 'automatic',
     description: {
       en: 'A big park with a lake, a splash pad, and playgrounds for little kids and big kids.',
       es: 'Un parque grande con lago, área de chapoteo y juegos para niños pequeños y grandes.',
@@ -258,6 +268,7 @@ interface SampleEvent {
   overrides?: Event['overrides']
   /** Set for an Event the library calendar Collector brought in. */
   collected?: { sourceId: string; url: string }
+  spanishBy?: SpanishBy
 }
 
 const library = 'Las Vegas-Clark County Library District'
@@ -270,7 +281,7 @@ const libraryEvent = (id: number) => ({
 /**
  * Sample Events covering the edge cases: Valley-wide ones, ones at a Resource's Location,
  * Special and Regular ones, both Cost Tiers, a title repeated on the same day (three Baby
- * Storytimes on day 2), a hidden one, collected ones, and some with no Spanish text.
+ * Storytimes on day 2), a hidden one, collected ones, and every Translation Status.
  */
 export const sampleEvents: SampleEvent[] = [
   {
@@ -377,6 +388,7 @@ export const sampleEvents: SampleEvent[] = [
   },
   {
     title: { en: 'Family Lego Club', es: 'Club familiar de Lego' },
+    spanishBy: 'automatic',
     description: {
       en: 'Build together with the library’s Lego collection.',
       es: 'Construyan juntos con la colección de Lego de la biblioteca.',
@@ -507,6 +519,7 @@ export const sampleEvents: SampleEvent[] = [
   },
   {
     title: { en: 'Winter Lights Walk', es: 'Paseo de luces de invierno' },
+    spanishBy: 'automatic',
     description: {
       en: 'Stroll the lake path under thousands of lights, with cocoa and carolers.',
       es: 'Caminen por el lago bajo miles de luces, con chocolate caliente y villancicos.',
@@ -680,6 +693,7 @@ export const seedSample = async (payload: Payload): Promise<void> => {
         id: created.id,
         data: spanish,
         locale: 'es',
+        context: resource.spanishBy === 'automatic' ? automaticTranslationContext : {},
       })
     }
   }
@@ -734,6 +748,7 @@ export const seedSample = async (payload: Payload): Promise<void> => {
         id: created.id,
         data: spanish,
         locale: 'es',
+        context: event.spanishBy === 'automatic' ? automaticTranslationContext : {},
       })
     }
   }

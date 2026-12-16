@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { isEditor, userIsEditor } from '../access/isEditor'
+import { markVerifiedEndpoint } from '../fields/lastVerified'
 import { listingFields } from '../fields/listing'
 import type { PostgresSchemaHook } from '../fields/listingConstraints'
 import { websiteField } from '../fields/website'
@@ -33,8 +34,9 @@ export const Resources: CollectionConfig = {
   disableDuplicate: true,
   admin: {
     useAsTitle: 'title',
-    defaultColumns: ['title', 'category', 'costTier', '_status'],
+    defaultColumns: ['title', 'category', 'costTier', 'translationStatus', '_status'],
   },
+  endpoints: [markVerifiedEndpoint('resources')],
   // Drafts, and the revision history that comes with them.
   versions: { drafts: true },
   // Valley-wide is derived from the Locations, so load them even when a query omits them.

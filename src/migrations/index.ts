@@ -6,6 +6,7 @@ import * as migration_20261207_030601_resources from './20261207_030601_resource
 import * as migration_20261212_012129_events from './20261212_012129_events';
 import * as migration_20261212_021205_heartbeat_job from './20261212_021205_heartbeat_job';
 import * as migration_20261213_004748_problem_reports from './20261213_004748_problem_reports';
+import * as migration_20261213_010426_listing_last_verified_translation_status from './20261213_010426_listing_last_verified_translation_status';
 
 export const migrations = [
   {
@@ -46,6 +47,11 @@ export const migrations = [
   {
     up: migration_20261213_004748_problem_reports.up,
     down: migration_20261213_004748_problem_reports.down,
-    name: '20261213_004748_problem_reports'
+    name: '20261213_004748_problem_reports',
+  },
+  {
+    up: migration_20261213_010426_listing_last_verified_translation_status.up,
+    down: migration_20261213_010426_listing_last_verified_translation_status.down,
+    name: '20261213_010426_listing_last_verified_translation_status',
   },
 ];

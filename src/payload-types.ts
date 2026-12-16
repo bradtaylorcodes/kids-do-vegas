@@ -268,6 +268,14 @@ export interface Resource {
      */
     url?: string | null;
   };
+  /**
+   * The day you last checked this is accurate. Saving doesn’t change it.
+   */
+  lastVerified?: string | null;
+  /**
+   * Where the Spanish text stands. Saving a change to any Spanish field makes it Edited.
+   */
+  translationStatus?: ('not-translated' | 'automatic' | 'edited') | null;
   category: number | Category;
   /**
    * Leave empty for a Valley-wide Resource, such as a hotline.
@@ -327,6 +335,14 @@ export interface Event {
      */
     url?: string | null;
   };
+  /**
+   * The day you last checked this is accurate. Saving doesn’t change it.
+   */
+  lastVerified?: string | null;
+  /**
+   * Where the Spanish text stands. Saving a change to any Spanish field makes it Edited.
+   */
+  translationStatus?: ('not-translated' | 'automatic' | 'edited') | null;
   startsAt: string;
   startsAt_tz: 'America/Los_Angeles';
   endsAt: string;
@@ -674,6 +690,8 @@ export interface ResourcesSelect<T extends boolean = true> {
         sourceId?: T;
         url?: T;
       };
+  lastVerified?: T;
+  translationStatus?: T;
   category?: T;
   locations?: T;
   valleyWide?: T;
@@ -709,6 +727,8 @@ export interface EventsSelect<T extends boolean = true> {
         sourceId?: T;
         url?: T;
       };
+  lastVerified?: T;
+  translationStatus?: T;
   startsAt?: T;
   startsAt_tz?: T;
   endsAt?: T;
