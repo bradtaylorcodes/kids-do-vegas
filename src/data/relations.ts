@@ -17,6 +17,9 @@ export interface PlaceView {
   area: string | null
 }
 
+/** How a page names a Location: "Clark County Library, East", or just its name with no Area. */
+export const placeLabel = ({ name, area }: PlaceView): string => (area ? `${name}, ${area}` : name)
+
 export const placeOf = (value: number | Location | null | undefined): PlaceView | undefined => {
   const location = populated(value)
   if (!location) return undefined

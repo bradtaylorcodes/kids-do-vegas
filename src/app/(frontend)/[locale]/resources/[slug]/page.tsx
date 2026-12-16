@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import React from 'react'
 
 import { listingLang, TranslationNote } from '@/components/TranslationNote'
+import { placeLabel } from '@/data/relations'
 import { getResource } from '@/data/resources'
 import { localeAlternates } from '@/i18n/metadata'
 import type { Locale } from '@/i18n/routing'
@@ -58,8 +59,9 @@ export default async function ResourcePage({ params }: Props) {
         <dd>
           {resource.locations.length > 0 ? (
             <ul>
-              {resource.locations.map(({ name, area }) => (
-                <li key={name}>{area ? `${name}, ${area}` : name}</li>
+              {/* Two Locations can share a name, so the key includes the position. */}
+              {resource.locations.map((place, index) => (
+                <li key={`${index}-${place.name}`}>{placeLabel(place)}</li>
               ))}
             </ul>
           ) : (

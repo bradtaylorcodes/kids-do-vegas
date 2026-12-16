@@ -6,7 +6,7 @@ import type {
 } from 'payload'
 
 /** What `revalidateTag` throws outside a Next request: in a seed, a script, or a test. */
-const outsideRequest = (error: unknown) =>
+const nothingToRevalidate = (error: unknown) =>
   error instanceof Error && error.message.includes('Invariant: static generation store missing')
 
 const revalidate = (collection: string) => {
@@ -15,7 +15,7 @@ const revalidate = (collection: string) => {
     revalidateTag(collection, { expire: 0 })
   } catch (error) {
     // Nothing is cached there, and deploys build after seeding.
-    if (!outsideRequest(error)) throw error
+    if (!nothingToRevalidate(error)) throw error
   }
 }
 

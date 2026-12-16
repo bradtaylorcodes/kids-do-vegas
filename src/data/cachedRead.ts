@@ -23,7 +23,8 @@ const eventSeconds = 3600
 const deploymentId = () =>
   process.env.VERCEL_DEPLOYMENT_ID ?? process.env.BUILD_CACHE_KEY ?? 'no-build'
 
-const outsideRequest = (error: unknown) =>
+/** What `unstable_cache` throws outside a Next request, where there is no cache. */
+const noCacheOutsideRequest = (error: unknown) =>
   error instanceof Error && error.message.includes('Invariant: incrementalCache missing')
 
 /**
@@ -49,7 +50,7 @@ export function cachedRead<Args extends unknown[], Result>(
     try {
       return await cached(...args)
     } catch (error) {
-      if (outsideRequest(error)) return read(...args)
+      if (noCacheOutsideRequest(error)) return read(...args)
       throw error
     }
   }
