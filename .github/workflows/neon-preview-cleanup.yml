@@ -1,0 +1,39 @@
+name: Delete preview database
+
+# Each preview deployment gets a Neon database branch, `preview/<git branch>` (ADR 0003).
+# The Vercel-managed integration only deletes it when Vercel deletes the branch's last
+# deployment, which can take months, so delete it as soon as the pull request closes.
+# Needs the NEON_PROJECT_ID repository variable and NEON_API_KEY secret (AGENTS.md).
+
+on:
+  pull_request:
+    types: [closed]
+
+jobs:
+  delete:
+    name: Delete the Neon preview branch
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete preview/${{ github.head_ref }}
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
+          BRANCH: preview/${{ github.head_ref }}
+        run: |
+          if [ -z "$NEON_API_KEY" ] || [ -z "$NEON_PROJECT_ID" ]; then
+            echo "::error::Set the NEON_PROJECT_ID variable and NEON_API_KEY secret in the repository's Actions settings."
+            exit 1
+          fi
+          api="https://console.neon.tech/api/v2/projects/$NEON_PROJECT_ID/branches"
+          neon() { curl -sS --fail-with-body -H "Authorization: Bearer $NEON_API_KEY" -H 'Accept: application/json' "$@"; }
+
+          # `search` matches partial names, so pick the exact one.
+          id=$(neon -G "$api" --data-urlencode "search=$BRANCH" |
+            jq -r --arg name "$BRANCH" '.branches[] | select(.name == $name) | .id')
+          if [ -z "$id" ]; then
+            echo "No Neon branch named $BRANCH: nothing to delete."
+            exit 0
+          fi
+
+          neon -X DELETE "$api/$id" > /dev/null
+          echo "Deleted Neon branch $BRANCH ($id)."

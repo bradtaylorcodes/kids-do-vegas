@@ -34,6 +34,10 @@ In local development and tests, Payload pushes schema changes to the database au
 
 Deploys run migrations and then the reference seed before building (`pnpm build:deploy`, set as Vercel's build command in `vercel.json`). The Docker image runs both on start, before `next start`.
 
+### Preview databases
+
+Each preview deployment gets its own Neon database branch, `preview/<git branch>`, copied from production by Vercel's Neon integration (ADR 0003). The integration only deletes it once Vercel deletes the git branch's last deployment, which can take months, so `.github/workflows/neon-preview-cleanup.yml` deletes it when the pull request is merged or closed. It needs the repository variable `NEON_PROJECT_ID` (Neon project settings) and secret `NEON_API_KEY` (Neon → Account Settings → API Keys), and fails if either is missing. A branch that doesn't exist is skipped.
+
 ### Retiring a launch Area or Category
 
 The reference seed recreates any launch Area or Category whose slug is missing, so deleting one in the admin only lasts until the next deploy. To retire one for good:
