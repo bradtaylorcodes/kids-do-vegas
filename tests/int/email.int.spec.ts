@@ -2,7 +2,8 @@ import type { Payload } from 'payload'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 import { capturedEmails, clearCapturedEmails, emailAdapter } from '../../src/email'
-import { getTestPayload } from '../helpers/payload'
+import { siteUrl } from '../../src/siteUrl'
+import { clearCollection, getTestPayload } from '../helpers/payload'
 
 let payload: Payload
 
@@ -33,6 +34,30 @@ describe('sending email in tests', () => {
         html: '<p>Someone reported a problem.</p>',
       }),
     ])
+  })
+})
+
+describe('the password-reset email', () => {
+  const editor = { email: 'editor@example.com', password: 'correct-horse-battery' }
+
+  beforeEach(async () => {
+    await clearCollection(payload, 'users')
+    await payload.create({
+      collection: 'users',
+      data: { ...editor, role: 'editor' },
+      overrideAccess: true,
+    })
+  })
+
+  it('links to the reset page with an absolute URL on the site origin', async () => {
+    await payload.forgotPassword({ collection: 'users', data: { email: editor.email } })
+
+    const [email] = capturedEmails()
+    const link = String(email?.html).match(/href="([^"]+)"/)?.[1]
+    expect(link).toBeDefined()
+    const url = new URL(link!) // throws if the link is relative
+    expect(url.origin).toBe(siteUrl().origin)
+    expect(url.pathname).toMatch(/^\/admin\/reset\/[^/]+$/)
   })
 })
 
