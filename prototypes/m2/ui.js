@@ -59,8 +59,35 @@ function ageLabel([min, max]) {
   return min === 0 && max === 18 ? t('allAges') : t('ages', min, max)
 }
 
-window.wave = function (color) {
-  return `<svg aria-hidden="true" viewBox="0 0 1440 48" preserveAspectRatio="none" class="wave"><path fill="${color}" d="M0 24c120 18 240 24 360 14S600 6 720 10s240 30 360 30 240-22 360-26v34H0z"/></svg>`
+// Shared class lists. Each is a complete set of Tailwind utilities so the build can find them.
+const WRAP = 'mx-auto w-[92%] sm:w-[min(1160px,91%)]'
+const SECTION = 'py-7 sm:py-10'
+const ROW = 'flex flex-wrap items-center gap-3'
+const PILL =
+  'inline-flex items-center justify-center gap-1.75 rounded-pill border-2 border-ink text-base leading-[1.2] font-heavy no-underline hover:shadow-press [&_svg]:w-5'
+const BUTTON = `${PILL} min-h-11.5 bg-white px-4.5 py-2`
+const PRIMARY = `${PILL} min-h-11.5 bg-ink px-4.5 py-2 text-paper`
+const GOLD = `${PILL} min-h-11.5 bg-gold px-4.5 py-2`
+const SELECTED = 'has-checked:bg-ink has-checked:text-paper has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-focus'
+const CHECK = `${PILL} relative min-h-11.5 cursor-pointer bg-sand px-4.5 py-2 ${SELECTED}`
+const CHECK_INPUT = 'absolute inset-0 m-0 size-full cursor-pointer opacity-0'
+const FREE_CHECK = `${PILL} min-h-12 cursor-pointer bg-white px-1.75 py-0 sm:px-4.5 sm:py-2 ${SELECTED} [&_input]:size-4.5 [&_input]:accent-paper [&_input]:focus-visible:outline-none`
+const FIELD_BOX = 'w-full min-h-12 rounded-field border-2 border-ink bg-white px-3.25 py-2.25 text-base'
+const FIELD = `block ${FIELD_BOX}`
+// Selects and disclosure summaries tighten their padding on phones.
+const SELECT = `${FIELD} max-sm:p-2`
+const SUMMARY = `${SELECT} hover:shadow-press`
+const CONTROL_LABEL = 'text-sm font-heavy sm:text-label'
+const LIST_GRID = 'grid grid-cols-2 gap-x-2.5 gap-y-4.5 sm:gap-x-4.5 sm:gap-y-6 md:grid-cols-3 lg:grid-cols-4'
+const TILE =
+  'flex flex-col items-center gap-1.25 rounded-card border-2 border-ink px-1 py-2 text-center font-display text-[17px] leading-[1.15] font-semibold tracking-display text-balance no-underline shadow-tile hover:shadow-press max-sm:last:col-span-full max-sm:last:flex-row sm:gap-3.5 sm:p-3 sm:text-xl lg:flex-row lg:px-4.5 lg:text-left [&_svg]:w-14'
+const TAP = 'inline-flex min-h-11 items-center'
+const CAPTION_SMALL = 'text-xs font-meta text-muted sm:text-label'
+const NOTE = 'inline-block rounded-tag bg-gold px-2.75 py-1 text-sm leading-[1.35] font-heavy'
+const LINE_ROW = 'border-t-2 border-line py-4'
+
+window.wave = function (color, top = false) {
+  return `<svg aria-hidden="true" viewBox="0 0 1440 48" preserveAspectRatio="none" class="absolute left-0 block h-9 w-full ${top ? '-top-px rotate-180' : '-bottom-px'}"><path fill="${color}" d="M0 24c120 18 240 24 360 14S600 6 720 10s240 30 360 30 240-22 360-26v34H0z"/></svg>`
 }
 
 const pageName = location.pathname.split('/').pop() || 'index.html'
@@ -115,32 +142,39 @@ const photoKeys = {
   'boulder-city-pool': 'pool',
 }
 const eventPhotos = ['baby', 'blocks', 'library', 'books', 'kid', 'museum']
+const FILL = 'absolute inset-0 size-full rounded-[inherit] object-cover'
 const visual = (r, photo = photoKeys[r.slug]) =>
   photo
-    ? `<img src="${photos[photo]}" alt="">`
-    : `<div class="illustration" style="background:${tint(r.category)}">${catArt(r.category)}</div>`
+    ? `<img class="${FILL} block" src="${photos[photo]}" alt="">`
+    : `<div class="${FILL} grid place-items-center ${tint(r.category)} [&_svg]:h-[70%] [&_svg]:w-[40%]">${catArt(r.category)}</div>`
 const savedLabel = say('Saved', 'Guardados')
-const wordmark = `<a class="logo" href="${link('index.html')}">${sunMark}Kids Do Vegas</a>`
+const wordmark = `<a class="flex flex-nowrap items-center gap-1 font-display text-[18px] leading-[1.04] font-semibold tracking-logo text-balance no-underline xs:text-[22px] sm:gap-2 sm:text-[25px] lg:text-[30px] [&_svg]:w-7 [&_svg]:-rotate-10 xs:[&_svg]:w-8.5 sm:[&_svg]:w-11.75" href="${link('index.html')}">${sunMark}Kids Do Vegas</a>`
+const navLink = `${TAP} no-underline decoration-brown decoration-4 underline-offset-7 hover:underline aria-[current=page]:underline`
 function header() {
-  return `<header class="wrap top">${wordmark}<nav aria-label="${t('nav')}"><a href="${link('directory.html')}" ${['resource.html', 'directory.html'].includes(pageName) ? 'aria-current="page"' : ''}>${t('resources')}</a><a href="${link('resource.html')}#upcoming">${t('events')}</a><a href="${link('directory.html')}#areas">${t('areas')}</a></nav><div class="tools"><a lang="${say('es', 'en')}" href="${selfWith({ lang: say('es', null) })}">${t('switchTo')}</a><button class="pill" data-library aria-label="${savedLabel}">${icon('heart')}<span>${savedLabel}</span><small id="total"></small></button></div></header>`
+  return `<header class="${WRAP} flex min-h-20.5 flex-wrap items-center justify-between gap-1.5 pt-2.5 md:pt-0 lg:gap-3">${wordmark}<nav class="order-3 flex w-full flex-wrap items-center justify-evenly gap-1.5 text-label xs:gap-3.75 sm:text-body md:order-none md:w-auto md:justify-normal lg:gap-8" aria-label="${t('nav')}"><a class="${navLink}" href="${link('directory.html')}" ${['resource.html', 'directory.html'].includes(pageName) ? 'aria-current="page"' : ''}>${t('resources')}</a><a class="${navLink}" href="${link('resource.html')}#upcoming">${t('events')}</a><a class="${navLink}" href="${link('directory.html')}#areas">${t('areas')}</a></nav><div class="flex flex-wrap items-center gap-1.25 xs:gap-2 lg:gap-4.5"><a class="${TAP} text-xs xs:text-sm sm:text-body" lang="${say('es', 'en')}" href="${selfWith({ lang: say('es', null) })}">${t('switchTo')}</a><button class="${PILL} min-h-11.5 bg-white px-1.75 py-0 xs:px-2.5 md:px-4.5 md:py-2 max-[380px]:has-[#total:not(:empty)]:gap-0.5" data-library aria-label="${savedLabel}">${icon('heart')}<span class="hidden md:inline">${savedLabel}</span><small class="empty:hidden" id="total"></small></button></div></header>`
 }
-window.hero = function (title, body = '') {
-  return `<div class="hero"><div class="copy"><h1>${title}</h1>${body}</div>${canyonScene()}</div>`
+window.hero = function (title, subtitle = '') {
+  return `<div class="relative isolate flex flex-col overflow-hidden bg-turquoise text-center md:block md:h-[clamp(306px,25vw,420px)]"><div class="m-auto w-[93%] pt-5 md:w-[55%] md:pt-[clamp(26px,3vw,56px)] xl:w-[min(51%,720px)]"><h1 class="max-[380px]:text-[32px] md:max-xl:text-[clamp(32px,4vw,40px)]">${title}</h1>${subtitle ? `<p class="mx-auto my-3 max-w-[36ch] text-lead md:max-w-[40ch]">${subtitle}</p>` : ''}</div>${canyonScene()}</div>`
 }
-const titleWith = (name, title) => `<div class="title">${wildlife(name)}<h2>${title}</h2></div>`
+// Section heading with a character. Areas use the jackrabbit, which is drawn smaller.
+const TITLE = 'mb-5 flex flex-nowrap items-center gap-2.5 sm:gap-3'
+const titleArt = (name) =>
+  wildlife(name, name === 'jackrabbit' ? 'block w-12.5 sm:w-16' : 'block w-18 sm:w-23.5')
+const titleWith = (name, title, extra = '') =>
+  `<div class="${TITLE} ${extra}">${titleArt(name)}<h2>${title}</h2></div>`
 window.tiles = function () {
-  return `<div class="tiles">${CATEGORIES.map((c) => `<a style="background:${tint(c.slug)}" href="${dir({ category: c.slug, page: null })}#results">${catArt(c.slug)}${tr(c.name)}</a>`).join('')}</div>`
+  return `<div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3.5">${CATEGORIES.map((c) => `<a class="${TILE} ${tint(c.slug)}" href="${dir({ category: c.slug, page: null })}#results">${catArt(c.slug)}${tr(c.name)}</a>`).join('')}</div>`
 }
 window.areaLinks = function () {
-  return `<section class="wrap section centered" id="areas">${titleWith('jackrabbit', say('Explore by area', 'Explora por área'))}<div class="row">${AREAS.map((a) => `<a class="pill gold" href="${dir({ area: a.slug, page: null })}#results">${icon('pin')}${a.name}</a>`).join('')}</div></section>`
+  return `<section class="${WRAP} ${SECTION} text-center" id="areas">${titleWith('jackrabbit', say('Explore by area', 'Explora por área'), 'justify-center')}<div class="${ROW} justify-center">${AREAS.map((a) => `<a class="${GOLD}" href="${dir({ area: a.slug, page: null })}#results">${icon('pin')}${a.name}</a>`).join('')}</div></section>`
 }
 const local = (r, k) => {
   const v = field(r, k)
   return v ? `<span lang="${v.lang}">${esc(v.text)}</span>` : ''
 }
-const translationNote = (r) =>
+const translationNote = (r, extra = 'mt-2.5') =>
   LANG === 'es' && r.translation !== 'edited'
-    ? `<span class="note">${t(r.translation === 'automatic' ? 'automatic' : 'notTranslated')}</span>`
+    ? `<span class="${NOTE} ${extra}">${t(r.translation === 'automatic' ? 'automatic' : 'notTranslated')}</span>`
     : ''
 const place = (r) =>
   r.locations.length === 0
@@ -148,18 +182,26 @@ const place = (r) =>
     : r.locations.length > 1
       ? t('nLocations', r.locations.length)
       : area(r.locations[0].area).name
-function tags(r) {
+const TAG = 'inline-block rounded-tag px-1.75 py-1 text-xs leading-[1.35] font-heavy sm:px-2.75 sm:text-sm'
+function tags(r, extra = 'mt-3.5') {
   const price = field(r, 'priceNote')?.text.match(/^\$[0-9]+(?:\.[0-9]{2})?/)?.[0]
-  return `<div class="tags"><span>${ageLabel(r.ages)}</span><span class="${r.free ? 'free' : 'paid'}">${r.free ? t('free') : price || say('Paid', 'Con costo')}</span></div>`
+  return `<div class="flex flex-wrap items-center gap-1.5 ${extra}"><span class="${TAG} bg-age">${ageLabel(r.ages)}</span><span class="${TAG} ${r.free ? 'bg-free' : 'bg-gold'}">${r.free ? t('free') : price || say('Paid', 'Con costo')}</span></div>`
 }
-const heart = (id, label) =>
-  `<button type="button" data-save="${id}" class="heart" aria-pressed="${saved.has(id)}" aria-label="${say('Save', 'Guardar')} ${esc(label)}">${icon('heart')}</button>`
+const HEART =
+  'absolute inline-flex items-center justify-center rounded-pill bg-white p-0 text-base leading-[1.2] font-heavy shadow-heart hover:scale-106 focus-visible:shadow-[0_0_0_7px_white] aria-pressed:[&_svg]:fill-ink'
+const heart = (id, label, large = false) =>
+  `<button type="button" data-save="${id}" class="${HEART} ${large ? 'top-4.5 right-4.5 size-12.5' : 'top-1.25 right-1.25 min-h-11 w-11 sm:top-2.5 sm:right-2.5'}" aria-pressed="${saved.has(id)}" aria-label="${say('Save', 'Guardar')} ${esc(label)}">${icon('heart')}</button>`
+const LISTING =
+  'relative rounded-card bg-white shadow-card transition-[translate] duration-180 ease-[ease] hover:-translate-y-1 motion-reduce:transition-none'
+const MEDIA = 'relative aspect-[1.12] rounded-t-[19px] sm:aspect-[1.55] sm:rounded-t-card'
+const CAPTION = 'p-2.5 sm:px-4.25 sm:pt-3.75 sm:pb-4.75'
+const CARD_TITLE = 'mt-1.25 mb-2.25 max-sm:text-lg'
 function resourceCard(r) {
-  return `<article class="listing"><a href="${link('resource.html', { r: r.slug, report: null }, true)}"><div class="media">${visual(r)}</div><div class="caption"><small>${tr(category(r.category).name)}</small><h3>${local(r, 'title')}</h3><div class="place">${icon('pin')}${place(r)}</div>${tags(r)}${translationNote(r)}</div></a>${heart(r.slug, field(r, 'title').text)}</article>`
+  return `<article class="${LISTING}"><a class="block h-full rounded-[inherit] no-underline" href="${link('resource.html', { r: r.slug, report: null }, true)}"><div class="${MEDIA}">${visual(r)}</div><div class="${CAPTION}"><small class="${CAPTION_SMALL}">${tr(category(r.category).name)}</small><h3 class="${CARD_TITLE}">${local(r, 'title')}</h3><div class="flex flex-nowrap items-center gap-1 text-xs font-meta text-muted sm:text-label [&_svg]:w-4.25">${icon('pin')}${place(r)}</div>${tags(r)}${translationNote(r)}</div></a>${heart(r.slug, field(r, 'title').text)}</article>`
 }
 function eventCard(e) {
   const i = EVENTS.indexOf(e)
-  return `<article class="listing event"><div class="media">${visual(null, eventPhotos[i])}<time class="stamp" datetime="${e.date}">${formatDate(e.date, { weekday: 'short' })}<b>${formatDate(e.date, { day: 'numeric' })}</b>${formatDate(e.date, { month: 'short' })}</time></div><div class="caption"><h3>${local(e, 'title')}</h3><small>${tr(e.time)} · ${e.location}</small>${tags(e)}${e.untranslated ? translationNote({ translation: 'none' }) : ''}</div>${heart('e' + i, tr(e.title))}</article>`
+  return `<article class="${LISTING}"><div class="${MEDIA}">${visual(null, eventPhotos[i])}<time class="absolute top-1.25 left-1.25 -rotate-7 rounded-stamp border-3 border-white bg-gold px-1.75 py-1 text-center text-[11px] leading-[1.12] font-black uppercase sm:top-2.5 sm:left-2.5 sm:px-2.5 sm:py-1.5 sm:text-xs" datetime="${e.date}">${formatDate(e.date, { weekday: 'short' })}<b class="block font-display text-[19px] leading-[1.04] font-semibold tracking-display text-balance sm:text-2xl">${formatDate(e.date, { day: 'numeric' })}</b>${formatDate(e.date, { month: 'short' })}</time></div><div class="${CAPTION}"><h3 class="${CARD_TITLE}">${local(e, 'title')}</h3><small class="${CAPTION_SMALL}">${tr(e.time)} · ${e.location}</small>${tags(e)}${e.untranslated ? translationNote({ translation: 'none' }) : ''}</div>${heart('e' + i, tr(e.title))}</article>`
 }
 function fillSaved() {
   const content = [
@@ -167,21 +209,23 @@ function fillSaved() {
     ...EVENTS.filter((_, i) => saved.has('e' + i)).map(eventCard),
   ]
   document.querySelector('#total').textContent = content.length || ''
-  document.querySelector('#library .grid').innerHTML =
+  document.querySelector('#saved-grid').innerHTML =
     content.join('') ||
-    `<p class="empty">${say('Use a heart to save a resource or event.', 'Usa el corazón para guardar un recurso o evento.')}</p>`
+    `<p class="col-span-full py-8 text-center">${say('Use a heart to save a resource or event.', 'Usa el corazón para guardar un recurso o evento.')}</p>`
 }
+const DIALOG = 'm-auto w-[min(90%,780px)] rounded-panel bg-paper p-6 text-inherit backdrop:bg-[#252d4999]'
+const closeButton = `<form class="float-right" method="dialog"><button class="${BUTTON}" aria-label="${say('Close', 'Cerrar')}">${icon('close')}</button></form>`
 function footer() {
-  return `<footer><div class="wrap">
- <nav aria-label="${say('Footer', 'Pie de página')}">
- <a href="#about" data-about>${t('about')}</a>
- <a href="mailto:hello@kidsdovegas.com">${t('contact')}</a>
+  return `<footer class="bg-ink py-6 text-center text-white [&_:focus-visible]:outline-gold"><div class="${WRAP}">
+ <nav class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-5.5" aria-label="${say('Footer', 'Pie de página')}">
+ <a class="${TAP}" href="#about" data-about>${t('about')}</a>
+ <a class="${TAP}" href="mailto:hello@kidsdovegas.com">${t('contact')}</a>
  </nav>
- <p>${t('footerLine')}</p>
+ <p class="mx-auto my-2.5 max-w-[66ch]">${t('footerLine')}</p>
  <small><a href="${link('index.html')}">${sample}</a></small>
  </div></footer>
- <dialog id="about" aria-labelledby="about-title">
- <form method="dialog"><button class="pill" aria-label="${say('Close', 'Cerrar')}">${icon('close')}</button></form>
+ <dialog class="${DIALOG}" id="about" aria-labelledby="about-title">
+ ${closeButton}
  <h2 id="about-title">${t('about')}</h2>
  <p>${say('Kids Do Vegas helps families find activities and services across the Las Vegas Valley.', 'Kids Do Vegas ayuda a las familias a encontrar actividades y servicios en todo el valle de Las Vegas.')}</p>
  <a href="mailto:hello@kidsdovegas.com">hello@kidsdovegas.com</a>
@@ -194,7 +238,7 @@ window.mount = function (content) {
     content +
     '</main>' +
     footer() +
-    `<dialog id="library" aria-labelledby="saved"><form method="dialog"><button class="pill" aria-label="${say('Close', 'Cerrar')}">${icon('close')}</button></form><h2 id="saved">${savedLabel}</h2><div class="grid"></div></dialog>`
+    `<dialog class="${DIALOG}" id="library" aria-labelledby="saved">${closeButton}<h2 id="saved">${savedLabel}</h2><div class="clear-both grid grid-cols-[1fr] gap-x-2.5 gap-y-4.5 pt-4.5 sm:grid-cols-2 sm:gap-x-4.5 sm:gap-y-6" id="saved-grid"></div></dialog>`
   fillSaved()
   if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView()
   document.querySelector('[data-about]').addEventListener('click', (e) => {

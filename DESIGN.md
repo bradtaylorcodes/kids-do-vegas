@@ -15,11 +15,15 @@ Keep dates, prices, ages and navigation easy to scan.
 
 ### Current visual reference
 
-The [design system](prototypes/m2/design-system.html) shows the approved
-Red Rock scene, characters, colors and components. The [example gallery](prototypes/m2/index.html)
+The M2 prototypes live on the `54-m2-design-prototypes` branch, which is
+kept for reference and never merged. Check it out and open
+`prototypes/m2/index.html`, or see its [README](https://github.com/bradtaylorcodes/kids-do-vegas/blob/54-m2-design-prototypes/prototypes/m2/README.md).
+
+The [design system](https://github.com/bradtaylorcodes/kids-do-vegas/blob/54-m2-design-prototypes/prototypes/m2/design-system.html) shows the approved
+Red Rock scene, characters, colors and components. The [example gallery](https://github.com/bradtaylorcodes/kids-do-vegas/blob/54-m2-design-prototypes/prototypes/m2/index.html)
 includes the bilingual Resource pages and their sample states.
 
-Use layout B of the [Resources directory](prototypes/m2/directory.html)
+Use layout B of the [Resources directory](https://github.com/bradtaylorcodes/kids-do-vegas/blob/54-m2-design-prototypes/prototypes/m2/directory.html)
 as the reference for browsing. Show illustrated categories up front so
 parents can see what they can search for without knowing the right keywords.
 
@@ -193,6 +197,8 @@ accessible names and hide purely decorative artwork from screen readers.
 ## M2 tokens for #57
 
 Use the approved Mojave design and layout B. Illustrated Categories lead the directory. The Resource page pairs visit details with the photo on desktop and puts them after the introduction on phones.
+
+The prototypes are built with Tailwind v4. The `@theme` block in their [app.css](https://github.com/bradtaylorcodes/kids-do-vegas/blob/54-m2-design-prototypes/prototypes/m2/app.css) holds these tokens as Tailwind theme variables. Its breakpoints follow the Layout row: `sm` 641px, `md` 821px and `lg` 1001px, plus `xs` 386px and `xl` 1061px for small header and hero adjustments. Copy it into the app's stylesheet, using plain `@theme` instead of `@theme static`. The class lists in [ui.js](https://github.com/bradtaylorcodes/kids-do-vegas/blob/54-m2-design-prototypes/prototypes/m2/ui.js) show how each component uses them.
 
 | Role | Final value |
 | --- | --- |

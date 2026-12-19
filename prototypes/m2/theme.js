@@ -1,34 +1,41 @@
-// Single palette for the live components and the contrast specimens.
-const palette = {
-  ink: ['Midnight Desert', '#252D49'],
-  paper: ['Warm Ivory', '#FFFAF0'],
-  gold: ['Mojave Sunshine', '#FFCB45'],
-  sky: ['Desert Sky', '#55C4E8'],
-  leaf: ['Cactus Green', '#52B788'],
-  purple: ['Twilight Purple', '#A78BDF'],
-  sunset: ['Desert Sunset', '#FF7849'],
-  rock: ['Red Rock', '#C75B39'],
-  sand: ['Desert Sand', '#F6E3C5'],
-  turquoise: ['Hero turquoise', '#59D6DF'],
-  brown: ['Warm brown', '#80422C'],
-}
-const uiColors = {
-  muted: ['Secondary text', '#4F5366'],
-  error: ['Error text', '#972622'],
-  focus: ['Focus', '#57268A'],
-  age: ['Age tag', '#DAC8FC'],
-  free: ['Free tag', '#A9EAC8'],
-}
-for (const [name, [, hex]] of Object.entries({ ...palette, ...uiColors }))
-  document.documentElement.style.setProperty('--' + name, hex)
+// Names for the color tokens in app.css. The values come from the stylesheet, so @theme stays
+// the single source for the swatches and contrast checks.
+const tokens = getComputedStyle(document.documentElement)
+const color = (name) => tokens.getPropertyValue('--color-' + name).trim().toUpperCase()
+const named = (entries) =>
+  Object.fromEntries(
+    Object.entries(entries).map(([key, [label, token]]) => [key, [label, color(token)]]),
+  )
+const palette = named({
+  ink: ['Midnight Desert', 'ink'],
+  paper: ['Warm Ivory', 'paper'],
+  gold: ['Mojave Sunshine', 'gold'],
+  sky: ['Desert Sky', 'sky'],
+  leaf: ['Cactus Green', 'leaf'],
+  purple: ['Twilight Purple', 'purple'],
+  sunset: ['Desert Sunset', 'sunset'],
+  rock: ['Red Rock', 'rock'],
+  sand: ['Desert Sand', 'sand'],
+  turquoise: ['Hero turquoise', 'turquoise'],
+  brown: ['Warm brown', 'brown'],
+})
+const uiColors = named({
+  muted: ['Secondary text', 'muted'],
+  error: ['Error text', 'error'],
+  focus: ['Focus', 'focus'],
+  age: ['Age tag', 'age'],
+  free: ['Free tag', 'free'],
+})
+// Each Category's drawing (an index into art.js) and tile color class.
 window.categoriesArt = {
-  'parks-playgrounds': [5, '#83d9ac'],
-  libraries: [2, '#80dafa'],
-  'museums-attractions': [6, '#ff9b75'],
-  'indoor-play': [3, '#bfabea'],
-  'sports-swim': [4, '#80dafa'],
-  'music-arts': [1, '#ffcb45'],
-  healthcare: [9, '#ffb3ae'],
-  'family-assistance': [8, '#83d9ac'],
-  'childcare-education': [7, '#ffcb45'],
+  'parks-playgrounds': [5, 'bg-tile-green'],
+  libraries: [2, 'bg-tile-blue'],
+  'museums-attractions': [6, 'bg-tile-orange'],
+  'indoor-play': [3, 'bg-tile-purple'],
+  'sports-swim': [4, 'bg-tile-blue'],
+  'music-arts': [1, 'bg-gold'],
+  healthcare: [9, 'bg-tile-pink'],
+  'family-assistance': [8, 'bg-tile-green'],
+  'childcare-education': [7, 'bg-gold'],
 }
+const tileColor = (slug) => color(categoriesArt[slug][1].slice(3))

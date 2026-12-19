@@ -6,7 +6,7 @@
     <title>Design system · Kids Do Vegas (prototype)</title>
     <link rel="stylesheet" href="m2.css" />
   </head>
-  <body class="thin-outlines">
+  <body>
     <div id="app"></div>
     <script src="data.js"></script>
     <script src="theme.js"></script>
@@ -56,16 +56,16 @@
         const contrast = ratio(hex, palette.ink[1])
         const fg = contrast >= 4.5 ? 'ink' : 'paper'
         const value = ratio(hex, palette[fg][1])
-        return `<div class="swatch"><div style="background:${hex};color:var(--${fg})">${value >= 4.5 ? 'Aa' : ''}</div><strong>${colorName(name)}</strong><code>${hex}</code><small>${value >= 4.5 ? value.toFixed(2) + '∶1 · ' + (fg === 'ink' ? say('Dark text', 'Texto oscuro') : say('Light text', 'Texto claro')) : say('Artwork only', 'Solo ilustración')}</small></div>`
+        return `<div><div class="mb-2.5 flex h-25 items-end rounded-tag px-4 py-3 font-display text-[38px] leading-[normal] font-semibold shadow-[inset_0_0_0_1px_#252d491a] ${fg === 'ink' ? 'text-ink' : 'text-paper'}" style="background:${hex}">${value >= 4.5 ? 'Aa' : ''}</div><strong class="block">${colorName(name)}</strong><code class="block">${hex}</code><small class="block text-xs">${value >= 4.5 ? value.toFixed(2) + '∶1 · ' + (fg === 'ink' ? say('Dark text', 'Texto oscuro') : say('Light text', 'Texto claro')) : say('Artwork only', 'Solo ilustración')}</small></div>`
       }
       const { ink, paper, sky, turquoise, sand, gold, brown } = palette
       const { age, free, muted, error, focus } = uiColors
       const white = '#FFFFFF'
       const pairs = [
-        ...Object.entries(categoriesArt).map(([slug, [, bg]]) => [
+        ...Object.keys(categoriesArt).map((slug) => [
           tr(category(slug).name),
           ink[1],
-          bg,
+          tileColor(slug),
         ]),
         ...[paper, sky, turquoise, sand, gold, age, free, ['Card', white]].map(([name, bg]) => [
           colorName(name),
@@ -81,41 +81,42 @@
         [say('Footer focus', 'Foco en el pie'), gold[1], ink[1]],
       ]
       const character = (id, name, role) =>
-        `<div>${wildlife(id)}<h3>${name}</h3><p>${role}</p></div>`
-      const group = (i, body) =>
-        `<section class="wrap section specimen" id="${sections[i][0]}"><h2>${sections[i][1]}</h2>${body}</section>`
+        `<div>${wildlife(id, 'mb-3 block h-[clamp(86px,16vw,182px)] w-full')}<h3>${name}</h3><p>${role}</p></div>`
+      // Sections inside a colored band drop the divider and most of their padding.
+      const group = (i, body, inBand = false) =>
+        `<section class="${WRAP} ${inBand ? 'py-3' : `${SECTION} border-t-2 border-line-soft`}" id="${sections[i][0]}"><h2 class="mb-6">${sections[i][1]}</h2>${body}</section>`
       const guide =
         hero(
           systemLabel,
-          `<p>${say('The colors, type and characters of Kids Do Vegas.', 'Colores, tipografía y personajes de Kids Do Vegas.')}</p>`,
+          say('The colors, type and characters of Kids Do Vegas.', 'Colores, tipografía y personajes de Kids Do Vegas.'),
         ) +
-        `<nav class="wrap guideNav" aria-label="${systemLabel}">${sections.map(([id, title]) => `<a href="#${id}">${title}</a>`).join('')}</nav>` +
+        `<nav class="${WRAP} flex flex-wrap items-center justify-center gap-x-7.5 gap-y-2 py-2.5" aria-label="${systemLabel}">${sections.map(([id, title]) => `<a class="${TAP}" href="#${id}">${title}</a>`).join('')}</nav>` +
         group(
           0,
-          `<div class="palette">${Object.entries({ ...palette, ...uiColors })
+          `<div class="grid grid-cols-[repeat(auto-fit,minmax(min(155px,42%),1fr))] gap-x-3.5 gap-y-6">${Object.entries({ ...palette, ...uiColors })
             .map(swatch)
             .join(
               '',
-            )}</div><details><summary>${say('Contrast checks', 'Contraste')}</summary><p>${say('Use 4.5∶1 for regular text and 3∶1 for control boundaries.', 'Usa 4.5∶1 para texto normal y 3∶1 para bordes de controles.')}</p>
-${pairs.map(([label, fg, bg]) => `<div class="contrast"><span>${label} · ${fg} / ${bg}</span><b>${ratio(fg, bg).toFixed(2)}∶1</b></div>`).join('')}</details>`,
+            )}</div><details class="my-6"><summary class="${SUMMARY}">${say('Contrast checks', 'Contraste')}</summary><p>${say('Use 4.5∶1 for regular text and 3∶1 for control boundaries.', 'Usa 4.5∶1 para texto normal y 3∶1 para bordes de controles.')}</p>
+${pairs.map(([label, fg, bg]) => `<div class="flex justify-between gap-2.5 border-b border-sand p-2.5"><span>${label} · ${fg} / ${bg}</span><b class="flex-none">${ratio(fg, bg).toFixed(2)}∶1</b></div>`).join('')}</details>`,
         ) +
         group(
           1,
-          `<div class="typeSample"><p>${say('Headings', 'Títulos')} · H1 2.3–4 rem · H2 1.7–2.5 rem · H3 1.3–1.55 rem</p><p>${say('Body', 'Texto')} 16–17 px · ${say('Controls', 'Controles')} 16 px · ${say('Labels', 'Etiquetas')} 13–15 px</p><small>Fredoka · 600</small><div class="display">${say('Big fun for little locals.', 'Grandes aventuras para los pequeños.')}</div><h3 lang="es">Clínica gratuita de vacunación infantil del Distrito de Salud del Sur de Nevada</h3><small>Nunito · 650 / 850</small><p>${local(RESOURCES[0], 'description')}</p><b>${say('See upcoming events', 'Ver próximos eventos')} →</b></div>`,
+          `<div class="grid max-w-190 gap-3.5"><p>${say('Headings', 'Títulos')} · H1 2.3–4 rem · H2 1.7–2.5 rem · H3 1.3–1.55 rem</p><p>${say('Body', 'Texto')} 16–17 px · ${say('Controls', 'Controles')} 16 px · ${say('Labels', 'Etiquetas')} 13–15 px</p><small class="text-brown">Fredoka · 600</small><div class="font-display text-h1 font-semibold tracking-display text-balance">${say('Big fun for little locals.', 'Grandes aventuras para los pequeños.')}</div><h3 lang="es">Clínica gratuita de vacunación infantil del Distrito de Salud del Sur de Nevada</h3><small class="text-brown">Nunito · 650 / 850</small><p>${local(RESOURCES[0], 'description')}</p><b>${say('See upcoming events', 'Ver próximos eventos')} →</b></div>`,
         ) +
         group(
           2,
-          `<div class="characters">${character('jackrabbit', 'Mid-hop', t('areas'))}${character('tortoise', 'Sunbeam', t('resources'))}${character('roadrunner', 'Long stride', t('events'))}</div>`,
+          `<div class="grid grid-cols-3 text-center">${character('jackrabbit', 'Mid-hop', t('areas'))}${character('tortoise', 'Sunbeam', t('resources'))}${character('roadrunner', 'Long stride', t('events'))}</div>`,
         ) +
-        `<div class="band">${wave('var(--paper)')}${group(3, tiles())}${wave('var(--paper)')}</div>` +
+        `<div class="relative bg-sky pt-12.5 pb-16.25">${wave('var(--color-paper)', true)}${group(3, tiles(), true)}${wave('var(--color-paper)')}</div>` +
         group(
           4,
-          `<div class="row"><a class="pill primary" href="${link('directory.html')}">${say('Find resources', 'Buscar recursos')} ${icon('arrow')}</a><a class="pill gold" href="${link('directory.html', { area: 'henderson' })}">${icon('pin')}Henderson</a><label class="pill freecheck"><input type="checkbox">${say('Free only', 'Solo gratis')}</label><label class="check pill"><input type="checkbox" checked>${tr(AGE_GROUPS[1].name)}</label></div>
-<div class="row examples">${tags(RESOURCES[2])}${tags(RESOURCES[0])}<span class="note">${t('automatic')}</span></div>`,
+          `<div class="${ROW}"><a class="${PRIMARY}" href="${link('directory.html')}">${say('Find resources', 'Buscar recursos')} ${icon('arrow')}</a><a class="${GOLD}" href="${link('directory.html', { area: 'henderson' })}">${icon('pin')}Henderson</a><label class="${FREE_CHECK}"><input type="checkbox">${say('Free only', 'Solo gratis')}</label><label class="${CHECK}"><input class="${CHECK_INPUT}" type="checkbox" checked>${tr(AGE_GROUPS[1].name)}</label></div>
+<div class="${ROW} mt-5">${tags(RESOURCES[2], '')}${tags(RESOURCES[0], '')}<span class="${NOTE}">${t('automatic')}</span></div>`,
         ) +
         group(
           5,
-          `<div class="grid">${resourceCard(RESOURCES[0])}${resourceCard(RESOURCES[1])}${eventCard(EVENTS[0])}${eventCard(EVENTS[1])}</div>`,
+          `<div class="${LIST_GRID}">${resourceCard(RESOURCES[0])}${resourceCard(RESOURCES[1])}${eventCard(EVENTS[0])}${eventCard(EVENTS[1])}</div>`,
         )
       mount(guide)
     </script>

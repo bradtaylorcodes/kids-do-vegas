@@ -6,7 +6,7 @@
     <title>M2 prototypes · Kids Do Vegas</title>
     <link rel="stylesheet" href="m2.css" />
   </head>
-  <body class="thin-outlines">
+  <body>
     <div id="app"></div>
     <script src="data.js"></script>
     <script src="theme.js"></script>
@@ -14,23 +14,23 @@
     <script src="ui.js"></script>
     <script>
       const example = (page, label, options = {}, hash = '') =>
-        `<a class="pill" href="${link(page + '.html', options) + hash}">${label} →</a>`
+        `<a class="${BUTTON}" href="${link(page + '.html', options) + hash}">${label} →</a>`
       const detail = (label, r, options = {}) =>
         example('resource', label, { r, ...options }, options.report ? '#report' : '')
       mount(
         hero(
           say('Design prototypes', 'Prototipos'),
-          `<p>${say('Explore the Mojave design in English and Spanish.', 'Explora el diseño del Mojave en inglés y español.')}</p>`,
+          say('Explore the Mojave design in English and Spanish.', 'Explora el diseño del Mojave en inglés y español.'),
         ) +
-          `<div class="wrap section"><div class="tiles">
-<a style="background:var(--gold)" href="${link('design-system.html')}">${sunMark}${systemLabel}</a>
-<a style="background:var(--sky)" href="${link('directory.html')}">${wildlife('tortoise')}${t('resources')}</a>
-<a style="background:#bfabea" href="${link('resource.html')}">${catArt('libraries')}${say('Resource detail', 'Ficha de recurso')}</a></div>
-<section class="section"><h2>${t('resources')}</h2><div class="row examples">
+          `<div class="${WRAP} ${SECTION}"><div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3.5">
+<a class="${TILE} bg-gold" href="${link('design-system.html')}">${sunMark}${systemLabel}</a>
+<a class="${TILE} bg-sky" href="${link('directory.html')}">${wildlife('tortoise')}${t('resources')}</a>
+<a class="${TILE} bg-tile-purple" href="${link('resource.html')}">${catArt('libraries')}${say('Resource detail', 'Ficha de recurso')}</a></div>
+<section class="${SECTION}"><h2>${t('resources')}</h2><div class="${ROW} mt-5">
 ${example('directory', say('Henderson · Toddler · Free', 'Henderson · Niños pequeños · Gratis'), { area: 'henderson', age: 'toddler', free: 1 })}
 ${example('directory', say('No matches', 'Sin resultados'), { q: 'xyz' })}</div></section>
 <h2>${say('Resource examples', 'Ejemplos de recursos')}</h2>
-<div class="row examples">
+<div class="${ROW} mt-5">
 ${detail(t('nLocations', 5), RESOURCES[0].slug)}${detail(t('valleyWide'), 'nevada-211')}
 ${detail(t('automatic'), 'discovery-childrens-museum', { lang: 'es' })}${detail(t('notTranslated'), 'pavilion-center-pool', { lang: 'es' })}
 ${detail(say('No price note', 'Sin nota de precio'), 'cornerstone-park')}

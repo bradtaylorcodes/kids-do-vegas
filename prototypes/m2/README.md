@@ -4,9 +4,27 @@ Open [index.html](index.html) directly. To serve the pages locally from the repo
 
 These static, bilingual prototypes follow [DESIGN.md](../../DESIGN.md). They use real browser controls and hand-written sample listings in data.js. No app server, CDN or database is required.
 
-- [Design system](design-system.html) displays the palette and computed contrast ratios, type, character art, categories, controls and listing cards. theme.js provides the palette and category mapping. m2.css and ui.js supply the working components.
+- [Design system](design-system.html) displays the palette and computed contrast ratios, type, character art, categories, controls and listing cards.
 - [Resources directory](directory.html) supports text search, combined age groups, area, category, free-only filtering and eight results per page. Valley-wide services remain available with an area selected.
 - [Resource detail](resource.html) opens the five-branch library example. Try the links on the index for translation notes, a long Spanish title, a Valley-wide service and report states.
+
+## Tailwind
+
+The pages are styled with Tailwind v4 utilities, the way #57 will build them.
+
+- [app.css](app.css) is the Tailwind source. Its `@theme` block holds the design tokens: colors, fonts, type sizes, radii, shadows and breakpoints. It also has the base styles for headings, links and focus, and the character outlines, which target SVG internals.
+- [m2.css](m2.css) is the built stylesheet, committed so the pages open without a build step. Don't edit it by hand.
+- [ui.js](ui.js) builds the shared components from utility classes. Its class constants (`PILL`, `FIELD`, `TILE` and so on) are what #57's components should match.
+- [theme.js](theme.js) names the color tokens for the swatches and contrast checks, reading their values from the stylesheet, and maps each Category to its drawing and tile color.
+
+The prototype uses `@theme static` so every token reaches the page for theme.js. The app should use plain `@theme`.
+
+After changing app.css or any class in the pages, rebuild m2.css from this folder:
+
+```sh
+npm install --no-save tailwindcss@4 @tailwindcss/cli@4
+npx tailwindcss -i app.css -o m2.css
+```
 
 ## Review issue #54
 

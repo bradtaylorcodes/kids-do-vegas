@@ -28,7 +28,7 @@ window.sunMark = `<svg viewBox="0 0 54 54" aria-hidden="true"><path fill="#ffcb4
 
 // Approved Mojave characters and the Red Rock landscape.
 const animals = {
-  jackrabbit: `<svg class="wildlife jackrabbit hare" aria-hidden="true" viewBox="-4 -4 222 240">
+  jackrabbit: `<svg class="wildlife jackrabbit CLASSES" aria-hidden="true" viewBox="-4 -4 222 240">
       <ellipse cx="105" cy="226" rx="54" ry="6" fill="#743614" opacity=".15"/>
       <g stroke="#64352a" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.2"><g style="--coat:#f4a44d" stroke="#563027" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path fill="#b56b34" d="M90 143Q104 167 80 181L64 204Q51 217 44 205L55 180 60 147Z"/>
 <path fill="#cc7938" d="M139 124Q169 99 188 129Q202 148 189 154Q179 158 174 138L150 148Z"/>
@@ -59,7 +59,7 @@ const animals = {
 </g>
 <path fill="#5a2931" d="M165 103Q178 111 186 99Q181 124 165 103Z"/>
 <path fill="#ff9284" stroke="none" d="M171 109Q178 105 182 108Q178 115 171 109"/></g></g></svg>`,
-  tortoise: `<svg class="wildlife tortoise" aria-hidden="true" viewBox="0 0 300 218" style="--skin:#efb45b;--shade:#be7939;--dark:#593629;--plate:#af5f2e;--light:#eb9946;--rim:#ffce72"><ellipse cx="146" cy="199" rx="132" ry="10" fill="#743614" opacity=".16"/><g stroke="#472c2b" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path fill="var(--dark)" d="M29 138Q18 176 102 183L231 171 216 136Z"/>
+  tortoise: `<svg class="wildlife tortoise CLASSES" aria-hidden="true" viewBox="0 0 300 218" style="--skin:#efb45b;--shade:#be7939;--dark:#593629;--plate:#af5f2e;--light:#eb9946;--rim:#ffce72"><ellipse cx="146" cy="199" rx="132" ry="10" fill="#743614" opacity=".16"/><g stroke="#472c2b" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path fill="var(--dark)" d="M29 138Q18 176 102 183L231 171 216 136Z"/>
 <g transform="translate(213 184) rotate(9) scale(0.83)">
  <path fill="var(--skin)" d="M-19-52Q-9-67 12-58L27-26 32-6Q26 3-23-1Q-30-7-24-23Z"/>
  <path fill="var(--shade)" stroke="none" d="M-20-39L-7-50 0-42-8-31ZM0-33L12-43 19-32 10-24ZM-17-22L-8-29 0-19-12-13ZM6-18L17-24 23-15 13-10Z"/>
@@ -108,7 +108,7 @@ const animals = {
 <path d="M206 96Q262 86 292 96Q300 101 287 104L206 104Z" fill="#dc492d"/>
 <circle cx="232" cy="51" r="5" fill="#ffcb45"/></g>
 </g></g></svg>`,
-  roadrunner: `<svg class="wildlife roadrunner" aria-hidden="true" viewBox="-5 -5 279 200">
+  roadrunner: `<svg class="wildlife roadrunner CLASSES" aria-hidden="true" viewBox="-5 -5 279 200">
       <ellipse cx="135" cy="186" rx="84" ry="6" fill="#743614" opacity=".15"/>
       <g stroke="#64352a" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.2"><path fill="#543141" d="M130 107Q54 82 4 40Q45 43 100 73L26 28Q95 39 152 94Z"/>
 <path fill="#fff1c9" stroke="none" d="M29 49L104 87 67 73ZM48 38Q90 51 126 80L93 62Z"/>
@@ -131,12 +131,13 @@ const animals = {
 <path fill="#fff0c6" stroke="none" d="M82 125L125 101Q142 93 152 97L132 101 120 112 104 115ZM107 124L128 112 149 105 137 114Z"/>
 <path fill="#c66c33" stroke="none" d="M106 104L134 91 151 91 123 99Z"/></g></g></svg>`,
 }
-window.wildlife = (name) => animals[name]
-window.canyonScene = () => `<div class="landscape" aria-hidden="true">
-  <div class="canyon"></div>
-  <svg class="trail" viewBox="0 0 1440 160" preserveAspectRatio="none">
+// `wildlife` and the animal name only hook up the outline styles in app.css.
+window.wildlife = (name, classes = 'block w-23.5') => animals[name].replace('CLASSES', classes)
+window.canyonScene = () => `<div class="relative -z-1 h-[clamp(144px,40vw,250px)] md:absolute md:inset-0 md:h-auto" aria-hidden="true">
+  <div class="absolute inset-0 bg-[url(img/red-rock.svg)] bg-[length:100%_100%] bg-center bg-no-repeat"></div>
+  <svg class="absolute -bottom-px left-0 h-[36%] w-full" viewBox="0 0 1440 160" preserveAspectRatio="none">
     <path fill="#f6e3c5" d="M0 99Q270 29 499 88Q702 138 979 70Q1230 36 1440 80V160H0Z"/>
-    <path class="wave" fill="#fffaf0" d="M0 121Q140 95 396 125T843 117Q1050 86 1248 113Q1383 129 1440 113V160H0Z"/>
+    <path fill="#fffaf0" d="M0 121Q140 95 396 125T843 117Q1050 86 1248 113Q1383 129 1440 113V160H0Z"/>
   </svg>
-  ${wildlife('jackrabbit')}${wildlife('tortoise')}${wildlife('roadrunner')}
+  ${wildlife('jackrabbit', 'absolute bottom-[16%] left-[6%] block h-auto w-[25%] md:left-[5%] md:w-[11%]')}${wildlife('tortoise', 'absolute bottom-[11%] left-[32%] block h-auto w-[26%] md:left-[16%] md:w-[11%]')}${wildlife('roadrunner', 'absolute right-[6%] bottom-[16%] block h-auto w-[34%] -scale-x-100 md:w-[17%]')}
 </div>`

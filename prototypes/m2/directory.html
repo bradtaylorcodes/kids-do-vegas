@@ -6,7 +6,7 @@
     <title>Resources · Kids Do Vegas (prototype)</title>
     <link rel="stylesheet" href="m2.css" />
   </head>
-  <body class="thin-outlines">
+  <body>
     <div id="app"></div>
     <script src="data.js"></script>
     <script src="theme.js"></script>
@@ -73,15 +73,15 @@
       const current = Math.min(pages, Math.max(1, parseInt(params.get('page')) || 1))
       const shown = matches.slice(8 * (current - 1), 8 * current)
       const control = (name, label, all, items, value) =>
-        `<label><span>${label}</span><select name="${name}"><option value="">${all}</option>${items.map((o) => `<option value="${o.slug}" ${o === value ? 'selected' : ''}>${typeof o.name === 'string' ? o.name : tr(o.name)}</option>`).join('')}</select></label>`
+        `<label class="sm:col-span-2 lg:col-auto"><span class="${CONTROL_LABEL}">${label}</span><select class="${SELECT}" name="${name}"><option value="">${all}</option>${items.map((o) => `<option value="${o.slug}" ${o === value ? 'selected' : ''}>${typeof o.name === 'string' ? o.name : tr(o.name)}</option>`).join('')}</select></label>`
       const ageOptions = AGE_GROUPS.map(
         (g) =>
-          `<label class="pill check"><input type="checkbox" name="age" value="${g.slug}" ${ages.includes(g) ? 'checked' : ''}>${tr(g.name)}</label>`,
+          `<label class="${CHECK} max-sm:px-1 max-sm:py-1.75 max-sm:text-sm"><input class="${CHECK_INPUT}" type="checkbox" name="age" value="${g.slug}" ${ages.includes(g) ? 'checked' : ''}>${tr(g.name)}</label>`,
       ).join('')
       const active = []
       function add(label, change) {
         active.push(
-          `<a class="pill active" aria-label="${esc(d('remove', label))}" href="${dir({ ...change, page: null })}#results">${esc(label)} ×</a>`,
+          `<a class="${PILL} min-h-11 bg-ink px-4.5 py-2 text-paper" aria-label="${esc(d('remove', label))}" href="${dir({ ...change, page: null })}#results">${esc(label)} ×</a>`,
         )
       }
       if (q) add(q, { q: null })
@@ -92,23 +92,23 @@
       const clear = link('directory.html') + '#results'
       const filterForm = `<form id="filters" method="get" action="directory.html#results">
 <input type="hidden" name="lang" value="${LANG}"><input type="hidden" name="saved" value="${esc([...saved].join(','))}">
-<div class="controls">
+<div class="grid grid-cols-2 items-end gap-2.25 *:min-w-0 sm:grid-cols-6 sm:gap-3.75 lg:grid-cols-[1.3fr_1fr_0.9fr_auto_auto]">
 ${control('category', d('category'), d('anyCategory'), CATEGORIES, cat)}
 ${control('area', d('area'), d('anyArea'), AREAS, region)}
-<div class="ages"><span>${d('age')}</span><details><summary>${ages.length ? ages.map((g) => tr(g.name)).join(', ') : say('Any age', 'Todas')}</summary><div class="ageOptions">${ageOptions}</div></details></div>
-<label class="pill freecheck"><input type="checkbox" name="free" value="1" ${free ? 'checked' : ''}>${d('freeOnly')}</label>
-<button class="pill primary">${d('apply')}</button></div></form>`
+<div class="peer sm:col-span-2 lg:col-auto max-sm:has-[details[open]]:col-span-full" data-ages><span class="${CONTROL_LABEL}">${d('age')}</span><details class="relative"><summary class="${FIELD_BOX} flex list-none hover:shadow-press max-sm:p-2 items-center justify-between gap-1.5 after:content-['⌄']">${ages.length ? ages.map((g) => tr(g.name)).join(', ') : say('Any age', 'Todas')}</summary><div class="grid w-full min-w-full grid-cols-2 gap-1.5 rounded-tag px-0 py-2 sm:absolute sm:top-[calc(100%+6px)] sm:left-0 sm:z-3 sm:w-auto sm:grid-cols-none sm:bg-white sm:p-2.5 sm:shadow-menu">${ageOptions}</div></details></div>
+<label class="${FREE_CHECK} sm:col-span-3 lg:col-auto max-sm:peer-has-[details[open]]:col-span-full"><input type="checkbox" name="free" value="1" ${free ? 'checked' : ''}>${d('freeOnly')}</label>
+<button class="${PRIMARY} col-span-2 min-h-12 sm:col-span-3 lg:col-auto">${d('apply')}</button></div></form>`
       const searchLabel = say('Search resources', 'Buscar recursos')
-      const searchBox = `<div class="search">${icon('search')}<input form="filters" type="search" name="q" value="${esc(q)}" placeholder="${say('Name or activity', 'Nombre o actividad')}" aria-label="${searchLabel}"><button class="pill primary" form="filters">${say('Search', 'Buscar')}</button></div>`
+      const searchBox = `<div class="mx-auto mt-1.5 mb-4.5 flex max-w-[455px] flex-nowrap items-center gap-1.5 rounded-search border-2 border-ink bg-white p-1.5 pl-3.25 shadow-search max-xs:[&_svg]:hidden md:max-w-[580px] md:gap-2.5 md:pl-5">${icon('search')}<input class="w-0 min-w-0 flex-1 font-bold" form="filters" type="search" name="q" value="${esc(q)}" placeholder="${say('Name or activity', 'Nombre o actividad')}" aria-label="${searchLabel}"><button class="${PILL} min-h-11.5 bg-ink px-3.5 py-0 text-paper md:px-6 md:py-2" form="filters">${say('Search', 'Buscar')}</button></div>`
       const pager =
         pages === 1
           ? ''
-          : `<nav class="pager row" aria-label="${d('pagination')}">${Array.from({ length: pages }, (_, i) => `<a class="pill" aria-label="${d('pageN', i + 1)}" ${i + 1 === current ? 'aria-current="page"' : ''} href="${dir({ page: i + 1 })}#results">${i + 1}</a>`).join('')}</nav>`
-      const results = `<section class="results"><div class="row count"><h2>${d('count', matches.length)}</h2>${active.join('')}${active.length ? `<a href="${clear}">${d('clear')}</a>` : ''}</div>${shown.length ? `<div class="grid">${shown.map(resourceCard).join('')}</div>${pager}` : `<div class="empty">${wildlife('tortoise')}<h3>${d('emptyTitle')}</h3><p>${d('emptyBody')}</p><a class="pill primary" href="${clear}">${d('clear')}</a></div>`}</section>`
+          : `<nav class="${ROW} mt-8 justify-center" aria-label="${d('pagination')}">${Array.from({ length: pages }, (_, i) => `<a class="${PILL} min-h-11.5 w-11.5 bg-white p-0 aria-[current=page]:bg-ink aria-[current=page]:text-paper" aria-label="${d('pageN', i + 1)}" ${i + 1 === current ? 'aria-current="page"' : ''} href="${dir({ page: i + 1 })}#results">${i + 1}</a>`).join('')}</nav>`
+      const results = `<section><div class="${ROW} mt-5.5 mb-3.5 sm:mt-8 sm:mb-5.5"><h2 class="mr-2.5">${d('count', matches.length)}</h2>${active.join('')}${active.length ? `<a class="${TAP}" href="${clear}">${d('clear')}</a>` : ''}</div>${shown.length ? `<div class="${LIST_GRID}">${shown.map(resourceCard).join('')}</div>${pager}` : `<div class="col-span-full py-8 text-center">${wildlife('tortoise', 'mx-auto my-3 block w-23.5')}<h3 class="mx-auto my-3">${d('emptyTitle')}</h3><p class="mx-auto my-3">${d('emptyBody')}</p><a class="${PRIMARY} mx-auto my-3" href="${clear}">${d('clear')}</a></div>`}</section>`
       const heading = say('Family resources', 'Recursos para familias')
-      const directory = `<div class="band"><div class="wrap"><div class="title">${wildlife('tortoise')}<h1>${heading}</h1></div>${tiles()}</div>${wave('var(--paper)')}</div><div class="wrap directory" id="results">${searchBox}${filterForm}${results}</div>`
+      const directory = `<div class="relative bg-sky pt-12.5 pb-16.25"><div class="${WRAP}"><div class="${TITLE}">${titleArt('tortoise')}<h1>${heading}</h1></div>${tiles()}</div>${wave('var(--color-paper)')}</div><div class="${WRAP} scroll-mt-2.5 pt-3.75 pb-8.75" id="results">${searchBox}${filterForm}${results}</div>`
       mount(directory + areaLinks())
-      const picker = document.querySelector('.ages details')
+      const picker = document.querySelector('[data-ages] details')
       picker.addEventListener('change', () => {
         const selected = [...picker.querySelectorAll('input:checked')].map(
           (el) => el.parentElement.textContent,
@@ -116,7 +116,7 @@ ${control('area', d('area'), d('anyArea'), AREAS, region)}
         picker.querySelector('summary').textContent = selected.join(', ') || say('Any age', 'Todas')
       })
       document.addEventListener('click', (e) => {
-        if (!e.target.closest('.ages')) picker.open = false
+        if (!e.target.closest('[data-ages]')) picker.open = false
       })
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') picker.open = false
