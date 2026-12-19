@@ -1,5 +1,4 @@
 <!doctype html>
-<!-- Throwaway M2 prototype. Use ?variant=A/B/C to compare layouts. -->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -96,18 +95,10 @@ ${r.locations.length ? r.locations.map((l) => `<div class="location"><div><small
         .join('')}</div><p role="alert" id="reason-error"></p></fieldset>
 <label>${d('message')}<textarea rows="3"></textarea></label>
 <label>${d('email')}<input type="email" autocomplete="off" ${state === 'errors' ? 'value="maria@"' : ''}></label>
-<p role="alert" id="email-error"></p><small>${say('Prototype only. Nothing is sent.', 'Solo es un prototipo. No se envía nada.')}</small>
+<small>${d('emailHint')}</small><p role="alert" id="email-error"></p><small>${say('Prototype only. Nothing is sent.', 'Solo es un prototipo. No se envía nada.')}</small>
 <button class="pill primary">${d('send')}</button></form></details></section>`
-      const layouts = {
-        A: `<div class="wrap overview">${intro}${portrait}</div><div class="wrap visit">${places}${facts}</div>${events}`,
-        B: `<div class="wrap profile"><div>${portrait}${intro}${places}</div>${facts}</div>${events}`,
-        C: `<div class="band feature" style="background:${tint(r.category)}"><div class="wrap overview">${intro}${portrait}</div>${wave('var(--paper)')}</div>${events}<div class="wrap visit">${facts}${places}</div>`,
-      }
-      mount(crumb + layouts[layout] + report, [
-        say('Overview', 'Resumen'),
-        say('Visit guide', 'Visita'),
-        say('Schedule', 'Agenda'),
-      ])
+      const profile = `<div class="wrap profile"><div>${portrait}${intro}${places}</div>${facts}</div>${events}`
+      mount(crumb + profile + report)
       const form = document.querySelector('.report form')
       function submitReport() {
         const reason = form.querySelector('input[type=radio]'),

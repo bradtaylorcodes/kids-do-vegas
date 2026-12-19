@@ -8,16 +8,15 @@ These static, bilingual prototypes follow [DESIGN.md](../../DESIGN.md). They use
 - [Resources directory](directory.html) supports text search, combined age groups, area, category, free-only filtering and eight results per page. Valley-wide services remain available with an area selected.
 - [Resource detail](resource.html) opens the five-branch library example. Try the links on the index for translation notes, a long Spanish title, a Valley-wide service and report states.
 
-## Comparing layouts
+## Review issue #54
 
-Both resource pages open in layout B. The directory leads with illustrated categories so parents can see what they can search for.
+The approved layout B puts illustrated Categories before search and pairs a Resource photo with visit details. The switch in the header keeps the current page and filters. Use the footer’s sample notice to return to the examples.
 
-Use the floating arrows or left and right keys outside text fields. The layout, language, filters and saved listing IDs travel in the URL. Switch between English and Spanish in the header.
+1. At 390px and 1280px, open the design system in both languages. Expand the contrast checks and try the controls with a keyboard.
+2. In the directory, choose a Category, combine age and area filters, clear an empty search, and go to page two. Open a Resource and switch languages.
+3. On the library page check all five Directions links, the visit details and upcoming Events. Open the report form, submit without a reason, then select a reason and retry.
+4. Open the gallery examples for the long Spanish title, Nevada 211, missing Price Note and automatic Translation Note.
 
-| URL option | Directory | Resource detail |
-| --- | --- | --- |
-| ?variant=A | Canyon search and photo grid | Introduction and photo, followed by locations and visit facts |
-| ?variant=B | Illustrated categories first | Large photo and sticky visit information |
-| ?variant=C | Sidebar filters and compact list | Category banner and upcoming events first when available |
+See [the final tokens](../../DESIGN.md#m2-tokens-for-57) for the implementation handoff. Language, filters and saved listing IDs travel in the URL.
 
 The home and events links lead to the separate English homepage study. Its in-memory saved list is independent. Sample photos are illustrative Unsplash images, identified by the image IDs in their filenames. Illustrations stand in for services without photos. The report form validates locally and never transmits input. Phone, website and directions links use the sample data and may open external apps or sites.

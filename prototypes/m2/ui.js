@@ -27,7 +27,7 @@ const T = {
   ages: { en: (a, b) => `Ages ${a}–${b}`, es: (a, b) => `De ${a} a ${b} años` },
   automatic: { en: 'Automatically translated', es: 'Traducido automáticamente' },
   notTranslated: { en: 'Not yet translated', es: 'Aún no traducido' },
-  lastChecked: { en: (d) => `Last checked ${d}`, es: (d) => `Revisado por última vez el ${d}` },
+  lastChecked: { en: (d) => `Last verified ${d}`, es: (d) => `Verificado por última vez el ${d}` },
   directions: { en: 'Directions', es: 'Cómo llegar' },
 }
 const t = (key, ...args) => {
@@ -64,17 +64,12 @@ window.wave = function (color) {
   return `<svg aria-hidden="true" viewBox="0 0 1440 48" preserveAspectRatio="none" class="wave"><path fill="${color}" d="M0 24c120 18 240 24 360 14S600 6 720 10s240 30 360 30 240-22 360-26v34H0z"/></svg>`
 }
 
-const defaultLayout = 'B'
-const layout = ['A', 'B', 'C'].includes(params.get('variant'))
-  ? params.get('variant')
-  : defaultLayout
 const pageName = location.pathname.split('/').pop() || 'index.html'
 const saved = new Set((params.get('saved') || '').split(',').filter(Boolean))
 function link(page, change = {}, keep = false) {
   const q = new URLSearchParams(keep ? params : undefined)
   const defaults = {
     lang: LANG === 'es' ? 'es' : null,
-    variant: layout === defaultLayout ? null : layout,
     saved: [...saved].join(','),
   }
   for (const [k, v] of Object.entries({ ...defaults, ...change })) {
@@ -91,7 +86,7 @@ const sample = say(
   'Prototype · Sample listings and illustrative photos',
   'Prototipo · Datos de ejemplo y fotos ilustrativas',
 )
-const systemLabel = say('Design system', 'Sistema de diseño')
+window.systemLabel = say('Design system', 'Sistema de diseño')
 const photos = {
   library: 'img/1481627834876-b7833e8f5570.jpg',
   park: 'img/1502086223501-7ea6ecd79368.jpg',
@@ -128,7 +123,7 @@ const visual = (r, photo = photoKeys[r.slug]) =>
 const savedLabel = say('Saved', 'Guardados')
 const wordmark = `<a class="logo" href="../mojave/index.html">${sunMark}Kids Do Vegas</a>`
 function header() {
-  return `<header class="wrap top">${wordmark}<nav aria-label="${t('nav')}"><a href="../mojave/index.html#results">${t('events')}</a><a href="${link('directory.html')}" ${['resource.html', 'directory.html'].includes(pageName) ? 'aria-current="page"' : ''}>${t('resources')}</a><a href="${link('directory.html')}#areas">${t('areas')}</a></nav><div class="tools"><a lang="${say('es', 'en')}" href="${selfWith({ lang: say('es', null) })}">${t('switchTo')}</a><button class="pill" data-library aria-label="${savedLabel}">${icon('heart')}<span>${savedLabel}</span><small id="total"></small></button></div></header>`
+  return `<header class="wrap top">${wordmark}<nav aria-label="${t('nav')}"><a href="${link('directory.html')}" ${['resource.html', 'directory.html'].includes(pageName) ? 'aria-current="page"' : ''}>${t('resources')}</a><a href="../mojave/index.html#results">${t('events')}</a><a href="${link('directory.html')}#areas">${t('areas')}</a></nav><div class="tools"><a lang="${say('es', 'en')}" href="${selfWith({ lang: say('es', null) })}">${t('switchTo')}</a><button class="pill" data-library aria-label="${savedLabel}">${icon('heart')}<span>${savedLabel}</span><small id="total"></small></button></div></header>`
 }
 window.hero = function (title, body = '') {
   return `<div class="hero"><div class="copy"><h1>${title}</h1>${body}</div>${canyonScene()}</div>`
@@ -173,39 +168,42 @@ function fillSaved() {
     ...EVENTS.filter((_, i) => saved.has('e' + i)).map(eventCard),
   ]
   document.querySelector('#total').textContent = content.length || ''
-  document.querySelector('dialog .grid').innerHTML =
+  document.querySelector('#library .grid').innerHTML =
     content.join('') ||
     `<p class="empty">${say('Use a heart to save a resource or event.', 'Usa el corazón para guardar un recurso o evento.')}</p>`
 }
-window.mount = function (content, variants = []) {
-  const change = (n) => selfWith({ variant: 'ABC'[('ABC'.indexOf(layout) + n + 3) % 3] })
-  const bar = variants.length
-    ? `<aside class="switcher" aria-label="${say('Prototype layouts', 'Diseños del prototipo')}"><a aria-label="${say('Previous layout', 'Diseño anterior')}" href="${change(-1)}">←</a><span>${layout} · ${variants['ABC'.indexOf(layout)]}</span><a aria-label="${say('Next layout', 'Diseño siguiente')}" href="${change(1)}">→</a></aside>`
-    : ''
-  document.body.classList.add('layout-' + layout)
+function footer() {
+  return `<footer><div class="wrap">
+ <nav aria-label="${say('Footer', 'Pie de página')}">
+ <a href="#about" data-about>${t('about')}</a>
+ <a href="mailto:hello@kidsdovegas.com">${t('contact')}</a>
+ </nav>
+ <p>${t('footerLine')}</p>
+ <small><a href="${link('index.html')}">${sample}</a></small>
+ </div></footer>
+ <dialog id="about" aria-labelledby="about-title">
+ <form method="dialog"><button class="pill" aria-label="${say('Close', 'Cerrar')}">${icon('close')}</button></form>
+ <h2 id="about-title">${t('about')}</h2>
+ <p>${say('Kids Do Vegas helps families find activities and services across the Las Vegas Valley.', 'Kids Do Vegas ayuda a las familias a encontrar actividades y servicios en todo el valle de Las Vegas.')}</p>
+ <a href="mailto:hello@kidsdovegas.com">hello@kidsdovegas.com</a>
+ </dialog>`
+}
+window.mount = function (content) {
   document.getElementById('app').innerHTML =
     header() +
     '<main>' +
     content +
-    `</main><footer><div class="wrap"><nav><a href="${link('index.html')}">${say('Prototypes', 'Prototipos')}</a><a href="${link('design-system.html')}">${systemLabel}</a><a href="${link('directory.html')}">${t('resources')}</a><a href="${link('resource.html')}">${say('Resource detail', 'Ficha de recurso')}</a></nav><p>${t('footerLine')}</p><small>${sample}</small></div></footer>${bar}<dialog aria-labelledby="saved"><form method="dialog"><button class="pill" aria-label="${say('Close', 'Cerrar')}">${icon('close')}</button></form><h2 id="saved">${savedLabel}</h2><div class="grid"></div></dialog>`
+    '</main>' +
+    footer() +
+    `<dialog id="library" aria-labelledby="saved"><form method="dialog"><button class="pill" aria-label="${say('Close', 'Cerrar')}">${icon('close')}</button></form><h2 id="saved">${savedLabel}</h2><div class="grid"></div></dialog>`
   fillSaved()
   if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView()
-  if (variants.length)
-    document.addEventListener('keydown', (e) => {
-      if (
-        e.altKey ||
-        e.ctrlKey ||
-        e.metaKey ||
-        e.target.closest('input,select,textarea,dialog,[contenteditable]')
-      )
-        return
-      if (['ArrowLeft', 'ArrowRight'].includes(e.key)) {
-        e.preventDefault()
-        location.href = change(e.key === 'ArrowRight' ? 1 : -1)
-      }
-    })
+  document.querySelector('[data-about]').addEventListener('click', (e) => {
+    e.preventDefault()
+    document.querySelector('#about').showModal()
+  })
   document.addEventListener('click', (e) => {
-    if (e.target.closest('[data-library]')) document.querySelector('dialog').showModal()
+    if (e.target.closest('[data-library]')) document.querySelector('#library').showModal()
     const b = e.target.closest('[data-save]')
     if (!b) return
     const id = b.dataset.save

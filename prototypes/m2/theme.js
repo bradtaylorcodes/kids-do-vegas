@@ -12,7 +12,14 @@ const palette = {
   turquoise: ['Hero turquoise', '#59D6DF'],
   brown: ['Warm brown', '#80422C'],
 }
-for (const [name, [, hex]] of Object.entries(palette))
+const uiColors = {
+  muted: ['Secondary text', '#4F5366'],
+  error: ['Error text', '#972622'],
+  focus: ['Focus', '#57268A'],
+  age: ['Age tag', '#DAC8FC'],
+  free: ['Free tag', '#A9EAC8'],
+}
+for (const [name, [, hex]] of Object.entries({ ...palette, ...uiColors }))
   document.documentElement.style.setProperty('--' + name, hex)
 window.categoriesArt = {
   'parks-playgrounds': [5, '#83d9ac'],

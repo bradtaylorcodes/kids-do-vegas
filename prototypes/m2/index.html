@@ -1,5 +1,4 @@
 <!doctype html>
-<!-- Throwaway M2 prototype. Use ?variant=A/B/C to compare layouts. -->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -34,9 +33,7 @@
 <a style="background:#bfabea" href="${link('resource.html')}">${catArt('libraries')}${say('Resource detail', 'Ficha de recurso')}</a></div>
 <section class="section"><h2>${t('resources')}</h2><div class="row examples">
 ${example('directory', say('Henderson · Toddler · Free', 'Henderson · Niños pequeños · Gratis'), { area: 'henderson', age: 'toddler', free: 1 })}
-${example('directory', say('No matches', 'Sin resultados'), { q: 'xyz' })}
-${example('directory', say('Canyon search', 'Búsqueda en el cañón'), { variant: 'A' })}
-${example('directory', say('List view', 'Lista'), { variant: 'C' })}</div></section>
+${example('directory', say('No matches', 'Sin resultados'), { q: 'xyz' })}</div></section>
 <h2>${say('Resource examples', 'Ejemplos de recursos')}</h2>
 <div class="row examples">
 ${detail(t('nLocations', 5), RESOURCES[0].slug)}${detail(t('valleyWide'), 'nevada-211')}

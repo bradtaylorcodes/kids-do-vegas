@@ -1,5 +1,4 @@
 <!doctype html>
-<!-- Throwaway M2 prototype. Use ?variant=A/B/C to compare layouts. -->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -38,12 +37,54 @@
         const [light, dark] = [lum(a), lum(b)].sort((x, y) => y - x)
         return (light + 0.05) / (dark + 0.05)
       }
+      const spanishNames = {
+        'Midnight Desert': 'Medianoche en el desierto',
+        'Warm Ivory': 'Marfil cálido',
+        'Mojave Sunshine': 'Sol del Mojave',
+        'Desert Sky': 'Cielo del desierto',
+        'Cactus Green': 'Verde cactus',
+        'Twilight Purple': 'Morado crepuscular',
+        'Desert Sunset': 'Atardecer del desierto',
+        'Red Rock': 'Red Rock',
+        'Desert Sand': 'Arena del desierto',
+        'Hero turquoise': 'Turquesa de portada',
+        'Warm brown': 'Marrón cálido',
+        'Secondary text': 'Texto secundario',
+        'Error text': 'Texto de error',
+        Focus: 'Foco',
+        'Age tag': 'Etiqueta de edad',
+        'Free tag': 'Etiqueta de gratuidad',
+        Card: 'Tarjeta',
+      }
+      const colorName = (name) => say(name, spanishNames[name])
       function swatch([, [name, hex]]) {
         const contrast = ratio(hex, palette.ink[1])
         const fg = contrast >= 4.5 ? 'ink' : 'paper'
         const value = ratio(hex, palette[fg][1])
-        return `<div class="swatch"><div style="background:${hex};color:var(--${fg})">${value >= 4.5 ? 'Aa' : '✦'}</div><strong>${name}</strong><code>${hex}</code><small>${value >= 4.5 ? value.toFixed(2) + '∶1 · ' + (fg === 'ink' ? say('Dark text', 'Texto oscuro') : say('Light text', 'Texto claro')) : say('Artwork only', 'Solo ilustración')}</small></div>`
+        return `<div class="swatch"><div style="background:${hex};color:var(--${fg})">${value >= 4.5 ? 'Aa' : ''}</div><strong>${colorName(name)}</strong><code>${hex}</code><small>${value >= 4.5 ? value.toFixed(2) + '∶1 · ' + (fg === 'ink' ? say('Dark text', 'Texto oscuro') : say('Light text', 'Texto claro')) : say('Artwork only', 'Solo ilustración')}</small></div>`
       }
+      const { ink, paper, sky, turquoise, sand, gold, brown } = palette
+      const { age, free, muted, error, focus } = uiColors
+      const white = '#FFFFFF'
+      const pairs = [
+        ...Object.entries(categoriesArt).map(([slug, [, bg]]) => [
+          tr(category(slug).name),
+          ink[1],
+          bg,
+        ]),
+        ...[paper, sky, turquoise, sand, gold, age, free, ['Card', white]].map(([name, bg]) => [
+          colorName(name),
+          ink[1],
+          bg,
+        ]),
+        [say('Button', 'Botón'), paper[1], ink[1]],
+        [say('Footer', 'Pie de página'), white, ink[1]],
+        [say('Secondary', 'Secundario'), muted[1], white],
+        [say('Error', 'Error'), error[1], paper[1]],
+        [say('Type labels', 'Rótulos'), brown[1], paper[1]],
+        ...[paper[1], white, sky[1], sand[1]].map((bg) => [say('Focus', 'Foco'), focus[1], bg]),
+        [say('Footer focus', 'Foco en el pie'), gold[1], ink[1]],
+      ]
       const character = (id, name, role) =>
         `<div>${wildlife(id)}<h3>${name}</h3><p>${role}</p></div>`
       const group = (i, body) =>
@@ -56,23 +97,16 @@
         `<nav class="wrap guideNav" aria-label="${systemLabel}">${sections.map(([id, title]) => `<a href="#${id}">${title}</a>`).join('')}</nav>` +
         group(
           0,
-          `<div class="palette">${Object.entries(palette).map(swatch).join('')}</div><details><summary>${say('Contrast checks', 'Contraste')}</summary><p>${say('Use 4.5∶1 for regular text and 3∶1 for control boundaries.', 'Usa 4.5∶1 para texto normal y 3∶1 para bordes de controles.')}</p>
-${Object.entries({
-  ...categoriesArt,
-  age: [0, '#dac8fc'],
-  free: [0, '#a9eac8'],
-  control: [0, '#ffffff'],
-  focus: [0, '#FFFAF0'],
-})
-  .map(
-    ([key, [, bg]]) =>
-      `<div class="contrast"><span>${category(key) ? tr(category(key).name) : key}</span><b>${ratio(key === 'focus' ? '#57268a' : palette.ink[1], bg).toFixed(2)}∶1</b></div>`,
-  )
-  .join('')}</details>`,
+          `<div class="palette">${Object.entries({ ...palette, ...uiColors })
+            .map(swatch)
+            .join(
+              '',
+            )}</div><details><summary>${say('Contrast checks', 'Contraste')}</summary><p>${say('Use 4.5∶1 for regular text and 3∶1 for control boundaries.', 'Usa 4.5∶1 para texto normal y 3∶1 para bordes de controles.')}</p>
+${pairs.map(([label, fg, bg]) => `<div class="contrast"><span>${label} · ${fg} / ${bg}</span><b>${ratio(fg, bg).toFixed(2)}∶1</b></div>`).join('')}</details>`,
         ) +
         group(
           1,
-          `<div class="typeSample"><small>Fredoka · 600</small><div class="display">${say('Big fun for little locals.', 'Grandes aventuras para los pequeños.')}</div><h3 lang="es">Clínica gratuita de vacunación infantil del Distrito de Salud del Sur de Nevada</h3><small>Nunito · 650 / 850</small><p>${local(RESOURCES[0], 'description')}</p><b>${say('See upcoming events', 'Ver próximos eventos')} →</b></div>`,
+          `<div class="typeSample"><p>${say('Headings', 'Títulos')} · H1 2.3–4 rem · H2 1.7–2.5 rem · H3 1.3–1.55 rem</p><p>${say('Body', 'Texto')} 16–17 px · ${say('Controls', 'Controles')} 16 px · ${say('Labels', 'Etiquetas')} 13–15 px</p><small>Fredoka · 600</small><div class="display">${say('Big fun for little locals.', 'Grandes aventuras para los pequeños.')}</div><h3 lang="es">Clínica gratuita de vacunación infantil del Distrito de Salud del Sur de Nevada</h3><small>Nunito · 650 / 850</small><p>${local(RESOURCES[0], 'description')}</p><b>${say('See upcoming events', 'Ver próximos eventos')} →</b></div>`,
         ) +
         group(
           2,
