@@ -1,172 +1,139 @@
 <!doctype html>
+<!-- Throwaway M2 prototype. Use ?variant=A/B/C to compare layouts. -->
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Resource · Kids Do Vegas (prototype)</title>
-  <script src="theme.js"></script>
-</head>
-<body>
-  <div id="app"></div>
-  <script src="data.js"></script>
-  <script src="ui.js"></script>
-  <script>
-    window.CURRENT = 'resources'
-    const r = RESOURCES.find((x) => x.slug === params.get('r')) ?? RESOURCES[0]
-    const REPORT = params.get('report') // null | 'sent' | 'errors'
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Resource · Kids Do Vegas (prototype)</title>
+    <link rel="stylesheet" href="../mojave/fonts.css" />
+    <link rel="stylesheet" href="m2.css" />
+  </head>
+  <body class="thin-outlines">
+    <div id="app"></div>
+    <script src="data.js"></script>
+    <script src="theme.js"></script>
+    <script src="../mojave/characters.js"></script>
+    <script src="../mojave/hares.js"></script>
+    <script src="../mojave/tortoises.js"></script>
+    <script src="../mojave/wildlife.js"></script>
+    <script src="../mojave/marks.js"></script>
+    <script src="ui.js"></script>
+    <script>
+      const D = {
+        back: { en: 'All Resources', es: 'Todos los recursos' },
+        locations: { en: 'Locations', es: 'Ubicaciones' },
+        location: { en: 'Location', es: 'Ubicación' },
+        when: { en: 'When', es: 'Horario' },
+        ages: { en: 'Ages', es: 'Edades' },
+        cost: { en: 'Cost', es: 'Costo' },
+        freeLong: { en: 'Free', es: 'Gratis' },
+        paid: { en: 'Paid', es: 'Con costo' },
+        askPrice: {
+          en: 'Check with the provider for prices.',
+          es: 'Consulte los precios con el proveedor.',
+        },
+        contact: { en: 'Contact', es: 'Contacto' },
+        website: { en: 'Website', es: 'Sitio web' },
+        runBy: { en: 'Run by', es: 'A cargo de' },
+        upcoming: { en: 'Coming up here', es: 'Próximamente aquí' },
+        allEvents: { en: 'See all Events', es: 'Ver todos los eventos' },
+        report: { en: 'Something wrong?', es: '¿Algo está mal?' },
+        reportIntro: {
+          en: 'Tell us if this is closed or out of date, and we’ll check it.',
+          es: 'Avísenos si cerró o si la información no está al día, y la revisaremos.',
+        },
+        reason: { en: 'What’s wrong?', es: '¿Qué está mal?' },
+        reasons: {
+          en: ['Closed', 'Wrong time', 'Wrong price', 'Other'],
+          es: ['Cerrado', 'Horario incorrecto', 'Precio incorrecto', 'Otro'],
+        },
+        message: { en: 'Tell us more', es: 'Cuéntenos más' },
+        email: { en: 'Your email (optional)', es: 'Su correo electrónico (opcional)' },
+        emailHint: {
+          en: 'Only the person who runs this site sees it, and only to ask you about this report.',
+          es: 'Solo la persona que administra este sitio lo verá, y solo para preguntarle sobre este reporte.',
+        },
+        send: { en: 'Send report', es: 'Enviar reporte' },
+        sentTitle: { en: 'Thanks, we got it', es: 'Gracias, lo recibimos' },
+        sentBody: {
+          en: 'We’ll check this Resource and fix it if it’s wrong.',
+          es: 'Revisaremos este recurso y lo corregiremos si está mal.',
+        },
+        errorsTitle: { en: 'Please fix 2 things', es: 'Corrija 2 cosas, por favor' },
+        errReason: { en: 'Choose what’s wrong.', es: 'Elija qué está mal.' },
+        errEmail: {
+          en: 'Enter an email like name@example.com, or leave it empty.',
+          es: 'Escriba un correo como nombre@ejemplo.com, o déjelo vacío.',
+        },
+      }
 
-    const D = {
-      back: { en: 'All Resources', es: 'Todos los recursos' },
-      locations: { en: 'Locations', es: 'Ubicaciones' },
-      location: { en: 'Location', es: 'Ubicación' },
-      when: { en: 'When', es: 'Horario' },
-      ages: { en: 'Ages', es: 'Edades' },
-      cost: { en: 'Cost', es: 'Costo' },
-      freeLong: { en: 'Free', es: 'Gratis' },
-      paid: { en: 'Paid', es: 'Con costo' },
-      askPrice: { en: 'Check with the provider for prices.', es: 'Consulte los precios con el proveedor.' },
-      contact: { en: 'Contact', es: 'Contacto' },
-      website: { en: 'Website', es: 'Sitio web' },
-      runBy: { en: 'Run by', es: 'A cargo de' },
-      upcoming: { en: 'Coming up here', es: 'Próximamente aquí' },
-      allEvents: { en: 'See all Events', es: 'Ver todos los eventos' },
-      report: { en: 'Something wrong?', es: '¿Algo está mal?' },
-      reportIntro: { en: 'Tell us if this is closed or out of date, and we’ll check it.', es: 'Avísenos si cerró o si la información no está al día, y la revisaremos.' },
-      reason: { en: 'What’s wrong?', es: '¿Qué está mal?' },
-      reasons: { en: ['Closed', 'Wrong time', 'Wrong price', 'Other'], es: ['Cerrado', 'Horario incorrecto', 'Precio incorrecto', 'Otro'] },
-      message: { en: 'Tell us more', es: 'Cuéntenos más' },
-      email: { en: 'Your email (optional)', es: 'Su correo electrónico (opcional)' },
-      emailHint: { en: 'Only the person who runs this site sees it, and only to ask you about this report.', es: 'Solo la persona que administra este sitio lo verá, y solo para preguntarle sobre este reporte.' },
-      send: { en: 'Send report', es: 'Enviar reporte' },
-      sentTitle: { en: 'Thanks, we got it', es: 'Gracias, lo recibimos' },
-      sentBody: { en: 'We’ll check this Resource and fix it if it’s wrong.', es: 'Revisaremos este recurso y lo corregiremos si está mal.' },
-      errorsTitle: { en: 'Please fix 2 things', es: 'Corrija 2 cosas, por favor' },
-      errReason: { en: 'Choose what’s wrong.', es: 'Elija qué está mal.' },
-      errEmail: { en: 'Enter an email like name@example.com, or leave it empty.', es: 'Escriba un correo como nombre@ejemplo.com, o déjelo vacío.' },
-    }
-    const d = (k) => D[k][LANG]
-
-    const title = field(r, 'title')
-    const desc = field(r, 'description')
-    const schedule = field(r, 'schedule')
-    const price = field(r, 'priceNote')
-    const c = category(r.category)
-    const org = ORGS[r.org]
-    const lang = (f) => (f ? `lang="${f.lang}"` : '')
-    const directions = (l) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(l.name + ', ' + l.address)}`
-
-    const breadcrumb = `<nav aria-label="Breadcrumb" class="mb-2 text-small font-bold">
-      <a href="${href('directory.html')}" class="text-ink">← ${d('back')}</a>
-      <span aria-hidden="true" class="mx-1 text-ink">·</span>
-      <a href="${href('directory.html', { category: r.category })}" class="text-ink">${tr(c.name)}</a>
-    </nav>`
-
-    const fact = (icon, label, body) => `<div class="py-3 first:pt-0 last:pb-0">
-      <dt class="flex items-center gap-3 text-small font-bold text-ink-soft"><span aria-hidden="true" class="grid size-9 shrink-0 place-items-center rounded-full bg-sand text-lg">${icon}</span>${label}</dt>
-      <dd class="-mt-1.5 min-w-0 pl-12">${body}</dd>
-    </div>`
-
-    const facts = `<section class="card p-4 sm:p-5" aria-label="${d('when')}, ${d('ages')}, ${d('cost')}">
-      <dl class="divide-y divide-line">
-        ${schedule ? fact('🕘', d('when'), `<span ${lang(schedule)}>${esc(schedule.text)}</span>`) : ''}
-        ${fact('🧒', d('ages'), ageLabel(r.ages))}
-        ${fact('💵', d('cost'), `${r.free ? chipFree() : `<span class="font-bold">${d('paid')}</span>`}${price ? `<span class="mt-1 block" ${lang(price)}>${esc(price.text)}</span>` : r.free ? '' : `<span class="mt-1 block text-ink-soft">${d('askPrice')}</span>`}`)}
-        ${fact('📞', d('contact'), `<a href="tel:${r.phone.replace(/[^0-9]/g, '')}" class="font-bold">${esc(r.phone)}</a><br><a href="${r.website}" class="font-bold">${d('website')}<span class="sr-only"> (${esc(title.text)})</span></a>`)}
-      </dl>
-    </section>`
-
-    const locations = r.locations.length
-      ? `<section aria-labelledby="locations">
-          <h2 id="locations" class="text-h2 mb-3">${r.locations.length > 1 ? `${d('locations')} <span class="text-ink-soft">(${r.locations.length})</span>` : d('location')}</h2>
-          <ul class="grid gap-3 ${r.locations.length > 1 ? 'md:grid-cols-2' : ''}">
-            ${r.locations.map((l) => `<li class="card flex items-start justify-between gap-3 p-4">
-              <div class="min-w-0">
-                <h3 class="text-h3">${esc(l.name)}</h3>
-                <p class="mt-0.5 text-small text-ink-soft">${esc(l.address)}</p>
-                <p class="mt-2"><span class="chip bg-sand text-ink">📍 ${esc(area(l.area).name)}</span></p>
-              </div>
-              <a href="${directions(l)}" class="shrink-0 rounded-chip border-2 border-teal-600 px-3 py-1.5 text-small font-bold no-underline hover:bg-teal-600 hover:text-white">${t('directions')}<span class="sr-only">: ${esc(l.name)}</span></a>
-            </li>`).join('')}
-          </ul>
-        </section>`
-      : `<section class="card flex items-center gap-4 p-4">
-          ${mascot('roadrunner', 'size-16')}
-          <div><h2 class="text-h3">${t('serves')}</h2><p class="text-small text-ink-soft">${LANG === 'es' ? 'No tiene una dirección para visitar: llame o visite el sitio web.' : 'There’s no address to visit: call or use the website.'}</p></div>
-        </section>`
-
-    const events = r.events
-      ? `<section aria-labelledby="upcoming">
-          <div class="mb-3 flex items-end justify-between gap-3">
-            <h2 id="upcoming" class="text-h2">${d('upcoming')}</h2>
-            <a href="#" class="text-small font-bold">${d('allEvents')} →</a>
-          </div>
-          <ul class="grid gap-3 md:grid-cols-2">${EVENTS.map(eventCard).join('')}</ul>
-        </section>`
-      : ''
-
-    const orgBlock = `<section class="card flex items-center justify-between gap-3 p-4">
-      <div><p class="text-small font-bold text-ink-soft">${d('runBy')}</p><p class="font-display text-h3">${esc(org.name)}</p></div>
-      <a href="${org.website}" class="shrink-0 font-bold">${d('website')}<span class="sr-only"> (${esc(org.name)})</span></a>
-    </section>`
-
-    const verified = `<p class="flex items-center gap-2 text-small text-ink-soft"><span aria-hidden="true">✅</span>${t('lastChecked', formatDate(r.verified, { month: LANG === 'es' ? 'long' : 'short', day: 'numeric', year: 'numeric' }))}</p>`
-
-    const reasonInputs = d('reasons').map((label, i) => `
-      <label class="chip relative cursor-pointer border-2 border-control-line bg-cream px-3 py-2 text-ink has-[:checked]:border-ink has-[:checked]:bg-ink has-[:checked]:text-cream has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink">
-        <input type="radio" name="reason" value="${['closed', 'wrong-time', 'wrong-price', 'other'][i]}" class="sr-only" ${REPORT === 'errors' ? 'aria-describedby="err-reason"' : ''}>${label}
-      </label>`).join('')
-
-    const input = 'w-full rounded-control border-2 border-control-line bg-white px-3 py-2.5 text-ink'
-    const reportForm = REPORT === 'sent'
-      ? `<div role="status" class="flex items-center gap-4">${mascot('jackrabbit', 'size-16')}<div><h2 class="text-h2">${d('sentTitle')}</h2><p class="text-ink-soft">${d('sentBody')}</p></div></div>`
-      : `<h2 id="report" class="text-h2">${d('report')}</h2>
-         <p class="mt-1 text-ink-soft">${d('reportIntro')}</p>
-         ${REPORT === 'errors' ? `<div role="alert" class="mt-4 rounded-control border-2 border-red-600 bg-white p-3"><p class="font-bold text-red-700">${d('errorsTitle')}</p><ul class="ml-5 list-disc text-small"><li><a href="#reason" class="inline-block py-1 text-red-700">${d('errReason')}</a></li><li><a href="#email" class="inline-block py-1 text-red-700">${d('errEmail')}</a></li></ul></div>` : ''}
-         <form method="get" class="mt-4 grid gap-4">
-           <input type="hidden" name="r" value="${r.slug}">${LANG === 'es' ? '<input type="hidden" name="lang" value="es">' : ''}
-           <input type="hidden" name="report" value="sent">
-           <fieldset id="reason">
-             <legend class="mb-1.5 font-bold">${d('reason')}</legend>
-             ${REPORT === 'errors' ? `<p id="err-reason" class="mb-1.5 text-small font-bold text-red-700">${d('errReason')}</p>` : ''}
-             <div class="flex flex-wrap gap-2">${reasonInputs}</div>
-           </fieldset>
-           <label class="block"><span class="mb-1.5 block font-bold">${d('message')}</span><textarea name="message" rows="3" class="${input}"></textarea></label>
-           <div>
-             <label for="email" class="mb-1 block font-bold">${d('email')}</label>
-             <p id="email-hint" class="mb-1.5 text-small text-ink-soft">${d('emailHint')}</p>
-             ${REPORT === 'errors' ? `<p id="err-email" class="mb-1.5 text-small font-bold text-red-700">${d('errEmail')}</p>` : ''}
-             <input id="email" name="email" type="email" autocomplete="email" ${REPORT === 'errors' ? 'value="maria@" aria-invalid="true" aria-describedby="err-email email-hint"' : 'aria-describedby="email-hint"'} class="${input} ${REPORT === 'errors' ? 'border-red-600' : ''}">
-           </div>
-           <div class="hidden" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
-           <div><button class="rounded-chip bg-red-600 px-6 py-3 font-display text-lg text-white shadow-pill hover:bg-red-700">${d('send')}</button></div>
-         </form>`
-
-    const pick = (slug, label) => `<a href="${selfWith({ r: slug, report: null })}" class="inline-block min-h-6 rounded-md px-2 py-1 no-underline ${r.slug === slug ? 'bg-white text-black' : 'text-white hover:bg-white/20'}">${label}</a>`
-    const state = (v, label) => `<a href="${selfWith({ report: v })}#report" class="inline-block min-h-6 rounded-md px-2 py-1 no-underline ${REPORT === v ? 'bg-white text-black' : 'text-white hover:bg-white/20'}">${label}</a>`
-
-    render(`
-      ${band({
-        color: catColor(r.category),
-        art: categoryArt(r.category),
-        title: esc(title.text),
-        titleLang: title.lang,
-        extra: `${translationNote(r)}`,
-      }).replace('<h1', breadcrumb + '<h1')}
-      <main class="mx-auto grid max-w-6xl gap-6 px-4 sm:px-6 lg:grid-cols-[1fr_22rem] lg:items-start">
-        <div class="grid gap-8">
-          ${desc ? `<p class="max-w-prose text-[1.125rem]" ${lang(desc)}>${esc(desc.text)}</p>` : ''}
-          <div class="lg:hidden">${facts}</div>
-          ${locations}
-          ${events}
-          ${orgBlock}
-          ${verified}
-          <section aria-labelledby="report" class="card p-4 sm:p-6">${reportForm}</section>
-        </div>
-        <aside class="hidden lg:sticky lg:top-4 lg:block">${facts}</aside>
-      </main>
-      ${footer()}
-      ${toolbar(`<span>${pick('library-district-branches', '5 Locations')}${pick('nevada-211', 'Valley-wide')}${pick('discovery-childrens-museum', 'Automatic')}${pick('pavilion-center-pool', 'Not translated')}${pick('cornerstone-park', 'No Price Note')}${pick('snhd-immunization-clinic', 'Long ES')}</span><span>Report ${state(null, 'form').replace('report=null', '')}${state('errors', 'errors')}${state('sent', 'sent')}</span>`)}
-    `)
-  </script>
-</body>
+      const r = RESOURCES.find((x) => x.slug === params.get('r')) || RESOURCES[0]
+      const d = (k) => tr(D[k]),
+        org = ORGS[r.org]
+      document.title = field(r, 'title').text + ' · Kids Do Vegas'
+      const crumb = `<nav class="crumb wrap" aria-label="${say('Breadcrumb', 'Ruta')}"><a href="${dir()}#results">← ${t('resources')}</a><span aria-hidden="true">/</span><a href="${dir({ category: r.category, page: null })}#results">${tr(category(r.category).name)}</a></nav>`
+      const intro = `<div class="intro"><h1>${local(r, 'title')}</h1>${translationNote(r)}${tags(r)}<p>${local(r, 'description')}</p><div class="row"><a class="pill primary" href="${r.website}">${d('website')} ↗</a><a class="pill" href="tel:${r.phone.replace(/[^0-9]/g, '')}">${esc(r.phone)}</a></div></div>`
+      const portrait = `<div class="portrait">${visual(r)}${heart(r.slug, field(r, 'title').text)}</div>`
+      const fact = (key, value) => `<div><dt>${d(key)}</dt><dd>${value}</dd></div>`
+      const facts = `<section class="facts"><h2>${say('Good to know', 'Información útil')}</h2><dl>
+${r.schedule ? fact('when', local(r, 'schedule')) : ''}
+${fact('ages', ageLabel(r.ages))}
+${fact('cost', (r.free ? t('free') : d('paid')) + (r.priceNote ? ' · ' + local(r, 'priceNote') : r.free ? '' : ' · ' + d('askPrice')))}
+${fact('runBy', `<a href="${org.website}">${esc(org.name)} ↗</a>`)}
+</dl><small>✓ ${t('lastChecked', formatDate(r.verified))}</small></section>`
+      const places = `<section class="places">${titleWith('jackrabbit', r.locations.length > 1 ? t('nLocations', r.locations.length) : r.locations.length ? d('location') : t('serves'))}
+${r.locations.length ? r.locations.map((l) => `<div class="location"><div><small>${area(l.area).name}</small><h3>${esc(l.name)}</h3><p>${esc(l.address)}</p></div><a class="pill gold" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(l.name + ', ' + l.address)}" aria-label="${t('directions')} · ${esc(l.name)}">${icon('pin')}${t('directions')}</a></div>`).join('') : `<p>${say('Call or visit the website. There’s no address to visit.', 'Llama o visita el sitio web. No hay una dirección física.')}</p>`}</section>`
+      const events = r.events
+        ? `<section id="upcoming" class="band">${wave('var(--paper)')}<div class="wrap">${titleWith('roadrunner', d('upcoming'))}<div class="grid">${EVENTS.map(eventCard).join('')}</div></div>${wave('var(--paper)')}</section>`
+        : ''
+      const state = params.get('report')
+      const report = `<section class="wrap section report" id="report"><h2>${d('report')}</h2><p>${d('reportIntro')}</p><details ${state ? 'open' : ''}><summary class="pill">${say('Report a problem', 'Reportar un problema')}</summary>
+<form novalidate><fieldset><legend>${d('reason')}</legend><div class="row">${d('reasons')
+        .map(
+          (label, i) =>
+            `<label class="pill check"><input type="radio" name="reason" value="${i}" required>${label}</label>`,
+        )
+        .join('')}</div><p role="alert" id="reason-error"></p></fieldset>
+<label>${d('message')}<textarea rows="3"></textarea></label>
+<label>${d('email')}<input type="email" autocomplete="off" ${state === 'errors' ? 'value="maria@"' : ''}></label>
+<p role="alert" id="email-error"></p><small>${say('Prototype only. Nothing is sent.', 'Solo es un prototipo. No se envía nada.')}</small>
+<button class="pill primary">${d('send')}</button></form></details></section>`
+      const layouts = {
+        A: `<div class="wrap overview">${intro}${portrait}</div><div class="wrap visit">${places}${facts}</div>${events}`,
+        B: `<div class="wrap profile"><div>${portrait}${intro}${places}</div>${facts}</div>${events}`,
+        C: `<div class="band feature" style="background:${tint(r.category)}"><div class="wrap overview">${intro}${portrait}</div>${wave('var(--paper)')}</div>${events}<div class="wrap visit">${facts}${places}</div>`,
+      }
+      mount(crumb + layouts[layout] + report, [
+        say('Overview', 'Resumen'),
+        say('Visit guide', 'Visita'),
+        say('Schedule', 'Agenda'),
+      ])
+      const form = document.querySelector('.report form')
+      function submitReport() {
+        const reason = form.querySelector('input[type=radio]'),
+          email = form.querySelector('[type=email]')
+        for (const [el, id, error] of [
+          [reason, 'reason-error', 'errReason'],
+          [email, 'email-error', 'errEmail'],
+        ]) {
+          document.getElementById(id).textContent = el.validity.valid ? '' : d(error)
+          el.setAttribute('aria-invalid', !el.validity.valid)
+          el.setAttribute('aria-describedby', id)
+        }
+        if (!form.checkValidity()) {
+          form.querySelector('input:invalid')?.focus()
+          return
+        }
+        form.parentElement.outerHTML = `<p role="status">${say('Thanks! This is a preview. No report was sent.', '¡Gracias! Es una vista previa. No se envió ningún reporte.')}</p>`
+      }
+      form.onsubmit = (e) => {
+        e.preventDefault()
+        submitReport()
+      }
+      if (state === 'errors' || state === 'sent') {
+        if (state === 'sent') form.querySelector('input').checked = true
+        submitReport()
+      }
+    </script>
+  </body>
 </html>

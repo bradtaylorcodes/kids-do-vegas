@@ -1,0 +1,121 @@
+// Sample directory and age bands from prototypes/m2/data.js
+window.directory = {
+  ages: [
+    ['Baby', 0, 1],
+    ['Toddler', 1, 3],
+    ['Preschool', 3, 5],
+    ['Elementary', 5, 10],
+    ['Tween', 10, 13],
+    ['Teen', 13, 18],
+  ],
+  resources: [
+    [
+      'libraries',
+      'Library District branches',
+      'Free storytimes, homework help, teen spaces and thousands of kids’ books at branches across the valley. A library card is free for anyone who lives in Clark County.',
+      'https://lvccld.org',
+    ],
+    [
+      'family-assistance',
+      'Nevada 211',
+      'Call or text 211 to be connected with food, housing, utility and childcare help near you. Answered in English and Spanish.',
+      'https://www.nevada211.org',
+    ],
+    [
+      'museums-attractions',
+      'Discovery Children’s Museum',
+      'Three floors of hands-on exhibits downtown, from a water play area for toddlers to a 70-foot climbing tower.',
+      'https://discoverykidslv.org',
+    ],
+    [
+      'healthcare',
+      'Free Childhood Immunization Clinic',
+      'Back-to-school and routine vaccines for children and teens. Walk-ins welcome; bring your child’s vaccine record.',
+      'https://www.southernnevadahealthdistrict.org',
+    ],
+    [
+      'family-assistance',
+      'Free Grocery Distribution',
+      'Fresh produce and pantry staples for families, no paperwork needed.',
+      'https://www.threesquare.org',
+    ],
+    [
+      'parks-playgrounds',
+      'Cornerstone Park',
+      'A lake with ducks, a shaded playground and a walking loop.',
+      'https://www.cityofhenderson.com',
+    ],
+    [
+      'sports-swim',
+      'Pavilion Center Pool Open Swim',
+      'Outdoor pool with a zero-depth entry, slides and lifeguards on duty.',
+      'https://www.lasvegasnevada.gov',
+    ],
+    [
+      'libraries',
+      'Teen Makerspace',
+      '3D printers, sewing machines and a recording booth for teens.',
+      'https://lvccld.org',
+    ],
+    [
+      'childcare-education',
+      'Online Tutoring',
+      'Free live tutors in math, reading and science, every afternoon, with your library card.',
+      'https://lvccld.org',
+    ],
+    [
+      'museums-attractions',
+      'Springs Preserve',
+      'Gardens, desert animals, a train and a playground where Las Vegas began.',
+      'https://www.springspreserve.org',
+    ],
+    [
+      'parks-playgrounds',
+      'Henderson Bird Viewing Preserve',
+      'Flat, stroller-friendly paths around nine ponds full of birds.',
+      'https://www.cityofhenderson.com',
+    ],
+    [
+      'parks-playgrounds',
+      'Red Rock Canyon Scenic Drive',
+      'A 13-mile loop with short, kid-sized hikes and petroglyphs.',
+      'https://www.redrockcanyonlv.org',
+    ],
+    [
+      'indoor-play',
+      'Desert Breeze Indoor Playground',
+      'A free, air-conditioned soft-play room inside the community center.',
+      'https://www.clarkcountynv.gov',
+    ],
+    [
+      'music-arts',
+      'Winchester Dondero Cultural Center',
+      'Free family art days, gallery shows and kids’ theatre.',
+      'https://www.clarkcountynv.gov',
+    ],
+    [
+      'healthcare',
+      'Nevada Check Up',
+      'Low-cost health insurance for children in families that earn too much for Medicaid.',
+      'https://dwss.nv.gov',
+    ],
+    [
+      'childcare-education',
+      'Child Care Subsidy Program',
+      'Help paying for licensed childcare while you work or go to school.',
+      'https://dwss.nv.gov',
+    ],
+    [
+      'parks-playgrounds',
+      'Craig Ranch Park Splash Pad',
+      'A big splash pad, a skate park and an amphitheatre lawn.',
+      'https://www.cityofnorthlasvegas.com',
+    ],
+    [
+      'sports-swim',
+      'Boulder City Pool',
+      'Indoor pool with family swim and swim lessons.',
+      'https://www.bcnv.org',
+    ],
+  ],
+}

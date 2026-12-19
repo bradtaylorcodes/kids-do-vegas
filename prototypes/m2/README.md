@@ -1,17 +1,23 @@
-# M2 design prototypes (#54)
+# Kids Do Vegas · Mojave prototypes (#54)
 
-Throwaway HTML for the design system, the Resources directory and the Resource page. Never merged into the app.
+Open [index.html](index.html) directly. To serve the pages locally from the repository root, run `python3 -m http.server 8099 -d prototypes` and visit http://localhost:8099/m2/. Serve both folders so the shared illustrations, marks, fonts and photography in [mojave](../mojave/) are available.
 
-```sh
-python3 -m http.server 8099 -d prototypes/m2   # then open http://localhost:8099
-```
+These static, bilingual prototypes follow [DESIGN.md](../../DESIGN.md). They use real browser controls and hand-written sample listings in data.js. No app server, CDN or database is required.
 
-The black bar at the bottom of each page switches language (EN/ES), font pairing (1–3) and the variants of each page. State is in the query string, so every view has a URL.
+- [Design system](design-system.html) displays the palette and computed contrast ratios, type, character art, categories, controls and listing cards. theme.js provides the palette and category mapping. m2.css and ui.js supply the working components.
+- [Resources directory](directory.html) supports text search, combined age groups, area, category, free-only filtering and eight results per page. Valley-wide services remain available with an area selected.
+- [Resource detail](resource.html) opens the five-branch library example. Try the links on the index for translation notes, a long Spanish title, a Valley-wide service and report states.
 
-- `theme.js`: the tokens, as a Tailwind v4 `@theme static` block plus three small utilities (`chip`, `card`, `pill-title`). #57 copies it into the public stylesheet. Use plain `@theme` there, because the app doesn't read unused tokens at runtime.
-- `data.js`: hand-written sample content, including a Resource with five Locations, Valley-wide Resources, a Resource with no Price Note, Automatic and Not translated Listings, and long Spanish titles.
-- `ui.js`: shared components (header, band, cards, chips, footer) and the prototype bar.
+## Comparing layouts
 
-Checked with axe (WCAG 2.2 A/AA plus best practice) at 390px and 1280px in both languages, with no violations and no horizontal scroll. The design-system page computes every colour pairing's contrast from the tokens.
+Both resource pages open in layout B. The directory leads with illustrated categories so parents can see what they can search for.
 
-Placeholders: Category art is emoji, and the mascots are rough crops from `assets/kids-do-vegas-homepage-detailed.png`.
+Use the floating arrows or left and right keys outside text fields. The layout, language, filters and saved listing IDs travel in the URL. Switch between English and Spanish in the header.
+
+| URL option | Directory | Resource detail |
+| --- | --- | --- |
+| ?variant=A | Canyon search and photo grid | Introduction and photo, followed by locations and visit facts |
+| ?variant=B | Illustrated categories first | Large photo and sticky visit information |
+| ?variant=C | Sidebar filters and compact list | Category banner and upcoming events first when available |
+
+The home and events links lead to the separate English homepage study. Its in-memory saved list is independent. Sample photos are illustrative Unsplash images, identified by the image IDs in their filenames. Illustrations stand in for services without photos. The report form validates locally and never transmits input. Phone, website and directions links use the sample data and may open external apps or sites.

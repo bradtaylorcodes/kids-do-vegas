@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="valley" preserveAspectRatio="none" viewBox="0 0 1440 420" fill="#FFFAF0">
+<style>
+  #valley:target .wave {fill:#ffb769}
+  #valley:target .near {transform:translateX(-87px)}
+  #valley:target .far {transform:translateX(59px)}
+  #valley:target .spark {transform:translate(-30px,-12px)}
+</style>
+<defs>
+<g id="pear">
+<g fill="#187060"><ellipse rx="24" ry="44"/><ellipse cx="-25" cy="-37" rx="17" ry="30" transform="rotate(-34 -25 -37)"/><ellipse cx="21" cy="-58" rx="21" ry="35" transform="rotate(25 21 -58)"/></g>
+<path fill="#ff594a" d="M25-88q-10-23 5-13 11-20 12 3 17-5-3 14zM-48-58q-18 0-13-12l9 2q2-17 10 7z"/>
+<path stroke="#86d590" stroke-width="4" stroke-linecap="round" d="M0 1v-4m-12-11v-4m24-1v-4m-42-14v-4m53-15v-5m7-12v-3m-18 10v-3"/>
+</g>
+<g id="cloud"><path d="M0 0Q1-18 31-16C35-54 93-54 99-22Q129-34 139-9Q169-11 170 0Z"/></g>
+<g id="bush" fill="#52b788"><path d="M0 0Q-55-73-12-34Q-22-93 3-38Q33-97 21-37Q71-71 23 0Z"/></g>
+<g id="star"><path d="M0-17Q2-2 14 0Q2 2 0 17Q-2 2-14 0Q-2-2 0-17"/></g>
+</defs>
+<use href="#cloud" x="162" y="112"/><use href="#cloud" transform="translate(1090 80) scale(.72)"/>
+<use class="spark" href="#star" x="353" y="53"/><use href="#star" x="1100" y="139"/><use href="#star" transform="translate(1127 117) scale(.55)"/>
+<path fill="#ff9950" d="M0 75L97 126 151 216 238 184 273 205 329 264 427 295 530 342 815 350 990 306 1070 235 1121 223 1205 143 1266 160 1366 73 1440 109V420H0Z"/>
+<path fill="#ff7849" d="M0 58L59 66 83 120 111 126 160 225 242 253 307 315 552 398H0ZM910 394L1150 269 1217 247 1260 113 1324 95 1342 130 1371 116 1396 40 1440 26V420Z"/>
+<path fill="#c75b39" d="M0 58L37 139 87 152 120 216 60 201 157 236 188 265 0 230ZM1440 26L1400 130 1370 165 1357 243 1314 206 1325 121 1290 152 1250 258 1181 306 1440 250Z"/>
+<path fill="#a84439" d="M0 179Q124 266 283 298L404 393H0ZM1440 178L1330 276 1150 340 1440 379Z"/>
+<path fill="#f6a35d" d="M0 277Q152 284 372 334T820 361Q1228 305 1440 294V420H0Z"/>
+<g class="near"><use href="#pear" transform="translate(169 317) scale(1.5)"/><use href="#pear" transform="translate(92 346) scale(-.88 .88)"/>
+</g><g class="far"><use href="#pear" transform="translate(1350 299) scale(-1.2 1.2)"/>
+</g><path fill="#298575" d="M0 290Q131 290 341 385L0 420ZM1440 253Q1270 302 1153 400H1440Z"/>
+<use href="#bush" x="238" y="356"/><use href="#bush" x="39" y="331"/><use href="#bush" x="1403" y="306"/>
+<path class="wave" d="M0 313C226 326 278 404 535 364S825 336 1023 363S1320 325 1440 298V420H0Z"/>
+</svg>

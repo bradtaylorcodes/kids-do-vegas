@@ -1,12 +1,10 @@
-// Shared prototype UI. Pages call render(html) with markup built from these helpers.
-// Prototype state lives in the query string (lang, fp, filters) so every view has a URL.
+// Shared M2 prototype components. Query parameters preserve language, filters and saved items.
 
 const params = new URLSearchParams(location.search)
 const LANG = params.get('lang') === 'es' ? 'es' : 'en'
-const FP = ['1', '2', '3'].includes(params.get('fp')) ? params.get('fp') : '1'
+window.concept = 'G'
 document.documentElement.lang = LANG
-document.documentElement.classList.add('fp-' + FP)
-
+const say = (en, es) => (LANG === 'es' ? es : en)
 const T = {
   nav: { en: 'Main', es: 'Principal' },
   resources: { en: 'Resources', es: 'Recursos' },
@@ -41,34 +39,19 @@ const t = (key, ...args) => {
 function field(listing, name) {
   const value = listing[name]
   if (!value) return null
-  if (LANG === 'es' && value.es && listing.translation !== 'none') return { text: value.es, lang: 'es' }
+  if (LANG === 'es' && value.es && listing.translation !== 'none')
+    return { text: value.es, lang: 'es' }
   return { text: value.en, lang: 'en' }
 }
 const tr = (obj) => obj[LANG] ?? obj.en
 
-/** A link to another prototype page that keeps the prototype's language and font choice. */
-function href(page, extra = {}) {
-  const q = new URLSearchParams()
-  if (LANG === 'es') q.set('lang', 'es')
-  if (FP !== '1') q.set('fp', FP)
-  if (params.get('filters')) q.set('filters', params.get('filters'))
-  for (const [k, v] of Object.entries(extra)) {
-    for (const item of [].concat(v)) if (item !== undefined && item !== null && item !== '') q.append(k, item)
-  }
-  const s = q.toString()
-  return page + (s ? '?' + s : '')
-}
-function selfWith(changes) {
-  const q = new URLSearchParams(location.search)
-  for (const [k, v] of Object.entries(changes)) v === null ? q.delete(k) : q.set(k, v)
-  const s = q.toString()
-  return location.pathname.split('/').pop() + (s ? '?' + s : '')
-}
-
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+const esc = (s) =>
+  String(s).replace(
+    /[&<>"]/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c],
+  )
 const category = (slug) => CATEGORIES.find((c) => c.slug === slug)
 const area = (slug) => AREAS.find((a) => a.slug === slug)
-const catColor = (slug) => `var(--color-cat-${category(slug) ? slug : 'fallback'})`
 
 function formatDate(iso, opts = { month: 'short', day: 'numeric', year: 'numeric' }) {
   return new Date(iso + 'T12:00:00').toLocaleDateString(LANG === 'es' ? 'es-US' : 'en-US', opts)
@@ -77,136 +60,169 @@ function ageLabel([min, max]) {
   return min === 0 && max === 18 ? t('allAges') : t('ages', min, max)
 }
 
-// ---------- Components ----------
-
-function logo() {
-  return `<a href="${href('index.html')}" aria-label="${t('home')}" class="inline-flex items-center gap-2 rounded-chip bg-cream px-3.5 py-2 no-underline text-ink shadow-pill">
-    <svg aria-hidden="true" viewBox="0 0 40 40" class="size-8 shrink-0">
-      <g stroke="var(--color-sun-500)" stroke-width="3.5" stroke-linecap="round">
-        ${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<line x1="20" y1="3" x2="20" y2="8" transform="rotate(${a} 20 20)"/>`).join('')}
-      </g>
-      <circle cx="20" cy="20" r="8.5" fill="var(--color-sun-300)" stroke="var(--color-sun-500)" stroke-width="2"/>
-    </svg>
-    <span class="font-display text-[1.15rem] leading-[0.95] font-semibold">Kids Do<br>Vegas</span>
-  </a>`
+window.wave = function (color) {
+  return `<svg aria-hidden="true" viewBox="0 0 1440 48" preserveAspectRatio="none" class="wave"><path fill="${color}" d="M0 24c120 18 240 24 360 14S600 6 720 10s240 30 360 30 240-22 360-26v34H0z"/></svg>`
 }
 
-function header(current) {
-  const item = (key, page) =>
-    `<li><a href="${href(page)}" class="block rounded-chip px-3 py-1.5 font-bold text-ink no-underline hover:bg-sand ${current === key ? 'bg-sand underline decoration-2' : ''}" ${current === key ? 'aria-current="page"' : ''}>${t(key)}</a></li>`
-  const other = LANG === 'es' ? 'en' : 'es'
-  const switchHref = selfWith({ lang: other === 'es' ? 'es' : null })
-  return `<header class="relative z-10 mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 pt-4 sm:px-6">
-    ${logo()}
-    <a href="${switchHref}" lang="${other}" hreflang="${other}" title="${t('switchToDesc')}" class="order-2 rounded-chip bg-cream px-3.5 py-2 text-small font-bold text-ink no-underline shadow-pill sm:order-3">${t('switchTo')}</a>
-    <nav aria-label="${t('nav')}" class="order-3 w-full sm:order-2 sm:ml-auto sm:w-auto">
-      <ul class="flex justify-between gap-1 rounded-chip bg-cream p-1 shadow-pill sm:justify-start">
-        ${item('resources', 'directory.html')}${item('events', '#')}${item('areas', '#')}
-      </ul>
-    </nav>
-  </header>`
+const defaultLayout = 'B'
+const layout = ['A', 'B', 'C'].includes(params.get('variant'))
+  ? params.get('variant')
+  : defaultLayout
+const pageName = location.pathname.split('/').pop() || 'index.html'
+const saved = new Set((params.get('saved') || '').split(',').filter(Boolean))
+function link(page, change = {}, keep = false) {
+  const q = new URLSearchParams(keep ? params : undefined)
+  const defaults = {
+    lang: LANG === 'es' ? 'es' : null,
+    variant: layout === defaultLayout ? null : layout,
+    saved: [...saved].join(','),
+  }
+  for (const [k, v] of Object.entries({ ...defaults, ...change })) {
+    q.delete(k)
+    for (const x of [].concat(v)) if (x != null && x !== '') q.append(k, x)
+  }
+  return page + (q.size ? '?' + q : '')
 }
-
-function wave(color, flip = false) {
-  return `<svg aria-hidden="true" viewBox="0 0 1440 48" preserveAspectRatio="none" class="block h-6 w-full sm:h-10 ${flip ? 'rotate-180' : ''}"><path fill="${color}" d="M0 24c120 18 240 24 360 14S600 6 720 10s240 30 360 30 240-22 360-26v34H0z"/></svg>`
+const selfWith = (changes) => link(pageName, changes, true)
+const dir = (changes = {}) => link('directory.html', { r: null, report: null, ...changes }, true)
+const catArt = (slug) => art(categoriesArt[slug][0])
+const tint = (slug) => categoriesArt[slug][1]
+const sample = say(
+  'Prototype · Sample listings and illustrative photos',
+  'Prototipo · Datos de ejemplo y fotos ilustrativas',
+)
+const systemLabel = say('Design system', 'Sistema de diseño')
+const photos = {
+  library: 'img/1481627834876-b7833e8f5570.jpg',
+  park: 'img/1502086223501-7ea6ecd79368.jpg',
+  books: 'img/1503676260728-1c00da094a0b.jpg',
+  paint: 'img/1541961017774-22349e4a1262.jpg',
+  pool: '../mojave/1530549387789-4c1017266635.jpg',
+  play: '../mojave/1575783970733-1aaedde1db74.jpg',
+  blocks: '../mojave/1541692641319-981cc79ee10a.jpg',
+  baby: '../mojave/1472162072942-cd5147eb3902.jpg',
+  museum: '../mojave/1516627145497-ae6968895b74.jpg',
+  canyon: '../mojave/1500530855697-b586d89ba3ee.jpg',
+  arts: '../mojave/1513364776144-60967b0f800f.jpg',
+  kid: '../mojave/1503454537195-1dcabb73ffb9.jpg',
 }
-
-/** Short coloured band at the top of an inner page, with art at the side. */
-function band({ color, art, title, titleLang, sub, extra = '' }) {
-  return `<div class="relative" style="background:${color}">
-    ${header(window.CURRENT)}
-    <div class="mx-auto flex max-w-6xl items-end gap-4 px-4 pb-4 pt-6 sm:px-6 sm:pt-10">
-      <div class="min-w-0 flex-1">
-        <h1 class="text-h1 text-ink" ${titleLang ? `lang="${titleLang}"` : ''}>${title}</h1>
-        ${sub ? `<p class="mt-2 max-w-2xl text-ink">${sub}</p>` : ''}
-        ${extra}
-      </div>
-      <div class="shrink-0">${art}</div>
-    </div>
-    ${wave('var(--color-sand)')}
-  </div>`
+const photoKeys = {
+  'library-district-branches': 'library',
+  'discovery-childrens-museum': 'museum',
+  'cornerstone-park': 'park',
+  'pavilion-center-pool': 'pool',
+  'teen-makerspace': 'arts',
+  'online-tutoring': 'books',
+  'springs-preserve': 'kid',
+  'red-rock-scenic-drive': 'canyon',
+  'desert-breeze-indoor-playground': 'blocks',
+  'winchester-dondero-cultural-center': 'paint',
+  'craig-ranch-splash-pad': 'play',
+  'boulder-city-pool': 'pool',
 }
-
-function mascot(name, size = 'size-20 sm:size-28') {
-  return `<img src="img/${name}.png" alt="" class="${size} rounded-full border-4 border-cream object-cover shadow-card">`
+const eventPhotos = ['baby', 'blocks', 'library', 'books', 'kid', 'museum']
+const visual = (r, photo = photoKeys[r.slug]) =>
+  photo
+    ? `<img src="${photos[photo]}" alt="">`
+    : `<div class="illustration" style="background:${tint(r.category)}">${catArt(r.category)}</div>`
+const savedLabel = say('Saved', 'Guardados')
+const wordmark = `<a class="logo" href="../mojave/index.html">${sunMark}Kids Do Vegas</a>`
+function header() {
+  return `<header class="wrap top">${wordmark}<nav aria-label="${t('nav')}"><a href="../mojave/index.html#results">${t('events')}</a><a href="${link('directory.html')}" ${['resource.html', 'directory.html'].includes(pageName) ? 'aria-current="page"' : ''}>${t('resources')}</a><a href="${link('directory.html')}#areas">${t('areas')}</a></nav><div class="tools"><a lang="${say('es', 'en')}" href="${selfWith({ lang: say('es', null) })}">${t('switchTo')}</a><button class="pill" data-library aria-label="${savedLabel}">${icon('heart')}<span>${savedLabel}</span><small id="total"></small></button></div></header>`
 }
-function categoryArt(slug, size = 'size-20 sm:size-28', text = 'text-4xl sm:text-6xl') {
-  const c = category(slug)
-  return `<div aria-hidden="true" class="${size} ${text} grid place-items-center rounded-full border-4 border-cream shadow-card" style="background:${catColor(slug)}">${c ? c.icon : '✨'}</div>`
+window.hero = function (title, body = '') {
+  return `<div class="hero"><div class="copy"><h1>${title}</h1>${body}</div>${canyonScene()}</div>`
 }
-
-const chipAge = (ages) => `<span class="chip bg-age-bg text-age-fg">${ageLabel(ages)}</span>`
-const chipFree = () => `<span class="chip bg-free-bg text-free-fg">${t('free')}</span>`
-
-function translationNote(listing) {
-  if (LANG !== 'es' || listing.translation === 'edited') return ''
-  const automatic = listing.translation === 'automatic'
-  return `<p class="mt-3 inline-flex items-center gap-1.5 rounded-control bg-note-bg px-3 py-1.5 text-small font-bold text-note-fg">
-    <span aria-hidden="true">${automatic ? '🌐' : 'ℹ️'}</span>${automatic ? t('automatic') : t('notTranslated')}</p>`
+const titleWith = (name, title) => `<div class="title">${wildlife(name)}<h2>${title}</h2></div>`
+window.tiles = function () {
+  return `<div class="tiles">${CATEGORIES.map((c) => `<a style="background:${tint(c.slug)}" href="${dir({ category: c.slug, page: null })}#results">${catArt(c.slug)}${tr(c.name)}</a>`).join('')}</div>`
 }
-
-function whereLabel(r) {
-  if (r.locations.length === 0) return `<span aria-hidden="true">🌵</span> ${t('valleyWide')}`
-  if (r.locations.length === 1) return `<span aria-hidden="true">📍</span> ${esc(area(r.locations[0].area).name)}`
-  return `<span aria-hidden="true">📍</span> ${t('nLocations', r.locations.length)}`
+window.areaLinks = function () {
+  return `<section class="wrap section centered" id="areas">${titleWith('jackrabbit', say('Explore by area', 'Explora por área'))}<div class="row">${AREAS.map((a) => `<a class="pill gold" href="${dir({ area: a.slug, page: null })}#results">${icon('pin')}${a.name}</a>`).join('')}</div></section>`
 }
-
+const local = (r, k) => {
+  const v = field(r, k)
+  return v ? `<span lang="${v.lang}">${esc(v.text)}</span>` : ''
+}
+const translationNote = (r) =>
+  LANG === 'es' && r.translation !== 'edited'
+    ? `<span class="note">${t(r.translation === 'automatic' ? 'automatic' : 'notTranslated')}</span>`
+    : ''
+const place = (r) =>
+  r.locations.length === 0
+    ? t('valleyWide')
+    : r.locations.length > 1
+      ? t('nLocations', r.locations.length)
+      : area(r.locations[0].area).name
+function tags(r) {
+  const price = field(r, 'priceNote')?.text.match(/^\$[0-9]+(?:\.[0-9]{2})?/)?.[0]
+  return `<div class="tags"><span>${ageLabel(r.ages)}</span><span class="${r.free ? 'free' : 'paid'}">${r.free ? t('free') : price || say('Paid', 'Con costo')}</span></div>`
+}
+const heart = (id, label) =>
+  `<button type="button" data-save="${id}" class="heart" aria-pressed="${saved.has(id)}" aria-label="${say('Save', 'Guardar')} ${esc(label)}">${icon('heart')}</button>`
 function resourceCard(r) {
-  const title = field(r, 'title')
-  const c = category(r.category)
-  return `<li class="card relative flex gap-3 p-3 transition hover:-translate-y-0.5 sm:gap-4 sm:p-4">
-    ${categoryArt(r.category, 'size-16 sm:size-20 border-0 shadow-none', 'text-3xl sm:text-4xl')}
-    <div class="min-w-0 flex-1">
-      <h3 class="text-h3"><a href="${href('resource.html', { r: r.slug })}" lang="${title.lang}" class="text-ink no-underline after:absolute after:inset-0 after:content-[''] hover:underline">${esc(title.text)}</a></h3>
-      <p class="mt-0.5 text-small text-ink-soft">${tr(c.name)} · ${whereLabel(r)}</p>
-      <p class="mt-2 flex flex-wrap gap-1.5">${chipAge(r.ages)}${r.free ? chipFree() : ''}</p>
-    </div>
-  </li>`
+  return `<article class="listing"><a href="${link('resource.html', { r: r.slug, report: null }, true)}"><div class="media">${visual(r)}</div><div class="caption"><small>${tr(category(r.category).name)}</small><h3>${local(r, 'title')}</h3><div class="place">${icon('pin')}${place(r)}</div>${tags(r)}${translationNote(r)}</div></a>${heart(r.slug, field(r, 'title').text)}</article>`
 }
-
 function eventCard(e) {
-  const title = e.untranslated || LANG === 'en' ? { text: e.title.en, lang: 'en' } : { text: e.title.es, lang: 'es' }
-  const day = formatDate(e.date, { weekday: 'short' }).replace('.', '')
-  const num = formatDate(e.date, { day: 'numeric' })
-  const month = formatDate(e.date, { month: 'short' }).replace('.', '')
-  return `<li class="card relative flex gap-3 p-3 sm:p-4">
-    <div class="grid size-16 shrink-0 -rotate-3 place-items-center rounded-2xl bg-sun-300 text-center font-display leading-none text-ink shadow-pill" aria-hidden="true">
-      <span><span class="block text-chip uppercase">${day}</span><span class="block text-2xl">${num}</span><span class="block text-chip uppercase">${month}</span></span>
-    </div>
-    <div class="min-w-0 flex-1">
-      <h3 class="text-h3"><a href="#" lang="${title.lang}" class="text-ink no-underline after:absolute after:inset-0 after:content-[''] hover:underline">${esc(title.text)}</a></h3>
-      <p class="mt-0.5 text-small text-ink-soft"><span class="sr-only">${formatDate(e.date, { weekday: 'long', month: 'long', day: 'numeric' })}, </span>${e.time[LANG]} · ${esc(e.location)}</p>
-      <p class="mt-2 flex flex-wrap gap-1.5">${chipAge(e.ages)}${e.free ? chipFree() : ''}</p>
-    </div>
-  </li>`
+  const i = EVENTS.indexOf(e)
+  return `<article class="listing event"><div class="media">${visual(null, eventPhotos[i])}<time class="stamp" datetime="${e.date}">${formatDate(e.date, { weekday: 'short' })}<b>${formatDate(e.date, { day: 'numeric' })}</b>${formatDate(e.date, { month: 'short' })}</time></div><div class="caption"><h3>${local(e, 'title')}</h3><small>${tr(e.time)} · ${e.location}</small>${tags(e)}${e.untranslated ? translationNote({ translation: 'none' }) : ''}</div>${heart('e' + i, tr(e.title))}</article>`
 }
-
-function footer() {
-  return `<div class="mt-16">${wave('var(--color-teal-800)')}</div>
-  <footer class="-mt-px bg-teal-800 text-white">
-    <div class="mx-auto max-w-6xl px-4 pb-10 pt-4 sm:px-6">
-      <ul class="flex flex-wrap gap-x-6 gap-y-2 font-bold">
-        <li><a class="text-white" href="#">${t('about')}</a></li>
-        <li><a class="text-white" href="mailto:hello@kidsdovegas.com">${t('contact')}</a></li>
-      </ul>
-      <p class="mt-3 max-w-2xl text-small text-white">${t('footerLine')}</p>
-    </div>
-  </footer>`
+function fillSaved() {
+  const content = [
+    ...RESOURCES.filter((r) => saved.has(r.slug)).map(resourceCard),
+    ...EVENTS.filter((_, i) => saved.has('e' + i)).map(eventCard),
+  ]
+  document.querySelector('#total').textContent = content.length || ''
+  document.querySelector('dialog .grid').innerHTML =
+    content.join('') ||
+    `<p class="empty">${say('Use a heart to save a resource or event.', 'Usa el corazón para guardar un recurso o evento.')}</p>`
 }
-
-/** Prototype-only controls: language, font pairing, and page-specific variants. */
-function toolbar(extra = '') {
-  const btn = (label, url, on) =>
-    `<a href="${url}" class="inline-block min-h-6 rounded-md px-2 py-1 no-underline ${on ? 'bg-white text-black' : 'text-white hover:bg-white/20'}">${label}</a>`
-  return `<aside aria-label="Prototype controls" class="fixed inset-x-2 bottom-2 z-50 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-black/85 px-3 py-2 font-sans text-[12px] text-white shadow-lg sm:inset-x-auto sm:right-3">
-    <span class="font-bold opacity-70">PROTOTYPE</span>
-    <span>${btn('EN', selfWith({ lang: null }), LANG === 'en')}${btn('ES', selfWith({ lang: 'es' }), LANG === 'es')}</span>
-    <span>Font ${['1', '2', '3'].map((n) => btn(n, selfWith({ fp: n === '1' ? null : n }), FP === n)).join('')}</span>
-    ${extra}
-    <a href="${href('index.html')}" class="inline-block py-1 text-white">Index</a>
-  </aside>`
-}
-
-function render(html) {
-  document.getElementById('app').innerHTML = html
+window.mount = function (content, variants = []) {
+  const change = (n) => selfWith({ variant: 'ABC'[('ABC'.indexOf(layout) + n + 3) % 3] })
+  const bar = variants.length
+    ? `<aside class="switcher" aria-label="${say('Prototype layouts', 'Diseños del prototipo')}"><a aria-label="${say('Previous layout', 'Diseño anterior')}" href="${change(-1)}">←</a><span>${layout} · ${variants['ABC'.indexOf(layout)]}</span><a aria-label="${say('Next layout', 'Diseño siguiente')}" href="${change(1)}">→</a></aside>`
+    : ''
+  document.body.classList.add('layout-' + layout)
+  document.getElementById('app').innerHTML =
+    header() +
+    '<main>' +
+    content +
+    `</main><footer><div class="wrap"><nav><a href="${link('index.html')}">${say('Prototypes', 'Prototipos')}</a><a href="${link('design-system.html')}">${systemLabel}</a><a href="${link('directory.html')}">${t('resources')}</a><a href="${link('resource.html')}">${say('Resource detail', 'Ficha de recurso')}</a></nav><p>${t('footerLine')}</p><small>${sample}</small></div></footer>${bar}<dialog aria-labelledby="saved"><form method="dialog"><button class="pill" aria-label="${say('Close', 'Cerrar')}">${icon('close')}</button></form><h2 id="saved">${savedLabel}</h2><div class="grid"></div></dialog>`
+  fillSaved()
+  if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView()
+  if (variants.length)
+    document.addEventListener('keydown', (e) => {
+      if (
+        e.altKey ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.target.closest('input,select,textarea,dialog,[contenteditable]')
+      )
+        return
+      if (['ArrowLeft', 'ArrowRight'].includes(e.key)) {
+        e.preventDefault()
+        location.href = change(e.key === 'ArrowRight' ? 1 : -1)
+      }
+    })
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-library]')) document.querySelector('dialog').showModal()
+    const b = e.target.closest('[data-save]')
+    if (!b) return
+    const id = b.dataset.save
+    if (saved.has(id)) saved.delete(id)
+    else saved.add(id)
+    document
+      .querySelectorAll('[data-save]')
+      .forEach((el) => el.setAttribute('aria-pressed', saved.has(el.dataset.save)))
+    const list = [...saved].join(',')
+    document.querySelectorAll('a[href*=".html"]:not([href^="../"])').forEach((a) => {
+      const url = new URL(a.href)
+      if (list) url.searchParams.set('saved', list)
+      else url.searchParams.delete('saved')
+      a.href = url.href
+    })
+    document.querySelectorAll('input[name=saved]').forEach((input) => (input.value = list))
+    history.replaceState(null, '', selfWith({ saved: list }) + location.hash)
+    fillSaved()
+  })
 }

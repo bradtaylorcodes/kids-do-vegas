@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Character outlines · Kids Do Vegas</title>
+    <link rel="stylesheet" href="fonts.css" />
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      main {
+        max-width: 980px;
+        margin: auto;
+        padding: 24px;
+      }
+      section {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        align-items: end;
+        gap: 16px;
+        padding: 20px 0;
+      }
+      h2 {
+        grid-column: 1/-1;
+        font-size: clamp(22px, 3vw, 32px);
+      }
+      section .wildlife {
+        width: 100%;
+        height: clamp(104px, 22vw, 220px);
+      }
+      section + section {
+        border-top: 2px solid #f6e3c5;
+      }
+      nav {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin: 18px 0;
+      }
+      a {
+        color: inherit;
+      }
+      @media (max-width: 640px) {
+        main {
+          padding: 14px;
+        }
+        section {
+          gap: 4px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="thin-outlines"><h2>Thin warm brown</h2></section>
+      <section><h2>Original</h2></section>
+      <section class="no-outlines"><h2>Without outlines</h2></section>
+      <nav>
+        <a href="index.html?variant=G&outlines=off">Preview without outlines</a> ·
+        <a href="index.html?variant=G&outlines=original">Original</a> ·
+        <a href="index.html?variant=G">Thin warm brown</a>
+      </nav>
+    </main>
+    <script src="characters.js"></script>
+    <script src="hares.js"></script>
+    <script src="tortoises.js"></script>
+    <script src="wildlife.js"></script>
+    <script>
+      const concept = 'G',
+        params = new URLSearchParams()
+      for (const section of document.querySelectorAll('section'))
+        section.insertAdjacentHTML(
+          'beforeend',
+          ['jackrabbit', 'tortoise', 'roadrunner'].map((name) => wildlife(name)).join(''),
+        )
+    </script>
+  </body>
+</html>

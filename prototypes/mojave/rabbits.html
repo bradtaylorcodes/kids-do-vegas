@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Jackrabbit studies · Kids Do Vegas</title>
+    <link rel="stylesheet" href="fonts.css" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #fffaf0;
+        color: #252d49;
+        font:
+          750 17px Nunito,
+          sans-serif;
+      }
+      main {
+        margin: auto;
+        width: min(96%, 1080px);
+        padding: 24px 0;
+      }
+      h1,
+      h2,
+      b {
+        font: 600 clamp(19px, 3vw, 28px) Fredoka;
+        margin: 0;
+        letter-spacing: -0.02em;
+      }
+      h1 {
+        font-size: clamp(28px, 4vw, 44px);
+      }
+      header,
+      footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      section {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        margin: 20px auto;
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+        color: inherit;
+        padding: 10px 3px;
+        border-radius: 24px;
+        border: 3px solid transparent;
+        background: none;
+      }
+      button:hover {
+        background: #f6e3c5;
+      }
+      button[aria-pressed='true'] {
+        border-color: #252d49;
+        background: #ffe5a3;
+      }
+      svg {
+        display: block;
+        width: 100%;
+        height: clamp(156px, 23vw, 235px);
+        margin-bottom: 8px;
+      }
+      #turtles {
+        display: flex;
+        align-items: center;
+        justify-content: space-evenly;
+        border-top: 2px solid #f6e3c5;
+        padding-top: 16px;
+      }
+      #turtles button {
+        width: 27%;
+      }
+      #turtles svg {
+        height: clamp(95px, 13vw, 142px);
+      }
+      a {
+        color: inherit;
+      }
+      #preview {
+        padding: 13px 23px;
+        background: #252d49;
+        color: white;
+        border-radius: 36px;
+        text-decoration: none;
+      }
+      @media (max-width: 710px) {
+        section {
+          grid-template-columns: 1fr 1fr;
+        }
+        #turtles {
+          flex-wrap: wrap;
+        }
+        #turtles h2 {
+          width: 100%;
+          text-align: center;
+        }
+        #turtles button {
+          width: 47%;
+        }
+        footer {
+          justify-content: center;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Desert jackrabbits</h1>
+        <a href="index.html?variant=G&hare=0&ink=0">Original pair</a>
+      </header>
+      <section id="rabbits"></section>
+      <section id="turtles">
+        <h2><a href="tortoises.html">Desert tortoises →</a></h2>
+      </section>
+      <footer>Choose a hare and a tortoise.<a id="preview">See them in the canyon →</a></footer>
+    </main>
+    <script src="characters.js"></script>
+    <script src="hares.js"></script>
+    <script src="tortoises.js"></script>
+    <script src="wildlife.js"></script>
+    <script>
+      const concept = 'G',
+        params = new URLSearchParams('tortoise=0')
+      let hare = '2',
+        ink = '1'
+      document.querySelector('#rabbits').innerHTML = window.hares
+        .map(
+          ({ name }, i) =>
+            `<button data-hare="${i + 1}">${wildlife('jackrabbit', i + 1)}<b>${i + 1} · ${name}</b></button>`,
+        )
+        .join('')
+      document
+        .querySelector('#turtles')
+        .insertAdjacentHTML(
+          'beforeend',
+          ['Original', 'Outlined']
+            .map(
+              (name, i) =>
+                `<button data-ink="${i}">${wildlife('tortoise', hare, !!i)}${name}</button>`,
+            )
+            .join(''),
+        )
+      function update() {
+        document
+          .querySelectorAll('button')
+          .forEach((b) =>
+            b.setAttribute('aria-pressed', b.dataset.hare === hare || b.dataset.ink === ink),
+          )
+        document.querySelector('#preview').href =
+          'index.html?variant=G&hare=' + hare + '&ink=' + ink
+      }
+      document.querySelectorAll('button').forEach(
+        (b) =>
+          (b.onclick = () => {
+            hare = b.dataset.hare ?? hare
+            ink = b.dataset.ink ?? ink
+            update()
+          }),
+      )
+      update()
+    </script>
+  </body>
+</html>
