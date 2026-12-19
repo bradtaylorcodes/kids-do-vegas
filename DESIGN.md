@@ -210,4 +210,4 @@ Use the approved Mojave design and layout B. Illustrated Categories lead the dir
 | Text | Nunito 650 at 16px on phones and 17px on desktop, line height 1.45. Metadata 750, labels and controls 850. Labels 13–15px, controls 16px. Self-host both variable fonts. |
 | Corner radii | Fields 16px, date stamps 17px, tags and menus 20px, tiles and cards 24px, visit panel and dialogs 28px, portrait 24px on phones and 36px on desktop, search 60px, pills 99px |
 | Spacing | 6px tag gap, 12px inline gap, 16px fact rows, 24px dialog padding. Phone / desktop section padding 28 / 40px, tile gaps 10 / 14px, listing grid row × column gaps 18 × 10 / 24 × 18px. |
-| Layout | At 640px and below use 92% width. Otherwise use 91% up to 1160px. Stack visit details and use two listing columns at 820px and below. Use four listing columns above 820px. |
+| Layout | At 640px and below use 92% width. Otherwise use 91% up to 1160px. Stack visit details and use two listing columns at 820px and below. Use three listing columns from 821px through 1000px and four above 1000px. |
