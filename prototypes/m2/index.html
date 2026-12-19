@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>M2 prototypes · Kids Do Vegas</title>
+  <script src="theme.js"></script>
+</head>
+<body>
+  <div id="app"></div>
+  <script src="data.js"></script>
+  <script src="ui.js"></script>
+  <script>
+    window.CURRENT = null
+    const link = (page, label, q = {}) => `<li><a href="${href(page, q)}" class="font-bold">${label}</a></li>`
+    render(`
+      ${band({ color: 'var(--color-teal-300)', art: mascot('roadrunner'), title: 'M2 design prototypes', sub: 'Throwaway HTML for issue #54. Use the black bar at the bottom to switch language, font pairing and variants.' })}
+      <main class="mx-auto grid max-w-3xl gap-6 px-4 sm:px-6">
+        <section class="card p-5"><h2 class="text-h2 mb-2">Pages</h2><ul class="grid gap-2">
+          ${link('design-system.html', 'Design system')}
+          ${link('directory.html', 'Resources directory')}
+          ${link('directory.html', 'Directory, filtered to Henderson + Toddler + Free', { area: 'henderson', age: 'toddler', free: '1' })}
+          ${link('directory.html', 'Directory, empty state', { area: 'day-trips', age: 'baby' })}
+          ${link('directory.html', 'Directory, phone filters variant B', { filters: 'b' })}
+          ${link('resource.html', 'Resource with five Locations and upcoming Events', { r: 'library-district-branches' })}
+          ${link('resource.html', 'Valley-wide Resource', { r: 'nevada-211' })}
+          ${link('resource.html', 'Automatically translated Resource (view in ES)', { r: 'discovery-childrens-museum', lang: 'es' })}
+          ${link('resource.html', 'Resource with no Price Note', { r: 'cornerstone-park' })}
+          ${link('resource.html', 'Long Spanish title', { r: 'snhd-immunization-clinic', lang: 'es' })}
+        </ul></section>
+        <section class="card p-5 text-ink-soft"><h2 class="text-h2 mb-2 text-ink">Notes</h2>
+          <ul class="ml-5 list-disc">
+            <li>Category art is placeholder emoji; mascots are rough crops from the mockup.</li>
+            <li>The directory shows 8 per page here so pagination appears; the app uses 24.</li>
+            <li>The filter form is a real GET form: it works with JavaScript off in the app. Here, JavaScript only renders the sample data.</li>
+          </ul>
+        </section>
+      </main>
+      ${footer()}
+      ${toolbar()}
+    `)
+  </script>
+</body>
+</html>

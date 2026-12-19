@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resources · Kids Do Vegas (prototype)</title>
+  <script src="theme.js"></script>
+  <style type="text/tailwindcss">
+    /* Desktop shows the filters open whatever the phone disclosure says. */
+    @media (min-width: 64rem) {
+      details.filters::details-content { content-visibility: visible; display: block; block-size: auto; }
+      details.filters > summary { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script src="data.js"></script>
+  <script src="ui.js"></script>
+  <script>
+    window.CURRENT = 'resources'
+    const PAGE_SIZE = 8 // 24 in the app; smaller here so pagination shows with sample data
+    const VARIANT = params.get('filters') === 'b' ? 'b' : 'a'
+
+    const D = {
+      title: { en: 'Resources', es: 'Recursos' },
+      sub: { en: 'Parks, libraries, museums and services for kids and families across the Las Vegas Valley.', es: 'Parques, bibliotecas, museos y servicios para niños y familias en todo el valle de Las Vegas.' },
+      filters: { en: 'Filters', es: 'Filtros' },
+      nOn: { en: (n) => `${n} on`, es: (n) => `${n} activos` },
+      category: { en: 'Category', es: 'Categoría' },
+      anyCategory: { en: 'Any category', es: 'Cualquier categoría' },
+      area: { en: 'Area', es: 'Área' },
+      anyArea: { en: 'Any area', es: 'Cualquier área' },
+      age: { en: 'Age', es: 'Edad' },
+      freeOnly: { en: 'Free only', es: 'Solo gratis' },
+      apply: { en: 'Show results', es: 'Ver resultados' },
+      clear: { en: 'Clear filters', es: 'Borrar filtros' },
+      count: { en: (n) => `${n} ${n === 1 ? 'Resource' : 'Resources'}`, es: (n) => `${n} ${n === 1 ? 'recurso' : 'recursos'}` },
+      emptyTitle: { en: 'Nothing matches those filters', es: 'Nada coincide con esos filtros' },
+      emptyBody: { en: 'Try another Area or age, or clear the filters to see everything.', es: 'Pruebe con otra área u otra edad, o borre los filtros para ver todo.' },
+      prev: { en: 'Previous', es: 'Anterior' },
+      next: { en: 'Next', es: 'Siguiente' },
+      pagination: { en: 'Pages', es: 'Páginas' },
+      pageN: { en: (n) => `Page ${n}`, es: (n) => `Página ${n}` },
+      remove: { en: (x) => `Remove filter: ${x}`, es: (x) => `Quitar filtro: ${x}` },
+    }
+    const d = (k, ...a) => (typeof D[k][LANG] === 'function' ? D[k][LANG](...a) : D[k][LANG])
+
+    // The same query parameters the app's GET form will use.
+    const f = {
+      category: params.get('category') || '',
+      area: params.get('area') || '',
+      age: params.getAll('age'),
+      free: params.get('free') === '1',
+      page: Math.max(1, Number(params.get('page')) || 1),
+    }
+    const active = (f.category ? 1 : 0) + (f.area ? 1 : 0) + f.age.length + (f.free ? 1 : 0)
+
+    const matches = RESOURCES.filter((r) => {
+      if (f.category && r.category !== f.category) return false
+      if (f.area && r.locations.length > 0 && !r.locations.some((l) => l.area === f.area)) return false
+      if (f.age.length && !f.age.some((g) => { const b = AGE_GROUPS.find((x) => x.slug === g); return r.ages[0] <= b.max && r.ages[1] >= b.min })) return false
+      if (f.free && !r.free) return false
+      return true
+    }).sort((a, b) => field(a, 'title').text.localeCompare(field(b, 'title').text, LANG))
+
+    const pages = Math.max(1, Math.ceil(matches.length / PAGE_SIZE))
+    const page = Math.min(f.page, pages)
+    const shown = matches.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+    const base = { category: f.category, area: f.area, age: f.age, free: f.free ? '1' : '' }
+
+    const select = (name, label, anyLabel, options, value) => `
+      <label class="block">
+        <span class="mb-1 block text-small font-bold">${label}</span>
+        <span class="relative block"><select name="${name}" class="w-full appearance-none rounded-control border-2 border-control-line bg-cream px-3 py-2.5 pr-9 font-bold text-ink"><path d=%22M5 7l5 6 5-6%22 fill=%22none%22 stroke=%22%231d2733%22 stroke-width=%222.5%22 stroke-linecap=%22round%22/></svg>')] bg-[length:1.1rem] bg-[right_0.75rem_center] bg-no-repeat px-3 py-2.5 pr-9 font-bold text-ink">
+          <option value="">${anyLabel}</option>
+          ${options.map((o) => `<option value="${o.value}" ${o.value === value ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}
+        </select><svg aria-hidden="true" viewBox="0 0 20 20" class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2"><path d="M5 7l5 6 5-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></span>
+      </label>`
+
+    const ageChips = `
+      <fieldset class="min-w-0">
+        <legend class="mb-1 block text-small font-bold">${d('age')}</legend>
+        <div class="flex flex-wrap gap-1.5 ${VARIANT === 'b' ? 'max-lg:-mx-4 max-lg:flex-nowrap max-lg:overflow-x-auto max-lg:px-4 max-lg:pb-1' : ''}">
+          ${AGE_GROUPS.map((g) => `
+            <label class="chip relative cursor-pointer border-2 border-transparent bg-group-bg text-group-fg has-[:checked]:border-ink has-[:checked]:bg-ink has-[:checked]:text-cream has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink">
+              <input type="checkbox" name="age" value="${g.slug}" ${f.age.includes(g.slug) ? 'checked' : ''} class="sr-only">${tr(g.name)}
+            </label>`).join('')}
+        </div>
+      </fieldset>`
+
+    const freeToggle = `
+      <label class="flex cursor-pointer items-center justify-between gap-3 rounded-control border-2 border-control-line bg-cream px-3 py-2.5 font-bold">
+        ${d('freeOnly')}
+        <input type="checkbox" name="free" value="1" ${f.free ? 'checked' : ''} class="peer sr-only">
+        <span aria-hidden="true" class="relative h-6 w-11 rounded-full bg-ink-soft transition peer-checked:bg-free-fg peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink after:absolute after:left-0.5 after:top-0.5 after:size-5 after:rounded-full after:bg-white after:transition peer-checked:after:translate-x-5"></span>
+      </label>`
+
+    const fields = `
+      ${VARIANT === 'b' ? '<div class="grid grid-cols-2 gap-3 lg:grid-cols-1">' : '<div class="grid gap-3">'}
+        ${select('category', d('category'), d('anyCategory'), CATEGORIES.map((c) => ({ value: c.slug, label: tr(c.name) })), f.category)}
+        ${select('area', d('area'), d('anyArea'), AREAS.map((a) => ({ value: a.slug, label: a.name })), f.area)}
+      </div>
+      ${ageChips}
+      ${freeToggle}
+      <input type="hidden" name="lang" value="${LANG === 'es' ? 'es' : ''}" ${LANG === 'es' ? '' : 'disabled'}>
+      ${VARIANT === 'b' ? '<input type="hidden" name="filters" value="b">' : ''}
+      ${FP !== '1' ? `<input type="hidden" name="fp" value="${FP}">` : ''}
+      <div class="flex items-center gap-3">
+        <button class="flex-1 rounded-chip bg-red-600 px-5 py-3 font-display text-lg text-white shadow-pill hover:bg-red-700">${d('apply')}</button>
+        ${active ? `<a href="${href('directory.html')}" class="font-bold">${d('clear')}</a>` : ''}
+      </div>`
+
+    const form = VARIANT === 'a'
+      ? `<details class="filters card group">
+           <summary class="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 font-display text-lg [&::-webkit-details-marker]:hidden">
+             <span><span aria-hidden="true">⚙️</span> ${d('filters')}${active ? ` <span class="chip ml-1 bg-ink text-cream">${d('nOn', active)}</span>` : ''}</span>
+             <span aria-hidden="true" class="transition group-open:rotate-180">▾</span>
+           </summary>
+           <form method="get" class="grid gap-4 px-4 pb-4 lg:pt-4">${fields}</form>
+         </details>`
+      : `<form method="get" class="card grid gap-4 p-4">${fields}</form>`
+
+    // Chips for the filters that are on, each a link that removes it.
+    const activeChips = []
+    const without = (patch) => href('directory.html', { ...base, ...patch })
+    if (f.category) activeChips.push([tr(category(f.category).name), without({ category: '' })])
+    if (f.area) activeChips.push([area(f.area).name, without({ area: '' })])
+    for (const g of f.age) activeChips.push([tr(AGE_GROUPS.find((x) => x.slug === g).name), without({ age: f.age.filter((x) => x !== g) })])
+    if (f.free) activeChips.push([t('free'), without({ free: '' })])
+
+    const results = shown.length
+      ? `<ul class="grid gap-3 md:grid-cols-2">${shown.map(resourceCard).join('')}</ul>`
+      : `<div class="card flex flex-col items-center gap-3 px-6 py-10 text-center">
+           ${mascot('tortoise', 'size-28')}
+           <h2 class="text-h2">${d('emptyTitle')}</h2>
+           <p class="max-w-md text-ink-soft">${d('emptyBody')}</p>
+           <a href="${href('directory.html')}" class="mt-2 rounded-chip bg-red-600 px-5 py-3 font-display text-lg text-white no-underline shadow-pill hover:bg-red-700">${d('clear')}</a>
+         </div>`
+
+    const pager = pages > 1 ? `
+      <nav aria-label="${d('pagination')}" class="mt-6 flex items-center justify-center gap-1.5 font-bold">
+        ${page > 1 ? `<a href="${href('directory.html', { ...base, page: page - 1 })}" class="rounded-chip bg-cream px-4 py-2 text-ink no-underline shadow-pill">← ${d('prev')}</a>` : ''}
+        ${Array.from({ length: pages }, (_, i) => i + 1).map((n) => n === page
+          ? `<span aria-current="page" class="grid size-10 place-items-center rounded-full bg-ink text-cream"><span class="sr-only">${d('pageN', n)}</span><span aria-hidden="true">${n}</span></span>`
+          : `<a href="${href('directory.html', { ...base, page: n })}" class="grid size-10 place-items-center rounded-full bg-cream text-ink no-underline shadow-pill" aria-label="${d('pageN', n)}">${n}</a>`).join('')}
+        ${page < pages ? `<a href="${href('directory.html', { ...base, page: page + 1 })}" class="rounded-chip bg-cream px-4 py-2 text-ink no-underline shadow-pill">${d('next')} →</a>` : ''}
+      </nav>` : ''
+
+    const variantBtns = ['a', 'b'].map((v) => `<a href="${selfWith({ filters: v === 'a' ? null : 'b' })}" class="inline-block min-h-6 rounded-md px-2 py-1 no-underline ${VARIANT === v ? 'bg-white text-black' : 'text-white hover:bg-white/20'}">${v.toUpperCase()}</a>`).join('')
+    const examples = `<span>Try <a class="inline-block py-1 text-white" href="${href('directory.html', { area: 'day-trips', age: 'baby' })}">empty</a> · <a class="inline-block py-1 text-white" href="${href('directory.html', { area: 'henderson' })}">Henderson</a></span>`
+
+    render(`
+      ${band({ color: 'var(--color-teal-300)', art: mascot('tortoise'), title: d('title'), sub: d('sub') })}
+      <main class="mx-auto grid max-w-6xl gap-6 px-4 sm:px-6 lg:grid-cols-[18rem_1fr] lg:items-start">
+        <div class="min-w-0 lg:sticky lg:top-4">${form}</div>
+        <section aria-labelledby="count" class="min-w-0">
+          <div class="mb-3 flex flex-wrap items-center gap-2">
+            <h2 id="count" class="text-h2 mr-2">${d('count', matches.length)}</h2>
+            ${activeChips.map(([label, url]) => `<a href="${url}" aria-label="${esc(d('remove', label))}" class="chip bg-cream text-ink no-underline shadow-pill">${esc(label)} <span aria-hidden="true">✕</span></a>`).join('')}
+          </div>
+          ${results}
+          ${pager}
+        </section>
+      </main>
+      ${footer()}
+      ${toolbar(`<span>Filters ${variantBtns}</span>${examples}`)}
+    `)
+  </script>
+</body>
+</html>

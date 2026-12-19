@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Design system · Kids Do Vegas (prototype)</title>
+  <script src="theme.js"></script>
+</head>
+<body>
+  <div id="app"></div>
+  <script src="data.js"></script>
+  <script src="ui.js"></script>
+  <script>
+    window.CURRENT = null
+    const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+
+    // Every text/background pairing the prototypes use. Decorative colours (sun-500) aren't text.
+    const PAIRS = [
+      ['ink', 'sand'], ['ink', 'cream'], ['ink-soft', 'cream'], ['ink-soft', 'sand'],
+      ['teal-600', 'cream'], ['teal-600', 'sand'],
+      ['white', 'teal-800'], ['white', 'red-600'], ['white', 'red-700'], ['red-700', 'white'], ['red-700', 'cream'],
+      ['ink', 'teal-300'], ['ink', 'coral-400'], ['ink', 'sun-300'],
+      ['age-fg', 'age-bg'], ['free-fg', 'free-bg'], ['group-fg', 'group-bg'], ['note-fg', 'note-bg'],
+      ['cream', 'ink'], ['ink', 'white'],
+      ...CATEGORIES.map((c) => ['ink', 'cat-' + c.slug]), ['ink', 'cat-fallback'],
+    ]
+    // Non-text UI (3:1): control borders and the Free toggle track.
+    const UI_PAIRS = [['control-line', 'cream', 'Form control border'], ['control-line', 'white', 'Input border on white'], ['ink-soft', 'cream', 'Toggle track (off)'], ['free-fg', 'cream', 'Toggle track (on)'], ['teal-600', 'cream', 'Directions button border'], ['ink', 'cream', 'Selected chip, focus ring']]
+
+    const hex = (name) => (name === 'white' ? '#ffffff' : css('--color-' + name))
+    function lum(h) {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    }
+    const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05) }
+
+    const sec = (id, title, body) => `<section id="${id}" class="card p-5 sm:p-6"><h2 class="text-h2 mb-4">${title}</h2>${body}</section>`
+    const swatch = (name, note = '') => `<li class="overflow-hidden rounded-2xl border border-line bg-white">
+      <div class="h-16" style="background:var(--color-${name})"></div>
+      <div class="p-2 text-small"><code class="font-bold">${name}</code><br><span class="text-ink-soft">${hex(name)}${note ? ' · ' + note : ''}</span></div></li>`
+
+    const pairRows = PAIRS.map(([fg, bg]) => {
+      const r = ratio(hex(fg), hex(bg))
+      return `<tr class="border-t border-line">
+        <td class="py-1.5 pr-3"><span class="rounded-md px-2 py-1 font-bold" style="color:${hex(fg)};background:${hex(bg)}">Aa Ñandú ¿Qué?</span></td>
+        <td class="pr-3"><code>${fg}</code> on <code>${bg}</code></td>
+        <td class="pr-3 tabular-nums font-bold">${r.toFixed(2)}</td>
+        <td>${r >= 4.5 ? '✅ AA' : r >= 3 ? '⚠️ large only' : '❌'}</td></tr>`
+    }).join('')
+    const uiRows = UI_PAIRS.map(([fg, bg, label]) => {
+      const r = ratio(hex(fg), hex(bg))
+      return `<tr class="border-t border-line"><td class="py-1.5 pr-3">${label}</td><td class="pr-3"><code>${fg}</code> on <code>${bg}</code></td><td class="pr-3 tabular-nums font-bold">${r.toFixed(2)}</td><td>${r >= 3 ? '✅ 3:1' : '❌'}</td></tr>`
+    }).join('')
+
+    const sampleEn = 'Big fun for little locals.'
+    const sampleEs = 'Clínica gratuita de vacunación infantil del Distrito de Salud del Sur de Nevada'
+    const pairing = (n, display, body) => `<div class="rounded-2xl border-2 ${FP === n ? 'border-ink' : 'border-line'} bg-white p-4" style="--fp-display:'${display}';--fp-body:'${body}'">
+      <p class="text-small font-bold text-ink-soft">Pairing ${n}: ${display} + ${body} ${FP === n ? '(in use)' : `· <a href="${selfWith({ fp: n === '1' ? null : n })}">use</a>`}</p>
+      <p class="mt-2 text-[2rem] leading-tight" style="font-family:'${display}';font-weight:${display === 'Chewy' ? 400 : 600}">${sampleEn}</p>
+      <p class="mt-1 text-h3" style="font-family:'${display}';font-weight:${display === 'Chewy' ? 400 : 600}" lang="es">${sampleEs}</p>
+      <p class="mt-2" style="font-family:'${body}'">Free storytimes, homework help and thousands of kids’ books. <span lang="es">¿Niños pequeños? Cuentos para bebés, señal de 1–2 años: ñ á é í ó ú ü.</span> 0123456789 · 702-555-0101</p>
+    </div>`
+
+    render(`
+      ${band({ color: 'var(--color-sun-300)', art: mascot('jackrabbit'), title: 'Design system', sub: 'Tokens, type and components for M2. Everything here is a Tailwind v4 theme value or a component built from them.' })}
+      <main class="mx-auto grid max-w-6xl gap-6 px-4 sm:px-6">
+        ${sec('colours', 'Colours', `
+          <h3 class="text-h3 mb-2">Neutrals and brand</h3>
+          <ul class="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+            ${['ink', 'ink-soft', 'cream', 'sand', 'line', 'control-line', 'teal-800', 'teal-600', 'teal-300', 'coral-400', 'red-600', 'red-700', 'sun-300', 'sun-500'].map((n) => swatch(n, n === 'sun-500' || n === 'line' ? 'decoration' : '')).join('')}
+          </ul>
+          <h3 class="text-h3 mb-2 mt-6">Chips</h3>
+          <ul class="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
+            ${['age-bg', 'age-fg', 'free-bg', 'free-fg', 'group-bg', 'group-fg', 'note-bg', 'note-fg'].map((n) => swatch(n)).join('')}
+          </ul>
+          <h3 class="text-h3 mb-2 mt-6">Category tints</h3>
+          <ul class="grid grid-cols-2 gap-3 sm:grid-cols-5">
+            ${CATEGORIES.map((c) => swatch('cat-' + c.slug)).join('')}${swatch('cat-fallback', 'new Categories')}
+          </ul>`)}
+
+        ${sec('contrast', 'Contrast (WCAG 2.2 AA)', `
+          <p class="mb-3 text-ink-soft">Computed live from the tokens. Text needs 4.5:1; non-text UI needs 3:1. White text over the hero photo uses a dark scrim and is checked by eye and axe.</p>
+          <div class="overflow-x-auto"><table class="w-full text-left text-small"><thead><tr><th class="pb-1">Sample</th><th>Pair</th><th>Ratio</th><th>Result</th></tr></thead><tbody>${pairRows}</tbody></table></div>
+          <h3 class="text-h3 mb-2 mt-6">Non-text</h3>
+          <div class="overflow-x-auto"><table class="w-full text-left text-small"><tbody>${uiRows}</tbody></table></div>`)}
+
+        ${sec('type', 'Type', `
+          <div class="grid gap-3 lg:grid-cols-3">${pairing('1', 'Fredoka', 'Nunito')}${pairing('2', 'Baloo 2', 'Nunito Sans')}${pairing('3', 'Chewy', 'Atkinson Hyperlegible')}</div>
+          <h3 class="text-h3 mb-2 mt-6">Scale (current pairing)</h3>
+          <div class="grid gap-3">
+            <p class="font-display text-display">Display · ${LANG === 'es' ? 'Gran diversión' : 'Big fun'}</p>
+            <h1 class="text-h1">H1 · ${LANG === 'es' ? 'Entrega gratuita de alimentos' : 'Free Grocery Distribution'}</h1>
+            <h2 class="text-h2">H2 · ${LANG === 'es' ? 'Próximamente aquí' : 'Coming up here'}</h2>
+            <h3 class="text-h3">H3 · Clark County Library</h3>
+            <p class="text-body">Body 17px · ${tr(RESOURCES[0].description)}</p>
+            <p class="text-small text-ink-soft">Small 15px · 1401 E Flamingo Rd, Las Vegas, NV 89119</p>
+            <p><span class="chip bg-age-bg text-age-fg">Chip 14px</span></p>
+          </div>`)}
+
+        ${sec('chips', 'Chips and tags', `
+          <div class="flex flex-wrap gap-2">${chipAge([3, 8])}${chipAge([0, 18])}${chipAge([12, 18])}${chipFree()}
+            ${AGE_GROUPS.map((g) => `<span class="chip bg-group-bg text-group-fg">${tr(g.name)}</span>`).join('')}
+            <span class="chip bg-ink text-cream">${LANG === 'es' ? 'Seleccionado' : 'Selected'}</span>
+            <span class="chip bg-cream text-ink shadow-pill">Henderson ✕</span>
+          </div>
+          <div class="mt-3">${translationNote({ translation: 'automatic' }) || '<p class="text-small text-ink-soft">Switch to ES to see Translation Notes.</p>'}${translationNote({ translation: 'none' })}</div>`)}
+
+        ${sec('buttons', 'Buttons and links', `
+          <div class="flex flex-wrap items-center gap-4">
+            <button class="rounded-chip bg-red-600 px-5 py-3 font-display text-lg text-white shadow-pill hover:bg-red-700">${LANG === 'es' ? 'Buscar actividades' : 'Find things to do'} →</button>
+            <a href="#" class="rounded-chip border-2 border-teal-600 px-3 py-1.5 text-small font-bold no-underline">${t('directions')}</a>
+            <a href="#">${LANG === 'es' ? 'Ver todos los recursos' : 'See all resources'} →</a>
+          </div>`)}
+
+        ${sec('cards', 'Cards', `
+          <ul class="grid gap-3 md:grid-cols-2">${resourceCard(RESOURCES[0])}${resourceCard(RESOURCES[1])}${resourceCard(RESOURCES[14])}${eventCard(EVENTS[4])}</ul>`)}
+
+        ${sec('tiles', 'Category tiles (home page)', `
+          <p class="mb-3 text-ink-soft">Placeholder art. The real illustrations replace the emoji; the last tile is the fallback for a Category without art.</p>
+          <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            ${[...CATEGORIES, { slug: 'new', icon: '✨', name: { en: 'Summer Camps', es: 'Campamentos de verano' }, tagline: { en: 'A new Category, without art', es: 'Una categoría nueva, sin ilustración' } }].map((c) => `
+              <li class="relative flex items-center gap-3 rounded-card border-2 border-cream p-3 shadow-card lg:flex-col lg:text-center" style="background:${catColor(c.slug)}">
+                <span aria-hidden="true" class="text-4xl lg:text-6xl">${c.icon}</span>
+                <span class="flex-1 rounded-2xl bg-cream/90 px-3 py-2 lg:w-full">
+                  <a href="${href('directory.html', category(c.slug) ? { category: c.slug } : {})}" class="block font-display text-h3 text-ink no-underline after:absolute after:inset-0 after:content-['']">${tr(c.name)}</a>
+                  <span class="block text-small text-ink-soft">${tr(c.tagline)}</span>
+                </span>
+              </li>`).join('')}
+          </ul>`)}
+
+        ${sec('areas', 'Area pills', `
+          <ul class="flex flex-wrap gap-2">${AREAS.map((a) => `<li><a href="${href('directory.html', { area: a.slug })}" class="chip bg-cream px-4 py-2 text-ink no-underline shadow-pill">📍 ${a.name}</a></li>`).join('')}</ul>
+          <img src="img/skyline.png" alt="" class="mt-4 w-full max-w-xl rounded-2xl">`)}
+
+        ${sec('bands', 'Section bands (home page)', `
+          <div class="overflow-hidden rounded-band">
+            ${[['coral-400', 'roadrunner', LANG === 'es' ? '¿Qué hay este fin de semana?' : 'What’s happening this weekend?'], ['teal-300', 'tortoise', LANG === 'es' ? 'Encuentre lo que su familia necesita' : 'Find what your family needs'], ['sun-300', 'jackrabbit', LANG === 'es' ? 'Explore por área' : 'Explore by area']].map(([col, m, h]) => `
+              <div class="flex items-center gap-3 px-4 py-5" style="background:var(--color-${col})">${mascot(m, 'size-14')}<h3 class="pill-title text-h2">${h}</h3></div>`).join('')}
+          </div>`)}
+
+        ${sec('tokens', 'Radii and spacing', `
+          <div class="flex flex-wrap items-end gap-4 text-small">
+            ${[['chip', '999px'], ['control', '0.875rem'], ['card', '1.5rem'], ['band', '2rem']].map(([n, v]) => `<div class="text-center"><div class="size-20 border-2 border-ink bg-white" style="border-radius:var(--radius-${n})"></div><code>radius-${n}</code><br>${v}</div>`).join('')}
+          </div>
+          <p class="mt-4 text-ink-soft">Spacing is Tailwind’s default 0.25rem step. Page gutters 1rem (phone) / 1.5rem; card padding 0.75–1.5rem; gaps 0.75rem between cards, 2rem between page sections; content max width 72rem.</p>`)}
+      </main>
+      ${footer()}
+      ${toolbar()}
+    `)
+  </script>
+</body>
+</html>
