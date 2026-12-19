@@ -15,12 +15,9 @@ Keep dates, prices, ages and navigation easy to scan.
 
 ### Current visual reference
 
-Use the [Mojave homepage](prototypes/mojave/index.html) with
-`?variant=G&hare=2&tortoise=2` and the default thin outlines.
-The [desktop hero](prototypes/mojave/thin-980.png) and
-[mobile hero](prototypes/mojave/thin-390.png) show the chosen composition.
-Earlier variants and character pickers are design studies. The prototype
-switcher, sample dates and sample listings are for review only.
+The [design system](prototypes/m2/design-system.html) shows the approved
+Red Rock scene, characters, colors and components. The [example gallery](prototypes/m2/index.html)
+includes the bilingual Resource pages and their sample states.
 
 Use layout B of the [Resources directory](prototypes/m2/directory.html)
 as the reference for browsing. Show illustrated categories up front so
@@ -153,15 +150,15 @@ states. Keep the animals recognizable at small sizes.
 
 | Character | Drawing | Section |
 | --- | --- | --- |
-| Black-tailed jackrabbit | **Mid-hop** (hare 2). Long black-tipped ears, sandy coat, cream belly, bent front paws and powerful hind legs in mid-leap. | Explore by area |
-| Mojave desert tortoise | **Sunbeam** (tortoise 2). High golden-brown shell with distinct plates, stout scaly legs, tilted head, open smile and Trail Scout’s orange cap. Leave off the bandana. | Family resources |
-| Roadrunner | **Long stride** (bird 3). Swept crest, cream breast, brown striped wing and tail, long beak and extended running legs. | Events |
+| Black-tailed jackrabbit | **Mid-hop**. Long black-tipped ears, sandy coat, cream belly, bent front paws and powerful hind legs in mid-leap. | Explore by area |
+| Mojave desert tortoise | **Sunbeam**. High golden-brown shell with distinct plates, stout scaly legs, tilted head, open smile and an orange cap. Leave off the bandana. | Family resources |
+| Roadrunner | **Long stride**. Swept crest, cream breast, brown striped wing and tail, long beak and extended running legs. | Events |
 
 Give the characters thin warm-brown contours and keep the landscape
 unoutlined. Preserve darker facial details, whiskers, feet and shell markings.
 The prototype uses stroke widths of 1.8 for the hare, 2.25 for Sunbeam and
 0.85 for the roadrunner in their respective SVG coordinate systems. Match
-the visual weight at the final display size. See the [outline comparison](prototypes/mojave/outlines.html).
+the visual weight at the final display size.
 
 For future illustrations, draw from the same Mojave setting, including
 prickly pear cacti, bighorn sheep, desert sunsets and sunshine.

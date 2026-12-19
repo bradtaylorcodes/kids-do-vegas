@@ -2,7 +2,6 @@
 
 const params = new URLSearchParams(location.search)
 const LANG = params.get('lang') === 'es' ? 'es' : 'en'
-window.concept = 'G'
 document.documentElement.lang = LANG
 const say = (en, es) => (LANG === 'es' ? es : en)
 const T = {
@@ -92,14 +91,14 @@ const photos = {
   park: 'img/1502086223501-7ea6ecd79368.jpg',
   books: 'img/1503676260728-1c00da094a0b.jpg',
   paint: 'img/1541961017774-22349e4a1262.jpg',
-  pool: '../mojave/1530549387789-4c1017266635.jpg',
-  play: '../mojave/1575783970733-1aaedde1db74.jpg',
-  blocks: '../mojave/1541692641319-981cc79ee10a.jpg',
-  baby: '../mojave/1472162072942-cd5147eb3902.jpg',
-  museum: '../mojave/1516627145497-ae6968895b74.jpg',
-  canyon: '../mojave/1500530855697-b586d89ba3ee.jpg',
-  arts: '../mojave/1513364776144-60967b0f800f.jpg',
-  kid: '../mojave/1503454537195-1dcabb73ffb9.jpg',
+  pool: 'img/1530549387789-4c1017266635.jpg',
+  play: 'img/1575783970733-1aaedde1db74.jpg',
+  blocks: 'img/1541692641319-981cc79ee10a.jpg',
+  baby: 'img/1472162072942-cd5147eb3902.jpg',
+  museum: 'img/1516627145497-ae6968895b74.jpg',
+  canyon: 'img/1500530855697-b586d89ba3ee.jpg',
+  arts: 'img/1513364776144-60967b0f800f.jpg',
+  kid: 'img/1503454537195-1dcabb73ffb9.jpg',
 }
 const photoKeys = {
   'library-district-branches': 'library',
@@ -121,9 +120,9 @@ const visual = (r, photo = photoKeys[r.slug]) =>
     ? `<img src="${photos[photo]}" alt="">`
     : `<div class="illustration" style="background:${tint(r.category)}">${catArt(r.category)}</div>`
 const savedLabel = say('Saved', 'Guardados')
-const wordmark = `<a class="logo" href="../mojave/index.html">${sunMark}Kids Do Vegas</a>`
+const wordmark = `<a class="logo" href="${link('index.html')}">${sunMark}Kids Do Vegas</a>`
 function header() {
-  return `<header class="wrap top">${wordmark}<nav aria-label="${t('nav')}"><a href="${link('directory.html')}" ${['resource.html', 'directory.html'].includes(pageName) ? 'aria-current="page"' : ''}>${t('resources')}</a><a href="../mojave/index.html#results">${t('events')}</a><a href="${link('directory.html')}#areas">${t('areas')}</a></nav><div class="tools"><a lang="${say('es', 'en')}" href="${selfWith({ lang: say('es', null) })}">${t('switchTo')}</a><button class="pill" data-library aria-label="${savedLabel}">${icon('heart')}<span>${savedLabel}</span><small id="total"></small></button></div></header>`
+  return `<header class="wrap top">${wordmark}<nav aria-label="${t('nav')}"><a href="${link('directory.html')}" ${['resource.html', 'directory.html'].includes(pageName) ? 'aria-current="page"' : ''}>${t('resources')}</a><a href="${link('resource.html')}#upcoming">${t('events')}</a><a href="${link('directory.html')}#areas">${t('areas')}</a></nav><div class="tools"><a lang="${say('es', 'en')}" href="${selfWith({ lang: say('es', null) })}">${t('switchTo')}</a><button class="pill" data-library aria-label="${savedLabel}">${icon('heart')}<span>${savedLabel}</span><small id="total"></small></button></div></header>`
 }
 window.hero = function (title, body = '') {
   return `<div class="hero"><div class="copy"><h1>${title}</h1>${body}</div>${canyonScene()}</div>`
@@ -213,7 +212,7 @@ window.mount = function (content) {
       .querySelectorAll('[data-save]')
       .forEach((el) => el.setAttribute('aria-pressed', saved.has(el.dataset.save)))
     const list = [...saved].join(',')
-    document.querySelectorAll('a[href*=".html"]:not([href^="../"])').forEach((a) => {
+    document.querySelectorAll('a[href*=".html"]').forEach((a) => {
       const url = new URL(a.href)
       if (list) url.searchParams.set('saved', list)
       else url.searchParams.delete('saved')

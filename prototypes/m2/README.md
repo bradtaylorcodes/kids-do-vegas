@@ -1,6 +1,6 @@
 # Kids Do Vegas · Mojave prototypes (#54)
 
-Open [index.html](index.html) directly. To serve the pages locally from the repository root, run `python3 -m http.server 8099 -d prototypes` and visit http://localhost:8099/m2/. Serve both folders so the shared illustrations, marks, fonts and photography in [mojave](../mojave/) are available.
+Open [index.html](index.html) directly. To serve the pages locally from the repository root, run `python3 -m http.server 8099 -d prototypes` and visit http://localhost:8099/m2/. All runtime assets are bundled in this folder.
 
 These static, bilingual prototypes follow [DESIGN.md](../../DESIGN.md). They use real browser controls and hand-written sample listings in data.js. No app server, CDN or database is required.
 
@@ -19,4 +19,4 @@ The approved layout B puts illustrated Categories before search and pairs a Reso
 
 See [the final tokens](../../DESIGN.md#m2-tokens-for-57) for the implementation handoff. Language, filters and saved listing IDs travel in the URL.
 
-The home and events links lead to the separate English homepage study. Its in-memory saved list is independent. Sample photos are illustrative Unsplash images, identified by the image IDs in their filenames. Illustrations stand in for services without photos. The report form validates locally and never transmits input. Phone, website and directions links use the sample data and may open external apps or sites.
+The wordmark opens the example gallery. Events jumps to the library’s upcoming Events. Fredoka and Nunito are bundled under the licenses in [fonts](fonts/). Sample photos are illustrative Unsplash images, identified by the image IDs in their filenames. Illustrations stand in for services without photos. The report form validates locally and never transmits input. Phone, website and directions links use the sample data and may open external apps or sites.
