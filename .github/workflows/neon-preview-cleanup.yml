@@ -3,7 +3,7 @@ name: Delete preview database
 # Each preview deployment gets a Neon database branch, `preview/<git branch>` (ADR 0003).
 # The Vercel-managed integration only deletes it when Vercel deletes the branch's last
 # deployment, which can take months, so delete it as soon as the pull request closes.
-# Needs the NEON_PROJECT_ID repository variable and NEON_API_KEY secret (AGENTS.md).
+# Needs the NEON_PROJECT_ID repository variable and NEON_API_KEY secret (docs/operations.md).
 
 on:
   pull_request:
