@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import { getLocale, getTranslations } from 'next-intl/server'
 
-import { getEventsBetween, type Option } from '@/data/browse'
+import { upcomingEvents, type Option } from '@/data/browse'
 import { dateInLasVegas, lasVegasTime } from '@/fields/lasVegasTime'
 import { Link } from '@/i18n/navigation'
 
@@ -34,13 +34,10 @@ export async function UpcomingEvents({
     new Date(today).getUTCDay() === 0
       ? [today]
       : days.filter((day) => [0, 6].includes(new Date(day).getUTCDay()))
-  const events = (
-    await getEventsBetween(
-      locale,
-      lasVegasTime(today, '00:00').toISOString(),
-      full ? undefined : lasVegasTime(date(7), '00:00').toISOString(),
-    )
-  ).filter((event) => new Date(event.endsAt) > now)
+  const events = await upcomingEvents(
+    locale,
+    full ? undefined : lasVegasTime(date(7), '00:00').toISOString(),
+  )
   const filters = readFilters(query)
   const defaultDay = full
     ? 'all'

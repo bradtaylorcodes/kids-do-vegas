@@ -88,12 +88,14 @@ export const getEventsBetween = cachedRead(
 export type ResourceSummary = Awaited<ReturnType<typeof getResourceDirectory>>[number]
 export type EventSummary = Awaited<ReturnType<typeof getEventsBetween>>[number]
 
-// Cache the day's candidates and remove ended Events at request time.
-export async function upcomingEvents(locale: Locale) {
+// Cache the day's candidates and remove ended Events at request time. `end` stops the window
+// at an instant, such as midnight a week from today.
+export async function upcomingEvents(locale: Locale, end?: string) {
   const now = new Date()
   const events = await getEventsBetween(
     locale,
     lasVegasTime(dateInLasVegas(now), '00:00').toISOString(),
+    end,
   )
   return events.filter((event) => new Date(event.endsAt) > now)
 }
