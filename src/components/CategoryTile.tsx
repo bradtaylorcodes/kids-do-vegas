@@ -1,20 +1,6 @@
 import Image from 'next/image'
 
-const artwork = new Map([
-  ['parks-playgrounds', { icon: 'park', color: 'bg-tile-green' }],
-  ['libraries', { icon: 'library', color: 'bg-tile-blue' }],
-  ['museums-attractions', { icon: 'museum', color: 'bg-tile-orange' }],
-  ['indoor-play', { icon: 'blocks', color: 'bg-tile-purple' }],
-  ['sports-swim', { icon: 'swim', color: 'bg-tile-blue' }],
-  ['music-arts', { icon: 'arts', color: 'bg-gold' }],
-  ['healthcare', { icon: 'health', color: 'bg-tile-pink' }],
-  ['family-assistance', { icon: 'assistance', color: 'bg-tile-green' }],
-  ['childcare-education', { icon: 'education', color: 'bg-gold' }],
-])
-
-export function categoryArt(slug: string) {
-  return artwork.get(slug) ?? { icon: 'sun', color: 'bg-sky' }
-}
+import { categoryArt } from './categoryLook'
 
 export function CategoryTile({ slug, name }: { slug: string; name: string }) {
   const { icon, color } = categoryArt(slug)

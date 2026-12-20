@@ -6,7 +6,7 @@ import { lasVegasTimeZone } from '@/fields/lasVegasTime'
 import { Link } from '@/i18n/navigation'
 
 import { Pin } from './BrowseSections'
-import { categoryArt } from './CategoryTile'
+import { categoryArt } from './categoryLook'
 import { FreeTag } from './FreeTag'
 import { listingLang, TranslationNote } from './TranslationNote'
 import { browseLink, type BrowsePath, type Filters } from './browseFilters'
@@ -24,7 +24,7 @@ function CardArt({ listing, locale }: { listing: Listing; locale: string }) {
   const event = 'startsAt' in listing
   const { icon, color } = event
     ? mascots[listing.id % mascots.length]
-    : categoryArt(listing.category?.slug ?? '')
+    : categoryArt(listing.category?.slug)
   const format = (options: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat(locale, { ...options, timeZone: lasVegasTimeZone }).format(
       new Date(event ? listing.startsAt : 0),

@@ -8,14 +8,8 @@ import { getPathname } from '@/i18n/navigation'
 import { BrowseControls } from './BrowseControls'
 import { AreaLinks, CategoryBand } from './BrowseSections'
 import { ListingGrid } from './ListingGrid'
-import {
-  browseLink,
-  directoryFor,
-  matches,
-  readFilters,
-  type Directory,
-  type Query,
-} from './browseFilters'
+import { browseLink, matches, readFilters, type Directory, type Query } from './browseFilters'
+import { directoryFor } from './categoryLook'
 
 export type SectionProps = { params: Promise<{ locale: Locale }>; searchParams: Promise<Query> }
 

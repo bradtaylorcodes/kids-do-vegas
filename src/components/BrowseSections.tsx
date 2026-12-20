@@ -5,7 +5,8 @@ import type { Option } from '@/data/browse'
 import { Link } from '@/i18n/navigation'
 
 import { CategoryTile } from './CategoryTile'
-import { browseLink, directoryFor, type Directory, type Filters } from './browseFilters'
+import { browseLink, type Directory, type Filters } from './browseFilters'
+import { directoryFor } from './categoryLook'
 
 export function Pin() {
   return (

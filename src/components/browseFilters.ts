@@ -71,19 +71,6 @@ const normalize = (text: string) =>
 export type Directory = '/things-to-do' | '/resources'
 export type BrowsePath = Directory | '/' | '/events' | '/search'
 
-// Keep unclassified Categories discoverable in Family Resources.
-const places = new Set([
-  'parks-playgrounds',
-  'libraries',
-  'museums-attractions',
-  'indoor-play',
-  'sports-swim',
-  'music-arts',
-])
-export function directoryFor(slug?: string): Directory {
-  return slug && places.has(slug) ? '/things-to-do' : '/resources'
-}
-
 export function browseLink(pathname: BrowsePath, filters: Partial<Filters>, page = 1) {
   const query = Object.fromEntries(Object.entries(filters).filter(([, value]) => value?.length))
   return {
