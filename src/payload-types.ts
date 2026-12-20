@@ -75,6 +75,7 @@ export interface Config {
     resources: Resource;
     events: Event;
     'problem-reports': ProblemReport;
+    'translation-cache': TranslationCache;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -91,6 +92,7 @@ export interface Config {
     resources: ResourcesSelect<false> | ResourcesSelect<true>;
     events: EventsSelect<false> | EventsSelect<true>;
     'problem-reports': ProblemReportsSelect<false> | ProblemReportsSelect<true>;
+    'translation-cache': TranslationCacheSelect<false> | TranslationCacheSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -115,6 +117,7 @@ export interface Config {
   jobs: {
     tasks: {
       heartbeat: TaskHeartbeat;
+      translateListing: TaskTranslateListing;
       inline: {
         input: unknown;
         output: unknown;
@@ -400,6 +403,26 @@ export interface ProblemReport {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "translation-cache".
+ */
+export interface TranslationCache {
+  id: number;
+  key: string;
+  model: string;
+  spanish:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -467,7 +490,7 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'heartbeat';
+        taskSlug: 'inline' | 'heartbeat' | 'translateListing';
         taskID: string;
         input?:
           | {
@@ -500,7 +523,7 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'heartbeat') | null;
+  taskSlug?: ('inline' | 'heartbeat' | 'translateListing') | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -554,6 +577,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'problem-reports';
         value: number | ProblemReport;
+      } | null)
+    | ({
+        relationTo: 'translation-cache';
+        value: number | TranslationCache;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -763,6 +790,17 @@ export interface ProblemReportsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "translation-cache_select".
+ */
+export interface TranslationCacheSelect<T extends boolean = true> {
+  key?: T;
+  model?: T;
+  spanish?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -878,6 +916,19 @@ export interface CollectionsWidget {
 export interface TaskHeartbeat {
   input?: unknown;
   output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskTranslateListing".
+ */
+export interface TaskTranslateListing {
+  input: {
+    collection: 'resources' | 'events';
+    id: number;
+  };
+  output: {
+    result: 'translated' | 'from-cache' | 'skipped';
+  };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

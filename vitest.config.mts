@@ -20,6 +20,8 @@ export default defineConfig({
       PAYLOAD_SECRET: 'test-secret',
       // Never send real email from tests (src/email.ts).
       EMAIL_CAPTURE: '1',
+      // Never call the Anthropic API from tests (src/translation/translator.ts).
+      FAKE_TRANSLATOR: '1',
     },
   },
 })

@@ -17,12 +17,14 @@ import {
   ProblemReports,
 } from './collections/ProblemReports'
 import { Resources, restrictResourceLinks } from './collections/Resources'
+import { TranslationCache } from './collections/TranslationCache'
 import { Users } from './collections/Users'
 import { shouldPushSchema } from './db'
 import { emailAdapter } from './email'
 import { listingConstraints } from './fields/listingConstraints'
 import { hasCronSecret } from './jobs/cronSecret'
 import { heartbeat } from './jobs/heartbeat'
+import { translateListing } from './jobs/translateListing'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -43,6 +45,7 @@ export default buildConfig({
     Resources,
     Events,
     ProblemReports,
+    TranslationCache,
   ],
   // Spanish is the only second language (PRD §6.2). Untranslated text falls back to English.
   localization: {
@@ -75,7 +78,7 @@ export default buildConfig({
   // Scheduled jobs. A scheduler calls GET /api/payload-jobs/run with the cron secret: Vercel
   // Cron in production (vercel.json), or by hand on previews (AGENTS.md).
   jobs: {
-    tasks: [heartbeat],
+    tasks: [heartbeat, translateListing],
     access: {
       // Only the scheduler, never a signed-in user: the endpoint is a GET, so a link could
       // otherwise make the Editor's browser run jobs.

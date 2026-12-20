@@ -16,6 +16,10 @@ const automaticTranslationKey = 'automaticTranslation'
  */
 export const automaticTranslationContext = { [automaticTranslationKey]: true }
 
+/** Whether a write is automatic translation writing a Listing's Spanish text. */
+export const isAutomaticTranslation = (context: Record<string, unknown>): boolean =>
+  Boolean(context[automaticTranslationKey])
+
 const spanish = 'es'
 
 /** Empty text and no text are the same. */
@@ -53,7 +57,7 @@ const setStatus: FieldHook = ({
     return textOf(sent) !== textOf(spanishStored(siblingDocWithLocales?.[name]))
   })
 
-  if (context[automaticTranslationKey]) return 'automatic'
+  if (isAutomaticTranslation(context)) return 'automatic'
   return changesSpanish ? 'edited' : current
 }
 

@@ -1,0 +1,53 @@
+import Anthropic from '@anthropic-ai/sdk'
+
+import type { ListingText, Translator } from './translator'
+
+const instructions = `You translate listings for Kids Do Vegas, a directory of things for kids and families to do across the Las Vegas Valley, from English into Spanish.
+
+- Write Spanish as Las Vegas families speak it: clear, warm, everyday Spanish that Mexican and Central American families in Las Vegas use. Avoid Spain-only words and overly formal phrasing.
+- Keep the names of organizations, places, parks, venues, schools and library branches exactly as they are in English. Translate only the words around them.
+- Keep prices, times, dates, phone numbers, addresses and web addresses exactly as written, but translate the words around them.
+- Translate each field on its own, keeping its meaning and length. Add nothing and leave nothing out.
+- Return every field you were given, with the same name.`
+
+/** Structured output: exactly the given fields, each a string. */
+const schemaFor = (english: ListingText) => ({
+  type: 'object',
+  properties: Object.fromEntries(Object.keys(english).map((name) => [name, { type: 'string' }])),
+  required: Object.keys(english),
+  additionalProperties: false,
+})
+
+/** Translates through the Anthropic API, with the model `TRANSLATION_MODEL` names. */
+export const anthropicTranslator = ({
+  apiKey,
+  model,
+}: {
+  apiKey: string
+  model: string
+}): Translator => {
+  const client = new Anthropic({ apiKey })
+  return {
+    model,
+    translate: async (english) => {
+      const response = await client.messages.create({
+        model,
+        max_tokens: 16000,
+        system: instructions,
+        messages: [
+          {
+            role: 'user',
+            content: `Translate these fields into Spanish:\n\n${JSON.stringify(english, null, 2)}`,
+          },
+        ],
+        output_config: { format: { type: 'json_schema', schema: schemaFor(english) } },
+      })
+      if (response.stop_reason !== 'end_turn') {
+        throw new Error(`Translation stopped early: ${response.stop_reason}`)
+      }
+      const text = response.content.find((block) => block.type === 'text')?.text
+      if (!text) throw new Error('Translation returned no text')
+      return JSON.parse(text) as ListingText
+    },
+  }
+}
