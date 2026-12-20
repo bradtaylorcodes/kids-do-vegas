@@ -9,10 +9,7 @@ import type {
   TypedLocale,
 } from 'payload'
 
-import {
-  automaticTranslationContext,
-  isAutomaticTranslation,
-} from '../fields/translationStatus'
+import { automaticTranslationContext, isAutomaticTranslation } from '../fields/translationStatus'
 import type { Event, Resource } from '../payload-types'
 import { translatorFor, type ListingText, type Translator } from '../translation/translator'
 
@@ -215,9 +212,7 @@ export const queueTranslation: CollectionAfterChangeHook<Listing> = async ({
   const wasPublished = previousDoc?._status === 'published'
   const englishChanged =
     req.locale === 'en' &&
-    translatableFields[slug].some(
-      (name) => fieldText(doc, name) !== fieldText(previousDoc, name),
-    )
+    translatableFields[slug].some((name) => fieldText(doc, name) !== fieldText(previousDoc, name))
   if (wasPublished && doc.translationStatus === 'automatic' && !englishChanged) return doc
 
   const job = await req.payload.jobs.queue({

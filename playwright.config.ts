@@ -32,11 +32,13 @@ export default defineConfig({
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
-    // CI runs these against a production build: never let it send real email.
+    // CI runs these against a production build: never let it send real email, nor call the
+    // Anthropic API (the fake Translator stands in).
     // Analytics loads with a placeholder key; the analytics tests answer its events
     // themselves. CI builds with the same values, since public pages render at build time.
     env: {
       EMAIL_CAPTURE: '1',
+      FAKE_TRANSLATOR: '1',
       ENABLE_ANALYTICS: '1',
       NEXT_PUBLIC_POSTHOG_KEY: 'phc_e2e_placeholder',
     },

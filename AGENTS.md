@@ -27,6 +27,7 @@ Sign in to the admin as `editor@kidsdovegas.test` / `local-editor-password` (loc
 
 - Jobs are defined under `src/jobs` and registered in `src/payload.config.ts`.
 - Tests never send email. Read what was sent with `capturedEmails()` and reset with `clearCapturedEmails()`.
+- Tests never call the Anthropic API: they set `FAKE_TRANSLATOR=1`, which puts "[es] " before each field. Read its requests with `fakeTranslations()` and make it fail with `failFakeTranslations()`. The sample seed writes with `skipAutomaticTranslationContext`, so its Listings keep the Translation Status it gives them.
 
 ## Agent skills
 
