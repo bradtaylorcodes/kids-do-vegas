@@ -12,8 +12,8 @@ export function SiteHeader() {
   const t = useTranslations('Navigation')
   const pathname = usePathname()
   return (
-    <header className="wrap-site flex min-h-20.5 flex-wrap items-center justify-between gap-1.5 pt-2.5 lg:pt-0 lg:gap-3">
-      <Link href="/" aria-label={t('home')} className="py-1.5">
+    <header className="wrap-site grid grid-cols-[1fr_auto] items-center gap-x-5 gap-y-1 pt-2 pb-1.5 min-[740px]:grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] min-[740px]:py-3">
+      <Link href="/" aria-label={t('home')} className="justify-self-start">
         <Image
           src="/art/kids-do-vegas.svg"
           width={180}
@@ -21,11 +21,11 @@ export function SiteHeader() {
           alt=""
           loading="eager"
           unoptimized
-          className="h-auto w-[clamp(132px,36vw,180px)]"
+          className="h-auto w-[clamp(120px,18vw,156px)]"
         />
       </Link>
       <nav
-        className="order-3 grid w-full grid-cols-2 items-center justify-items-center gap-x-2 text-label sm:flex sm:justify-evenly sm:text-body lg:order-none lg:w-auto lg:gap-6"
+        className="order-3 col-span-full flex items-center justify-between gap-2.5 text-center text-sm leading-tight [overflow-wrap:normal] xs:text-label min-[460px]:text-base min-[740px]:order-none min-[740px]:col-span-1 min-[740px]:gap-[clamp(20px,calc(5vw-20px),44px)] lg:text-body"
         aria-label={t('label')}
       >
         {(['things-to-do', 'events', 'resources', 'areas'] as const).map((section) => {
@@ -41,7 +41,7 @@ export function SiteHeader() {
                     ? 'location'
                     : undefined
               }
-              className="inline-flex min-h-11 items-center no-underline decoration-brown decoration-4 underline-offset-7 hover:underline aria-[current]:underline"
+              className="relative inline-flex min-h-11 items-center justify-center text-balance no-underline after:absolute after:inset-x-0 after:bottom-0 after:h-1 after:rounded-pill hover:after:bg-brown aria-[current]:after:bg-brown"
             >
               {t(section)}
             </Link>

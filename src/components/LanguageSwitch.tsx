@@ -21,7 +21,7 @@ export function LanguageSwitch() {
 
   return (
     <Link
-      className="inline-flex min-h-11 items-center text-xs xs:text-sm sm:text-body"
+      className="inline-flex min-h-11 items-center justify-self-end text-label sm:text-base lg:text-body"
       // @ts-expect-error -- The params always fit the current pathname.
       href={{ pathname, params, query }}
       locale={other}

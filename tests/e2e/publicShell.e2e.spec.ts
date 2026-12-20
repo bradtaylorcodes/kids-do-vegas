@@ -193,3 +193,52 @@ test('public styles stay out of the admin', async ({ page }) => {
   await page.goto('/admin/login')
   expect(await ink()).toBe('')
 })
+
+test('the bilingual header keeps all four links together without crowding the logo or language switch', async ({
+  page,
+}) => {
+  for (const path of ['/things-to-do', '/es/recursos']) {
+    await page.goto(path)
+    await page.evaluate(() => document.fonts.ready)
+    const header = page.getByRole('banner')
+    for (const width of [320, 390, 640, 739, 740, 820, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 800 })
+      const layout = await header.evaluate((element) => {
+        const boxes = Array.from(element.querySelectorAll('a'), (link) =>
+          link.getBoundingClientRect(),
+        )
+        const [logo, ...links] = boxes
+        const language = links.pop()!
+        const row = links[0]
+        return {
+          fits:
+            element.scrollWidth <= element.clientWidth &&
+            element.getBoundingClientRect().right <= window.innerWidth,
+          separated: boxes.every((box, i) =>
+            boxes
+              .slice(i + 1)
+              .every(
+                (other) =>
+                  box.right <= other.left ||
+                  other.right <= box.left ||
+                  box.bottom <= other.top ||
+                  other.bottom <= box.top,
+              ),
+          ),
+          linksTogether:
+            links.length === 4 && links.every((link) => link.top === row.top && link.height >= 44),
+          logoAndLanguageAligned:
+            Math.abs(logo.top + logo.height / 2 - language.top - language.height / 2) < 1,
+          singleRow: row.top < logo.bottom,
+        }
+      })
+      expect(layout, `${path} at ${width}px`).toEqual({
+        fits: true,
+        separated: true,
+        linksTogether: true,
+        logoAndLanguageAligned: true,
+        singleRow: width >= 740,
+      })
+    }
+  }
+})
