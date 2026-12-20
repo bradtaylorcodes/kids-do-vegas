@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1774" height="887" viewBox="0 0 1774 887" role="img">
+  <title>Kids Do Vegas</title>
+  <defs>
+    <linearGradient id="turquoise" x2="0" y2="1">
+      <stop stop-color="#53dce2"/>
+      <stop offset="1" stop-color="#2bced7"/>
+    </linearGradient>
+    <linearGradient id="metal">
+      <stop stop-color="#112039"/>
+      <stop offset=".25" stop-color="#026378"/>
+      <stop offset=".44" stop-color="#00c5d2"/>
+      <stop offset=".5" stop-color="#ddffff"/>
+      <stop offset=".56" stop-color="#00c5d2"/>
+      <stop offset=".75" stop-color="#026378"/>
+      <stop offset="1" stop-color="#112039"/>
+    </linearGradient>
+    <radialGradient id="disc">
+      <stop offset=".83" stop-color="#fff9ed"/>
+      <stop offset=".95" stop-color="#fcf3df"/>
+      <stop offset=".983" stop-color="#e0d5b6"/>
+      <stop offset="1" stop-color="#aca182"/>
+    </radialGradient>
+    <linearGradient id="rim" x2="0" y2="1">
+      <stop stop-color="#fffdf3"/>
+      <stop offset=".24" stop-color="#e8dbc2"/>
+      <stop offset=".55" stop-color="#fffef8"/>
+      <stop offset=".82" stop-color="#b4a994"/>
+      <stop offset="1" stop-color="#fffffa"/>
+    </linearGradient>
+    <g id="medallion" stroke="#111f39">
+      <circle cy="15" r="89" fill="url(#metal)" stroke-width="4"/>
+      <circle r="94" fill="url(#rim)" stroke-width="4"/>
+      <circle r="85" fill="url(#disc)" stroke-width="3"/>
+    </g>
+    <path id="outline" d="M550 389 Q887 309 1215 402 L1676 551 C1732 571 1732 648 1676 665 C1490 722 1140 785 936 831 Q885 846 832 834 C610 787 260 719 90 667 C32 648 32 570 90 548Z"/>
+    <path id="letters" fill-rule="evenodd" d="M290 536H367L417 647 467 536H541L447 710H379Z M570 536H750V579H635V601H735V641H635V666H753V710H570Z M988 551L967 592C901 563 842 581 842 625C842 666 890 678 930 663V647H901V611H990V690C904 739 773 718 773 624C773 537 899 507 988 551Z M1010 710L1104 536H1174L1274 710H1201L1185 674H1090L1074 710Z M1116 633H1160L1137 581Z M1459 550L1437 587C1394 567 1350 570 1350 585C1350 606 1468 589 1468 654C1468 719 1354 727 1281 694L1304 652C1343 676 1399 677 1399 661C1399 640 1284 656 1284 590C1284 533 1377 515 1459 547Z"/>
+  </defs>
+  <g id="mast" stroke="#111f39" stroke-linejoin="round">
+    <path fill="url(#turquoise)" stroke-width="6" d="M348 201H408V435L348 459Z"/>
+    <path fill="#ff6b28" stroke-width="8" d="M377 8L405 140 475 89 431 154 547 185 431 213 476 284 405 235 377 365 347 235 276 286 321 211 204 186 324 156 276 90 349 142Z"/>
+    <path fill="#ffbf09" stroke="none" d="M377 108L391 154 422 139 404 168 451 185 403 199 422 229 391 213 377 265 363 214 332 229 349 199 303 185 350 169 332 139 363 154Z"/>
+  </g>
+  <g id="marquee" stroke="#111f39" fill="#fdf6ea">
+    <use href="#outline" transform="translate(0 25)" stroke-width="40" stroke="#111f39"/>
+    <use href="#outline" transform="translate(0 25)" stroke-width="28" stroke="url(#turquoise)"/>
+    <use href="#outline" stroke-width="40"/>
+    <use href="#outline" stroke="#ffc42c" stroke-width="28"/>
+    <use href="#outline" fill="none" stroke="#fffaf0" stroke-linecap="round" stroke-width="19" stroke-dasharray="0 29"/>
+  </g>
+  <g id="KIDS" fill="#f04705" fill-rule="evenodd">
+    <g transform="translate(608 316)">
+      <use href="#medallion"/>
+      <path d="M-44 -46H-14V-10L15 -46H51L14 -4 51 46H13L-7 16 -14 25V46H-44Z"/>
+    </g>
+    <g transform="translate(794 316)">
+      <use href="#medallion"/>
+      <path d="M-15 -46H15V46H-15Z"/>
+    </g>
+    <g transform="translate(980 316)">
+      <use href="#medallion"/>
+      <path d="M-43 -46H-4C64 -46 64 46 -4 46H-43Z M-13 -21V21H-4C22 21 22 -21 -4 -21Z"/>
+    </g>
+    <g transform="translate(1166 316)">
+      <use href="#medallion"/>
+      <path d="M40 -37L28 -15C7 -27 -11 -25 -11 -18C-11 -7 42 -15 42 15C42 51 -11 56 -43 35L-30 13C-8 27 10 26 10 19C10 8 -41 15 -41 -16C-41 -50 10 -56 40 -37Z"/>
+    </g>
+  </g>
+  <g id="flourishes" fill="#ff591d">
+    <path id="rays" d="M515 455Q615 450 722 455Q726 458 722 461Q615 465 515 459Q512 457 515 455ZM455 478Q582 471 702 477Q707 480 702 482Q582 489 455 482Q452 480 455 478ZM547 500Q606 493 666 499Q669 501 666 503Q606 509 547 503Q545 501 547 500Z"/>
+    <use href="#rays" transform="translate(1777 0) scale(-1 1)"/>
+  </g>
+  <path id="Do" fill="#10b8ec" fill-rule="evenodd" d="M768 443C805 414 927 393 929 446C931 495 840 535 782 532Q756 531 773 509L824 437Q802 441 775 455C761 462 756 452 768 443Z M853 433Q865 436 858 446L811 512C878 493 940 424 853 433Z M1009 462Q1020 463 1032 455Q1047 452 1036 466Q1022 477 1003 477C979 521 906 523 922 481C936 437 1013 422 1009 462Z M963 459C932 494 956 509 981 476Q966 473 963 459Z M985 459Q989 446 980 449Q974 455 985 459Z"/>
+  <g id="VEGAS">
+    <use href="#letters" transform="translate(0 12)" fill="#32ced7"/>
+    <use href="#letters" fill="#121f39"/>
+  </g>
+</svg>
