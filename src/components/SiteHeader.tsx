@@ -15,7 +15,7 @@ export function SiteHeader() {
     <header className="wrap-site flex min-h-20.5 flex-wrap items-center justify-between gap-1.5 pt-2.5 md:pt-0 lg:gap-3">
       <Link href="/" aria-label={t('home')} className="py-1.5">
         <Image
-          src="/art/kids-do-vegas.webp"
+          src="/art/kids-do-vegas.svg"
           width={180}
           height={90}
           alt=""
