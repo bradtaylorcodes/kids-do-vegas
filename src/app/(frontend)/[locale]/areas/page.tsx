@@ -1,6 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { connection } from 'next/server'
-import { sectionMetadata, type SectionProps } from '@/components/SectionPage'
+import { sectionMetadata, type SectionProps } from '@/components/sectionMetadata'
 import { AreaLinks } from '@/components/BrowseSections'
 import { HeaderBand } from '@/components/HeaderBand'
 import { getAreas } from '@/data/browse'

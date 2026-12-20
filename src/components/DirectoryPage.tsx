@@ -1,44 +1,14 @@
-import type { Locale } from 'next-intl'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { redirect } from 'next/navigation'
 
 import { getAreas, getCategories, getResourceDirectory } from '@/data/browse'
-import { localeAlternates } from '@/i18n/metadata'
 import { getPathname } from '@/i18n/navigation'
 import { BrowseControls } from './BrowseControls'
 import { AreaLinks, CategoryBand } from './BrowseSections'
 import { ListingGrid } from './ListingGrid'
-import {
-  browseLink,
-  directories,
-  matches,
-  readFilters,
-  type Directory,
-  type Query,
-} from './browseFilters'
+import { browseLink, directories, matches, readFilters, type Directory } from './browseFilters'
 import { directoryFor } from './categoryLook'
-
-export type SectionProps = { params: Promise<{ locale: Locale }>; searchParams: Promise<Query> }
-
-const sections = {
-  '/things-to-do': 'ThingsToDoPage',
-  '/resources': 'ResourcesPage',
-  '/search': 'SearchPage',
-  '/events': 'EventsPage',
-  '/areas': 'AreasPage',
-} as const
-
-export function sectionMetadata(path: keyof typeof sections) {
-  return async function generateMetadata({ params }: SectionProps) {
-    const { locale } = await params
-    const t = await getTranslations({ locale, namespace: sections[path] })
-    return {
-      title: t('title'),
-      description: t('description'),
-      alternates: localeAlternates(locale, path),
-    }
-  }
-}
+import type { SectionProps } from './sectionMetadata'
 
 export function directoryPage(path: Directory) {
   return async function DirectoryPage({ params, searchParams }: SectionProps) {
@@ -54,6 +24,7 @@ export function directoryPage(path: Directory) {
     ])
     const category = categories.find((c) => c.slug === filters.category)
     if (category && directoryFor(category.slug) !== path) {
+      // getPathname drops the hash, so add it back to land on the results.
       redirect(
         getPathname({ locale, href: browseLink(directoryFor(category.slug), filters) }) +
           '#results',

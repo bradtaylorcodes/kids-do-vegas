@@ -1,5 +1,5 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
-import { sectionMetadata, type SectionProps } from '@/components/SectionPage'
+import { sectionMetadata, type SectionProps } from '@/components/sectionMetadata'
 import { BrowseControls } from '@/components/BrowseControls'
 import { ListingGrid } from '@/components/ListingGrid'
 import {

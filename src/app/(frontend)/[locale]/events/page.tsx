@@ -1,5 +1,5 @@
 import { setRequestLocale } from 'next-intl/server'
-import { sectionMetadata, type SectionProps } from '@/components/SectionPage'
+import { sectionMetadata, type SectionProps } from '@/components/sectionMetadata'
 import { UpcomingEvents } from '@/components/UpcomingEvents'
 import { getAreas } from '@/data/browse'
 
