@@ -34,21 +34,23 @@ export async function CategoryBand({
   filters?: Filters
 }) {
   const t = await getTranslations('Browse')
-  const places = path === '/things-to-do'
+  const thingsToDo = path === '/things-to-do'
   const Heading = filters ? 'h1' : 'h2'
   return (
-    <section className={`relative py-16 ${places ? 'bg-sky' : 'bg-tile-green'}`}>
+    <section className={`relative py-16 ${thingsToDo ? 'bg-sky' : 'bg-tile-green'}`}>
       {!filters && <Wave top />}
       <div className="wrap-site">
         <div className="mb-5 flex items-center gap-3">
           <Image
-            src={places ? '/art/tortoise.svg' : '/art/sun.svg'}
+            src={thingsToDo ? '/art/tortoise.svg' : '/art/sun.svg'}
             width={94}
-            height={places ? 68 : 94}
+            height={thingsToDo ? 68 : 94}
             alt=""
             className="h-auto w-18 sm:w-23.5"
           />
-          <Heading>{t(places ? (filters ? 'things' : 'places') : 'familyResources')}</Heading>
+          <Heading>
+            {t(thingsToDo ? (filters ? 'things' : 'thingsToDo') : 'familyResources')}
+          </Heading>
         </div>
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3.5">
           {categories
@@ -67,7 +69,7 @@ export async function CategoryBand({
         {!filters && (
           <div className="mt-6 text-center">
             <Link className="chip bg-white" href={path}>
-              {t(places ? 'allPlaces' : 'allResources')} →
+              {t(thingsToDo ? 'allThingsToDo' : 'allResources')} →
             </Link>
           </div>
         )}

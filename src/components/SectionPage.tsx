@@ -14,7 +14,7 @@ import { directoryFor } from './categoryLook'
 export type SectionProps = { params: Promise<{ locale: Locale }>; searchParams: Promise<Query> }
 
 const sections = {
-  '/things-to-do': 'PlacesPage',
+  '/things-to-do': 'ThingsToDoPage',
   '/resources': 'ResourcesPage',
   '/search': 'SearchPage',
   '/events': 'EventsPage',
@@ -66,7 +66,7 @@ export function directoryPage(path: Directory) {
             filters={filters}
           />
           <h2 className="mt-8">
-            {t(path === '/things-to-do' ? 'placeCount' : 'count', { count: listings.length })}
+            {t(path === '/things-to-do' ? 'thingsToDoCount' : 'count', { count: listings.length })}
           </h2>
           <ListingGrid
             path={path}

@@ -26,7 +26,7 @@ export default async function SearchPage({ params, searchParams }: SectionProps)
     },
     ...(['/things-to-do', '/resources'] as const).map((path) => ({
       path,
-      title: t(path === '/things-to-do' ? 'places' : 'familyResources'),
+      title: t(path === '/things-to-do' ? 'thingsToDo' : 'familyResources'),
       listings: resources.filter(
         (resource) => directoryFor(resource.category?.slug) === path && matches(resource, filters),
       ),

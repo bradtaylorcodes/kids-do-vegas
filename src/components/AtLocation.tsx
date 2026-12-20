@@ -23,7 +23,7 @@ export async function AtLocation({
   if (!related.length) return null
   return (
     <section className="md:col-span-full">
-      <h2>{t(show === 'events' ? 'relatedEvents' : 'relatedPlaces')}</h2>
+      <h2>{t(show === 'events' ? 'relatedEvents' : 'relatedResources')}</h2>
       <ul className="mt-4 grid gap-3 sm:grid-cols-2">
         {related.map((listing) => (
           <li key={listing.slug}>

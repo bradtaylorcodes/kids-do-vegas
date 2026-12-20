@@ -18,7 +18,7 @@ export async function SearchBox({
     path === '/events'
       ? 'searchEvents'
       : path === '/things-to-do'
-        ? 'searchPlaces'
+        ? 'searchThingsToDo'
         : path === '/resources'
           ? 'searchResources'
           : 'searchAll'

@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
-import { ages, type Filters } from './browseFilters'
+import { ageGroups, type Filters } from './browseFilters'
 
 export function AgePicker({ initial, directory }: { initial: Filters['age']; directory: boolean }) {
   const t = useTranslations('Browse')
@@ -32,7 +32,7 @@ export function AgePicker({ initial, directory }: { initial: Filters['age']; dir
       <div
         className={`mt-1 grid gap-2 rounded-tag border-2 border-ink bg-white p-3 shadow-menu sm:grid-cols-2 lg:absolute lg:top-full lg:z-10 lg:w-max ${directory ? 'lg:right-0' : 'lg:left-0'}`}
       >
-        {ages.map(({ key }) => (
+        {ageGroups.map(({ key }) => (
           <label
             key={key}
             className="chip cursor-pointer has-checked:bg-ink has-checked:text-paper"

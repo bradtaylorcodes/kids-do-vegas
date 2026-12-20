@@ -140,16 +140,16 @@ export async function ListingGrid({
                   </div>
                   <div className="mt-3 flex flex-wrap items-start gap-1.5">
                     <span className="rounded-tag bg-age px-2 py-1 text-xs sm:text-sm">
-                      {min === 0 && max === 18 ? t('allAges') : t('ages', { min, max })}
+                      {min === 0 && max === 18 ? t('allAges') : t('ageRange', { min, max })}
                     </span>
                     {listing.free ? (
                       <FreeTag />
                     ) : (
                       <span
-                        lang={listing.price ? lang : undefined}
+                        lang={listing.priceNote ? lang : undefined}
                         className="rounded-tag bg-gold px-2 py-1 text-xs sm:text-sm"
                       >
-                        {listing.price || t('paid')}
+                        {listing.priceNote || t('paid')}
                       </span>
                     )}
                     <TranslationNote locale={locale} status={listing.translationStatus} />

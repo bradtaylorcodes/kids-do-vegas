@@ -36,7 +36,7 @@ function summary(listing: Event | Resource, locations: (number | Location)[]) {
     slug: listing.slug,
     ageRange: listing.ageRange,
     free: listing.costTier === 'free',
-    price: listing.priceNote,
+    priceNote: listing.priceNote,
     translationStatus: translationStatusOf(listing.translationStatus),
     locations: locations.flatMap((location) => {
       if (typeof location === 'number') return []

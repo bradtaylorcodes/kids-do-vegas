@@ -1,6 +1,6 @@
 import type { EventSummary, ResourceSummary } from '@/data/browse'
 
-export const ages = [
+export const ageGroups = [
   { key: 'baby', min: 0, max: 1 },
   { key: 'toddler', min: 1, max: 3 },
   { key: 'preschool', min: 3, max: 5 },
@@ -17,7 +17,7 @@ export function readFilters(query: Query) {
     q: first('q'),
     category: first('category'),
     area: first('area'),
-    age: ages.filter(({ key }) => [query.age].flat().includes(key)).map(({ key }) => key),
+    age: ageGroups.filter(({ key }) => [query.age].flat().includes(key)).map(({ key }) => key),
     free: first('free') === '1' ? '1' : '',
     day: first('day'),
   }
@@ -52,7 +52,7 @@ export function matches(listing: ResourceSummary | EventSummary, filters: Filter
   const { min, max } = listing.ageRange
   return (
     !age.length ||
-    ages.some((group) => age.includes(group.key) && min <= group.max && max >= group.min)
+    ageGroups.some((group) => age.includes(group.key) && min <= group.max && max >= group.min)
   )
 }
 
