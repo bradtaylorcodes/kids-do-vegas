@@ -3,6 +3,7 @@ import type { Payload, RequiredDataFromCollectionSlug } from 'payload'
 import { dateInLasVegas, lasVegasTime, lasVegasTimeZone } from '../fields/lasVegasTime'
 import { slugify } from '../fields/slug'
 import { automaticTranslationContext } from '../fields/translationStatus'
+import { skipAutomaticTranslationContext } from '../jobs/translateListing'
 import type { Event, Resource } from '../payload-types'
 
 /**
@@ -685,6 +686,8 @@ export const seedSample = async (payload: Payload): Promise<void> => {
         _status: 'published',
       },
       locale: 'en',
+      // Keep the Translation Status the sample gives it.
+      context: skipAutomaticTranslationContext,
     })
     const spanish = spanishOf(resource)
     if (Object.keys(spanish).length > 0) {
@@ -693,7 +696,10 @@ export const seedSample = async (payload: Payload): Promise<void> => {
         id: created.id,
         data: spanish,
         locale: 'es',
-        context: resource.spanishBy === 'automatic' ? automaticTranslationContext : {},
+        context:
+          resource.spanishBy === 'automatic'
+            ? automaticTranslationContext
+            : skipAutomaticTranslationContext,
       })
     }
   }
@@ -740,6 +746,7 @@ export const seedSample = async (payload: Payload): Promise<void> => {
       // The slug field generates the slug, numbering repeats on the same day.
       data: data as RequiredDataFromCollectionSlug<'events'>,
       locale: 'en',
+      context: skipAutomaticTranslationContext,
     })
     const spanish = spanishOf(event)
     if (Object.keys(spanish).length > 0) {
@@ -748,7 +755,10 @@ export const seedSample = async (payload: Payload): Promise<void> => {
         id: created.id,
         data: spanish,
         locale: 'es',
-        context: event.spanishBy === 'automatic' ? automaticTranslationContext : {},
+        context:
+          event.spanishBy === 'automatic'
+            ? automaticTranslationContext
+            : skipAutomaticTranslationContext,
       })
     }
   }

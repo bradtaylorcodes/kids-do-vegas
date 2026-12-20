@@ -163,6 +163,14 @@ export const translateListing: TaskConfig<{
   },
 }
 
+const skipKey = 'skipAutomaticTranslation'
+
+/**
+ * Pass as a write's `context` to save a Listing without queuing automatic translation: the
+ * sample seed does, so its Listings keep the Translation Status it gives them.
+ */
+export const skipAutomaticTranslationContext = { [skipKey]: true }
+
 /** What `after` throws outside a Next request: in a seed, a script, or a test. */
 const outsideRequest = (error: unknown) =>
   error instanceof Error && error.message.includes('`after` was called outside a request scope')
@@ -186,7 +194,8 @@ const runAfterResponse = (payload: Payload, id: number | string) => {
 /**
  * Queues a `translateListing` job when the Editor publishes a Listing, changes the English
  * text of a published one, or saves a published one that is still Not translated. Never for
- * drafts or Edited Listings, nor for automatic translation's own write. Without a Translator
+ * drafts or Edited Listings, nor for automatic translation's own write or a write with
+ * `skipAutomaticTranslationContext`. Without a Translator
  * (local development without a key), nothing is queued.
  */
 export const queueTranslation: CollectionAfterChangeHook<Listing> = async ({
@@ -197,7 +206,9 @@ export const queueTranslation: CollectionAfterChangeHook<Listing> = async ({
   req,
 }) => {
   const slug = collection.slug as ListingCollection
-  if (!(slug in translatableFields) || isAutomaticTranslation(context)) return doc
+  if (!(slug in translatableFields) || isAutomaticTranslation(context) || context[skipKey]) {
+    return doc
+  }
   if (doc._status !== 'published' || doc.translationStatus === 'edited') return doc
   if (!translatorFor()) return doc
 
