@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 import React from 'react'
 
+import { FreeTag } from '@/components/FreeTag'
 import { listingLang, TranslationNote } from '@/components/TranslationNote'
 import { getEvent } from '@/data/events'
 import { locationLabel } from '@/data/relations'
@@ -47,11 +48,16 @@ export default async function EventPage({ params }: Props) {
   const { location } = event
 
   return (
-    <article>
-      <h1 lang={lang}>{event.title}</h1>
-      <TranslationNote locale={locale} status={event.translationStatus} />
-      {event.description && <p lang={lang}>{event.description}</p>}
-      <dl>
+    <article className="wrap-site grid items-start gap-6 py-7 sm:py-10 md:grid-cols-[3fr_2fr]">
+      <div className="listing-card space-y-4 p-6 sm:p-8">
+        <h1 className="text-title" lang={lang}>
+          {event.title}
+        </h1>
+        <TranslationNote locale={locale} status={event.translationStatus} />
+        {event.description && <p lang={lang}>{event.description}</p>}
+        {event.free && <FreeTag />}
+      </div>
+      <dl className="listing-facts">
         <dt>{t('when')}</dt>
         <dd>{lasVegasTimeRange(event.startsAt, event.endsAt, locale)}</dd>
         <dt>{t('location')}</dt>

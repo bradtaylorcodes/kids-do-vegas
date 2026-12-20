@@ -1,0 +1,96 @@
+import Image from 'next/image'
+import { getTranslations } from 'next-intl/server'
+
+import type { Option } from '@/data/browse'
+import { Link } from '@/i18n/navigation'
+
+import { CategoryTile } from './CategoryTile'
+import { browseLink, type Filters } from './browseFilters'
+
+export function Pin() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      width="19"
+      height="19"
+      stroke="currentColor"
+      fill="none"
+      strokeWidth="2.2"
+    >
+      <path d="M12 22S4 15 4 10a8 8 0 0 1 16 0q0 5-8 12M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0" />
+    </svg>
+  )
+}
+
+export async function CategoryBand({
+  categories,
+  filters,
+}: {
+  categories: Option[]
+  filters?: Filters
+}) {
+  const t = await getTranslations('Browse')
+  const Heading = filters ? 'h1' : 'h2'
+  return (
+    <section className="relative bg-sky py-16">
+      {!filters && <Wave top />}
+      <div className="wrap-site">
+        <div className="mb-5 flex items-center gap-3">
+          <Image src="/art/tortoise.svg" width={94} height={68} alt="" className="w-18 sm:w-23.5" />
+          <Heading>{t('familyResources')}</Heading>
+        </div>
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3.5">
+          {categories.map((category) => (
+            <Link
+              key={category.slug}
+              href={browseLink('/resources', { ...filters, category: category.slug })}
+              aria-current={filters?.category === category.slug ? 'true' : undefined}
+              className="rounded-card no-underline hover:shadow-press aria-current:ring-4 aria-current:ring-ink aria-current:ring-offset-2 max-sm:last:odd:col-span-full [&>span]:w-full max-lg:[&>span]:flex-col max-lg:[&>span]:gap-1 max-lg:[&>span]:text-center max-sm:[&>span]:px-1"
+            >
+              <CategoryTile {...category} />
+            </Link>
+          ))}
+        </div>
+      </div>
+      <Wave />
+    </section>
+  )
+}
+
+function Wave({ top = false }: { top?: boolean }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 1440 48"
+      preserveAspectRatio="none"
+      className={`absolute left-0 h-9 w-full fill-paper ${top ? '-top-px rotate-180' : '-bottom-px'}`}
+    >
+      <path d="M0 24c120 18 240 24 360 14S600 6 720 10s240 30 360 30 240-22 360-26v34H0z" />
+    </svg>
+  )
+}
+
+export async function AreaLinks({ areas }: { areas: Option[] }) {
+  const t = await getTranslations('Browse')
+  return (
+    <section className="wrap-site py-8 sm:py-10">
+      <div className="mb-5 flex items-center justify-center gap-3">
+        <Image src="/art/jackrabbit.svg" width={64} height={69} alt="" className="w-12 sm:w-16" />
+        <h2>{t('explore')}</h2>
+      </div>
+      <div className="flex flex-wrap justify-center gap-3">
+        {areas.map((area) => (
+          <Link
+            key={area.slug}
+            className="chip bg-gold"
+            href={browseLink('/resources', { area: area.slug })}
+          >
+            <Pin />
+            {area.name}
+          </Link>
+        ))}
+      </div>
+    </section>
+  )
+}

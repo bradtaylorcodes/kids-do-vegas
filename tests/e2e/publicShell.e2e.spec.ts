@@ -7,7 +7,9 @@ test.describe('Bilingual public shell', () => {
     await page.goto('/')
 
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
-    await expect(page.getByRole('heading', { level: 1, name: 'Kids Do Vegas' })).toBeVisible()
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Big fun for little locals.' }),
+    ).toBeVisible()
     await expect(nav(page).getByRole('link', { name: 'Resources' })).toBeVisible()
     await expect(nav(page).getByRole('link', { name: 'Events' })).toBeVisible()
     await expect(nav(page).getByRole('link', { name: 'Areas' })).toBeVisible()
@@ -18,7 +20,9 @@ test.describe('Bilingual public shell', () => {
     await page.goto('/es')
 
     await expect(page.locator('html')).toHaveAttribute('lang', 'es')
-    await expect(page.getByRole('heading', { level: 1, name: 'Kids Do Vegas' })).toBeVisible()
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Grandes planes para los peques.' }),
+    ).toBeVisible()
     await expect(nav(page).getByRole('link', { name: 'Recursos' })).toBeVisible()
     await expect(nav(page).getByRole('link', { name: 'Eventos' })).toBeVisible()
     await expect(nav(page).getByRole('link', { name: 'Áreas' })).toBeVisible()
@@ -158,4 +162,32 @@ test.describe('Bilingual public shell', () => {
     expect(response.headers()['location']).toMatch(/\/es$/)
     expect(response.headers()['cache-control']).toContain('no-store')
   })
+})
+
+test('the footer opens localized site information and offers email contact', async ({ page }) => {
+  for (const [path, about, contact, close, description] of [
+    ['/', 'About', 'Contact', 'Close', 'Las Vegas Valley'],
+    ['/es', 'Acerca de', 'Contacto', 'Cerrar', 'Valle de Las Vegas'],
+  ]) {
+    await page.goto(path)
+    const footer = page.getByRole('contentinfo')
+    await expect(footer.getByRole('link', { name: contact })).toHaveAttribute(
+      'href',
+      'mailto:hello@kidsdovegas.com',
+    )
+    await footer.getByRole('button', { name: about }).click()
+    const dialog = page.getByRole('dialog', { name: about })
+    await expect(dialog).toContainText(description)
+    await dialog.getByRole('button', { name: close }).click()
+    await expect(dialog).not.toBeVisible()
+  }
+})
+
+test('public styles stay out of the admin', async ({ page }) => {
+  const ink = () =>
+    page.locator('body').evaluate((body) => getComputedStyle(body).getPropertyValue('--color-ink'))
+  await page.goto('/')
+  expect(await ink()).toBeTruthy()
+  await page.goto('/admin/login')
+  expect(await ink()).toBe('')
 })

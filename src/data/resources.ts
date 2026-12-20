@@ -3,7 +3,7 @@ import type { Locale } from '@/i18n/routing'
 
 import { cachedRead } from './cachedRead'
 import {
-  categoryNameOf,
+  categoryOf,
   payload,
   locationOf,
   translationStatusOf,
@@ -14,10 +14,11 @@ import {
 export interface ResourceView {
   title: string
   description: string | null
+  free: boolean
   priceNote: string | null
   schedule: string | null
   translationStatus: TranslationStatus
-  category: string | null
+  category: ReturnType<typeof categoryOf>
   /** None makes the Resource Valley-wide. */
   locations: LocationView[]
 }
@@ -46,10 +47,11 @@ export const getResource = cachedRead(
     return {
       title: resource.title,
       description: resource.description ?? null,
+      free: resource.costTier === 'free',
       priceNote: resource.priceNote ?? null,
       schedule: resource.schedule ?? null,
       translationStatus: translationStatusOf(resource.translationStatus),
-      category: categoryNameOf(resource.category),
+      category: categoryOf(resource.category),
       locations: (resource.locations ?? []).flatMap((location) => locationOf(location) ?? []),
     }
   },

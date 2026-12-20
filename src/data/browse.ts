@@ -1,0 +1,88 @@
+import type { Locale } from '@/i18n/routing'
+import type { Event, Location, Resource } from '@/payload-types'
+
+import { cachedRead } from './cachedRead'
+import { categoryOf, organizationNameOf, payload, translationStatusOf } from './relations'
+
+export type Option = { slug: string; name: string }
+
+export const getAreas = cachedRead(['areas'], async () => {
+  const { docs } = await (
+    await payload()
+  ).find({ collection: 'areas', sort: 'name', pagination: false, depth: 0, overrideAccess: false })
+  return docs.map(({ slug, name }) => ({ slug, name }))
+})
+
+export const getCategories = cachedRead(['categories'], async (locale: Locale) => {
+  const { docs } = await (
+    await payload()
+  ).find({
+    collection: 'categories',
+    locale,
+    sort: 'id',
+    pagination: false,
+    depth: 0,
+    overrideAccess: false,
+  })
+  return docs.map(({ slug, name }) => ({ slug, name }))
+})
+
+function summary(listing: Event | Resource, locations: (number | Location)[]) {
+  return {
+    title: listing.title,
+    slug: listing.slug,
+    ageRange: listing.ageRange,
+    free: listing.costTier === 'free',
+    price: listing.priceNote,
+    translationStatus: translationStatusOf(listing.translationStatus),
+    locations: locations.flatMap((location) => {
+      if (typeof location === 'number') return []
+      const area = typeof location.area === 'object' ? location.area : null
+      return [{ name: location.name, area: area?.name, areaSlug: area?.slug }]
+    }),
+  }
+}
+
+export const getResourceDirectory = cachedRead(
+  ['resources', 'categories', 'locations', 'areas', 'organizations'],
+  async (locale: Locale) => {
+    const { docs } = await (
+      await payload()
+    ).find({ collection: 'resources', locale, depth: 2, pagination: false, overrideAccess: false })
+    return docs
+      .map((resource) => ({
+        ...summary(resource, resource.locations ?? []),
+        category: categoryOf(resource.category),
+        description: resource.description,
+        organization: organizationNameOf(resource.organization),
+      }))
+      .sort((a, b) => a.title.localeCompare(b.title, locale))
+  },
+)
+
+// Cache by the local calendar window, not by the instant someone opened the page.
+export const getEventsBetween = cachedRead(
+  ['events', 'locations', 'areas'],
+  async (locale: Locale, start: string, end: string) => {
+    const { docs } = await (
+      await payload()
+    ).find({
+      collection: 'events',
+      locale,
+      depth: 2,
+      pagination: false,
+      overrideAccess: false,
+      sort: ['startsAt', 'id'],
+      where: { startsAt: { greater_than_equal: start, less_than: end } },
+    })
+    return docs.map((event) => ({
+      ...summary(event, event.location ? [event.location] : []),
+      startsAt: event.startsAt,
+      endsAt: event.endsAt,
+      id: event.id,
+    }))
+  },
+)
+
+export type ResourceSummary = Awaited<ReturnType<typeof getResourceDirectory>>[number]
+export type EventSummary = Awaited<ReturnType<typeof getEventsBetween>>[number]

@@ -3,6 +3,7 @@ import type { Locale } from 'next-intl'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import React from 'react'
 
+import { HeaderBand } from './HeaderBand'
 import { localeAlternates } from '@/i18n/metadata'
 import type { Pathname } from '@/i18n/routing'
 
@@ -38,11 +39,11 @@ export function sectionPage({ href, namespace }: Section) {
     const section = await getTranslations('SectionPage')
 
     return (
-      <>
+      <HeaderBand section={href}>
         <h1>{t('title')}</h1>
         <p>{t('description')}</p>
         <p>{section('comingSoon')}</p>
-      </>
+      </HeaderBand>
     )
   }
 

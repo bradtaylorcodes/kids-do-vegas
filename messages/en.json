@@ -16,11 +16,16 @@
     "switchToDescription": "Leer esta página en español"
   },
   "Footer": {
-    "about": "A free directory of things for kids and families to do and use across the Las Vegas Valley."
+    "about": "A free directory of things for kids and families to do and use across the Las Vegas Valley.",
+    "label": "Footer",
+    "aboutLink": "About",
+    "contact": "Contact",
+    "close": "Close",
+    "notice": "Information is gathered from public sources. Always confirm with the provider."
   },
   "HomePage": {
     "tagline": "Things to do with kids across the Las Vegas Valley.",
-    "comingSoon": "Listings are on their way."
+    "heading": "Big fun for little locals."
   },
   "ResourcesPage": {
     "title": "Resources",
@@ -49,6 +54,45 @@
     "schedule": "Schedule",
     "price": "Price",
     "when": "When",
-    "organization": "Organization"
+    "organization": "Organization",
+    "free": "Free"
+  },
+  "NotFound": {
+    "title": "404 · We lost the trail",
+    "description": "We couldn’t find that page. Where would you like to go?",
+    "home": "Home"
+  },
+  "Browse": {
+    "familyResources": "Family resources",
+    "explore": "Explore by area",
+    "events": "Upcoming events",
+    "weekend": "This weekend",
+    "week": "All week",
+    "searchResources": "Search resources",
+    "search": "Search",
+    "category": "Category",
+    "anyCategory": "Any category",
+    "area": "Area",
+    "anyArea": "Any area",
+    "age": "Age",
+    "anyAge": "Any age",
+    "baby": "Baby",
+    "toddler": "Toddler",
+    "preschool": "Preschool",
+    "elementary": "Elementary",
+    "tween": "Tween",
+    "teen": "Teen",
+    "freeOnly": "Free only",
+    "apply": "Apply filters",
+    "remove": "Remove {label} filter",
+    "clear": "Clear all",
+    "allResources": "All resources",
+    "empty": "No matches. Try a different filter.",
+    "locations": "{count} locations",
+    "allAges": "All ages",
+    "ages": "Ages {min}–{max}",
+    "paid": "Paid",
+    "pages": "Results pages",
+    "count": "{count, plural, one {# resource} other {# resources}}"
   }
 }

@@ -16,11 +16,16 @@
     "switchToDescription": "Read this page in English"
   },
   "Footer": {
-    "about": "Un directorio gratuito de actividades y servicios para niños y familias en todo el Valle de Las Vegas."
+    "about": "Un directorio gratuito de actividades y servicios para niños y familias en todo el Valle de Las Vegas.",
+    "label": "Pie de página",
+    "aboutLink": "Acerca de",
+    "contact": "Contacto",
+    "close": "Cerrar",
+    "notice": "La información se recopila de fuentes públicas. Confirma siempre los detalles con el proveedor."
   },
   "HomePage": {
     "tagline": "Actividades para niños en todo el Valle de Las Vegas.",
-    "comingSoon": "Pronto habrá actividades y servicios aquí."
+    "heading": "Grandes planes para los peques."
   },
   "ResourcesPage": {
     "title": "Recursos",
@@ -49,6 +54,45 @@
     "schedule": "Horario",
     "price": "Precio",
     "when": "Cuándo",
-    "organization": "Organización"
+    "organization": "Organización",
+    "free": "Gratis"
+  },
+  "NotFound": {
+    "title": "404 · Perdimos el camino",
+    "description": "No encontramos esa página. ¿Adónde quieres ir?",
+    "home": "Inicio"
+  },
+  "Browse": {
+    "familyResources": "Recursos para familias",
+    "explore": "Explora por área",
+    "events": "Próximos eventos",
+    "weekend": "Este fin de semana",
+    "week": "Toda la semana",
+    "searchResources": "Buscar recursos",
+    "search": "Buscar",
+    "category": "Categoría",
+    "anyCategory": "Todas",
+    "area": "Área",
+    "anyArea": "Todas las áreas",
+    "age": "Edad",
+    "anyAge": "Todas",
+    "baby": "Bebé",
+    "toddler": "Niño pequeño",
+    "preschool": "Preescolar",
+    "elementary": "Primaria",
+    "tween": "Preadolescente",
+    "teen": "Adolescente",
+    "freeOnly": "Solo gratis",
+    "apply": "Aplicar filtros",
+    "remove": "Quitar filtro de {label}",
+    "clear": "Borrar todo",
+    "allResources": "Todos los recursos",
+    "empty": "Sin resultados. Prueba con otro filtro.",
+    "locations": "{count} ubicaciones",
+    "allAges": "Todas las edades",
+    "ages": "De {min} a {max} años",
+    "paid": "Con costo",
+    "pages": "Páginas de resultados",
+    "count": "{count, plural, one {# recurso} other {# recursos}}"
   }
 }

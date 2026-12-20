@@ -29,8 +29,10 @@ export const locationOf = (
   return { name: location.name, area: populated<Area>(location.area)?.name ?? null }
 }
 
-export const categoryNameOf = (value: number | Category | null | undefined): string | null =>
-  populated(value)?.name ?? null
+export const categoryOf = (value: number | Category | null | undefined) => {
+  const category = populated(value)
+  return category ? { name: category.name, slug: category.slug } : null
+}
 
 export const organizationNameOf = (
   value: number | Organization | null | undefined,

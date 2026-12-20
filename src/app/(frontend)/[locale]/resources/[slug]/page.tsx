@@ -3,6 +3,8 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 import React from 'react'
 
+import { CategoryTile } from '@/components/CategoryTile'
+import { FreeTag } from '@/components/FreeTag'
 import { listingLang, TranslationNote } from '@/components/TranslationNote'
 import { locationLabel } from '@/data/relations'
 import { getResource } from '@/data/resources'
@@ -44,15 +46,22 @@ export default async function ResourcePage({ params }: Props) {
   const lang = listingLang(locale, resource.translationStatus)
 
   return (
-    <article>
-      <h1 lang={lang}>{resource.title}</h1>
-      <TranslationNote locale={locale} status={resource.translationStatus} />
-      {resource.description && <p lang={lang}>{resource.description}</p>}
-      <dl>
+    <article className="wrap-site grid items-start gap-6 py-7 sm:py-10 md:grid-cols-[3fr_2fr]">
+      <div className="listing-card space-y-4 p-6 sm:p-8">
+        <h1 className="text-title" lang={lang}>
+          {resource.title}
+        </h1>
+        <TranslationNote locale={locale} status={resource.translationStatus} />
+        {resource.description && <p lang={lang}>{resource.description}</p>}
+        {resource.free && <FreeTag />}
+      </div>
+      <dl className="listing-facts">
         {resource.category && (
           <>
             <dt>{t('category')}</dt>
-            <dd>{resource.category}</dd>
+            <dd className="mt-2">
+              <CategoryTile {...resource.category} />
+            </dd>
           </>
         )}
         <dt>{t('locations')}</dt>
