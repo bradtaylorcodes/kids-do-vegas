@@ -26,7 +26,9 @@ export const anthropicTranslator = ({
   apiKey: string
   model: string
 }): Translator => {
-  const client = new Anthropic({ apiKey })
+  // Fail well within a serverless function's time limit, so the job records the failure and
+  // is retried, rather than being stopped mid-run.
+  const client = new Anthropic({ apiKey, timeout: 60_000, maxRetries: 2 })
   return {
     model,
     translate: async (english) => {

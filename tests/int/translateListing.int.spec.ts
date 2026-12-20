@@ -7,7 +7,9 @@ import {
   clearFakeTranslations,
   failFakeTranslations,
   fakeTranslations,
+  whileFakeTranslating,
 } from '../../src/translation/fakeTranslator'
+import { translationCacheKey } from '../../src/jobs/translateListing'
 import { translatorFor } from '../../src/translation/translator'
 import { clearCollection, getTestPayload } from '../helpers/payload'
 
@@ -221,6 +223,69 @@ describe('automatic translation', () => {
     await runQueuedJobs()
 
     expect(fakeTranslations()).toEqual([])
+  })
+
+  it('leaves the published Listing and a newer draft as they are', async () => {
+    const resource = await publishResource()
+    await updateResource(resource.id, { title: 'Secret Draft Title' }, 'en', { draft: true })
+
+    await runQueuedJobs()
+
+    const visible = await payload.find({
+      collection: 'resources',
+      overrideAccess: false,
+      locale: 'en',
+    })
+    expect(visible.docs.map((doc) => doc.title)).toEqual(['Cornerstone Park'])
+    const latest = await payload.findByID({
+      collection: 'resources',
+      id: resource.id,
+      draft: true,
+      locale: 'en',
+    })
+    expect(latest).toMatchObject({ title: 'Secret Draft Title', _status: 'draft' })
+
+    await updateResource(resource.id, { _status: 'published' })
+    await runQueuedJobs()
+
+    expect((await inSpanish(resource.id)).title).toBe('[es] Secret Draft Title')
+  })
+
+  it('does not write an old translation over English that changed while translating', async () => {
+    const resource = await publishResource()
+    // The Editor changes the English, and that change's job finishes first.
+    whileFakeTranslating(async () => {
+      await updateResource(resource.id, { title: 'Cornerstone Park & Lake' })
+      await runQueuedJobs()
+    })
+
+    await runQueuedJobs()
+
+    expect(await inSpanish(resource.id)).toMatchObject({
+      title: '[es] Cornerstone Park & Lake',
+      translationStatus: 'automatic',
+    })
+  })
+
+  it('uses a translation another job cached while this one was translating', async () => {
+    const resource = await publishResource()
+    whileFakeTranslating(async (english) => {
+      await payload.create({
+        collection: 'translation-cache',
+        data: {
+          key: translationCacheKey(english, 'fake'),
+          model: 'fake',
+          spanish: { ...english, title: '[es] Parque Cornerstone' },
+        },
+      })
+    })
+
+    await runQueuedJobs()
+
+    expect(await inSpanish(resource.id)).toMatchObject({ translationStatus: 'automatic' })
+    const [job] = (await translateJobs()).docs
+    expect(job?.hasError).toBe(false)
+    expect(job?.completedAt).toBeTruthy()
   })
 
   it('serves identical English text from the cache without calling the Translator', async () => {

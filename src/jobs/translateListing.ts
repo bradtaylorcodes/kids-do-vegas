@@ -38,6 +38,9 @@ const englishText = (collection: ListingCollection, listing: Listing): ListingTe
       .filter(([, text]) => text.trim() !== ''),
   )
 
+const sameText = (a: ListingText, b: ListingText): boolean =>
+  JSON.stringify(a) === JSON.stringify(b)
+
 /** Hash of the English fields plus the model: identical English text gets the same key. */
 export const translationCacheKey = (english: ListingText, model: string): string =>
   createHash('sha256').update(JSON.stringify({ model, english })).digest('hex')
@@ -68,32 +71,45 @@ const spanishFor = async (
   if (docs[0]) return { spanish: checkedSpanish(english, docs[0].spanish), cached: true }
 
   const spanish = checkedSpanish(english, await translator.translate(english))
-  await req.payload.create({
-    collection: 'translation-cache',
-    data: { key, model: translator.model, spanish },
-    req,
-  })
+  // In its own transaction: another job with the same English may have cached it meanwhile,
+  // and the unique key then refuses this one. That job's translation is as good as this one.
+  await req.payload
+    .create({ collection: 'translation-cache', data: { key, model: translator.model, spanish } })
+    .catch(async (error: unknown) => {
+      const { totalDocs } = await req.payload.count({
+        collection: 'translation-cache',
+        where: { key: { equals: key } },
+      })
+      if (totalDocs === 0) throw error
+    })
   return { spanish, cached: false }
 }
 
-/** The published Listing in English, or undefined when it's gone or unpublished. */
-const publishedListing = async (
+/**
+ * The published Listing in English, if automatic translation may write its Spanish: not when
+ * it's gone, unpublished, Edited, or has a newer draft. Writing would publish that draft, and
+ * publishing it later queues its own translation.
+ */
+const translatableListing = async (
   req: PayloadRequest,
   collection: ListingCollection,
   id: number,
 ): Promise<Listing | undefined> => {
-  const listing = (await req.payload
-    .findByID({
-      collection,
-      id,
-      locale: 'en' as TypedLocale,
-      fallbackLocale: false,
-      depth: 0,
-      draft: false,
-      req,
-    })
-    .catch(() => undefined)) as Listing | undefined
-  return listing?._status === 'published' ? listing : undefined
+  const read = (draft: boolean) =>
+    req.payload
+      .findByID({
+        collection,
+        id,
+        locale: 'en' as TypedLocale,
+        fallbackLocale: false,
+        depth: 0,
+        draft,
+        req,
+      })
+      .catch(() => undefined) as Promise<Listing | undefined>
+  const [published, latest] = await Promise.all([read(false), read(true)])
+  if (published?._status !== 'published' || latest?._status !== 'published') return undefined
+  return published.translationStatus === 'edited' ? undefined : published
 }
 
 type TranslateListingInput = { collection: ListingCollection; id: number }
@@ -101,7 +117,7 @@ type TranslateListingOutput = { result: 'translated' | 'from-cache' | 'skipped' 
 
 /**
  * Writes a published Listing's Spanish text, making it Automatic. Skips a Listing that is
- * Edited, unpublished or gone. Identical English text comes from the translation cache.
+ * Edited, unpublished, gone or has a newer draft, and one whose English changed meanwhile. Identical English text comes from the translation cache.
  * A failure throws, leaving the Listing as it was: the job is retried on the next runner
  * call, and the failure shows in Job Runs.
  */
@@ -134,15 +150,16 @@ export const translateListing: TaskConfig<{
     const { collection, id } = input
     const skipped = { output: { result: 'skipped' as const } }
 
-    const listing = await publishedListing(req, collection, id)
-    if (!translator || !listing || listing.translationStatus === 'edited') return skipped
+    const listing = await translatableListing(req, collection, id)
+    if (!translator || !listing) return skipped
 
     const english = englishText(collection, listing)
     const { spanish, cached } = await spanishFor(req, translator, english)
 
-    // The Editor may have edited the Spanish, or unpublished, while it was translating.
-    const current = await publishedListing(req, collection, id)
-    if (!current || current.translationStatus === 'edited') return skipped
+    // The Editor may have edited the Spanish, unpublished, saved a draft or changed the
+    // English while it was translating. A change to the English has queued its own job.
+    const current = await translatableListing(req, collection, id)
+    if (!current || !sameText(englishText(collection, current), english)) return skipped
 
     // A field with no English text has no Spanish either.
     const data = Object.fromEntries(
