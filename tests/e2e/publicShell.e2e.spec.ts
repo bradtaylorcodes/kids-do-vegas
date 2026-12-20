@@ -3,6 +3,19 @@ import { expect, test, type Page } from '@playwright/test'
 const nav = (page: Page) => page.getByRole('navigation', { name: /main|principal/i })
 
 test.describe('Bilingual public shell', () => {
+  test('the public favicon stays out of the admin', async ({ page }) => {
+    await page.goto('/')
+    const icons = page.locator('link[rel="icon"]')
+    const favicon = await icons.first().getAttribute('href')
+    expect(favicon).toBeTruthy()
+
+    await page.goto('/admin/login')
+    await expect(icons.first()).toBeAttached()
+    expect(
+      await icons.evaluateAll((links) => links.map((link) => link.getAttribute('href'))),
+    ).not.toContain(favicon)
+  })
+
   test('the home page renders in English at the root', async ({ page }) => {
     await page.goto('/')
 
