@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Browse comparison · Kids Do Vegas</title>
+    <link rel="stylesheet" href="browse.css" />
+    <script defer src="browse.js"></script>
+  </head>
+  <body>
+    <aside aria-label="Prototype comparison">
+      <div class="wrap">
+        <strong>#76 · Sample listings</strong>
+        <div id="modes"></div>
+      </div>
+    </aside>
+    <header class="wrap">
+      <img src="../../../public/art/kids-do-vegas.svg" width="150" alt="Kids Do Vegas" />
+      <nav aria-label="Explore"></nav>
+    </header>
+    <main class="wrap">
+      <h1></h1>
+      <div id="browse"></div>
+      <details id="filters">
+        <summary>Filters</summary>
+        <div id="options"></div>
+        <button id="show">Show results</button>
+      </details>
+      <section id="results" tabindex="-1">
+        <div class="row">
+          <h2 aria-live="polite"></h2>
+          <button id="reset">Reset all</button>
+        </div>
+        <div id="active"></div>
+        <div id="cards"></div>
+      </section>
+    </main>
+  </body>
+</html>
