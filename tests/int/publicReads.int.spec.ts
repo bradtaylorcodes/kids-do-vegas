@@ -115,7 +115,7 @@ describe('getResource', () => {
       schedule: 'Daily, 6am to 11pm',
       translationStatus: 'not-translated',
       category: { name: 'Parks & Playgrounds', slug: 'parks-playgrounds' },
-      locations: [{ name: 'Green Valley Library', area: 'Henderson' }],
+      locations: [{ id: library.id, name: 'Green Valley Library', area: 'Henderson' }],
     })
   })
 
@@ -155,7 +155,7 @@ describe('getEvent', () => {
       translationStatus: 'not-translated',
       startsAt: '2026-12-03T18:00:00.000Z',
       endsAt: '2026-12-03T18:30:00.000Z',
-      location: { name: 'Green Valley Library', area: 'Henderson' },
+      location: { id: library.id, name: 'Green Valley Library', area: 'Henderson' },
       organization: 'Henderson Libraries',
     })
   })

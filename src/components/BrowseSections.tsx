@@ -5,7 +5,7 @@ import type { Option } from '@/data/browse'
 import { Link } from '@/i18n/navigation'
 
 import { CategoryTile } from './CategoryTile'
-import { browseLink, type Filters } from './browseFilters'
+import { browseLink, directoryFor, type Directory, type Filters } from './browseFilters'
 
 export function Pin() {
   return (
@@ -24,34 +24,52 @@ export function Pin() {
 }
 
 export async function CategoryBand({
+  path,
   categories,
   filters,
 }: {
+  path: Directory
   categories: Option[]
   filters?: Filters
 }) {
   const t = await getTranslations('Browse')
+  const places = path === '/things-to-do'
   const Heading = filters ? 'h1' : 'h2'
   return (
-    <section className="relative bg-sky py-16">
+    <section className={`relative py-16 ${places ? 'bg-sky' : 'bg-tile-green'}`}>
       {!filters && <Wave top />}
       <div className="wrap-site">
         <div className="mb-5 flex items-center gap-3">
-          <Image src="/art/tortoise.svg" width={94} height={68} alt="" className="w-18 sm:w-23.5" />
-          <Heading>{t('familyResources')}</Heading>
+          <Image
+            src={places ? '/art/tortoise.svg' : '/art/sun.svg'}
+            width={94}
+            height={places ? 68 : 94}
+            alt=""
+            className="h-auto w-18 sm:w-23.5"
+          />
+          <Heading>{t(places ? (filters ? 'things' : 'places') : 'familyResources')}</Heading>
         </div>
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3.5">
-          {categories.map((category) => (
-            <Link
-              key={category.slug}
-              href={browseLink('/resources', { ...filters, category: category.slug })}
-              aria-current={filters?.category === category.slug ? 'true' : undefined}
-              className="rounded-card no-underline hover:shadow-press aria-current:ring-4 aria-current:ring-ink aria-current:ring-offset-2 max-sm:last:odd:col-span-full [&>span]:w-full max-lg:[&>span]:flex-col max-lg:[&>span]:gap-1 max-lg:[&>span]:text-center max-sm:[&>span]:px-1"
-            >
-              <CategoryTile {...category} />
-            </Link>
-          ))}
+          {categories
+            .filter((c) => directoryFor(c.slug) === path)
+            .map((category) => (
+              <Link
+                key={category.slug}
+                href={browseLink(path, { ...filters, category: category.slug })}
+                aria-current={filters?.category === category.slug ? 'true' : undefined}
+                className="rounded-card no-underline hover:shadow-press aria-current:ring-4 aria-current:ring-ink aria-current:ring-offset-2 max-sm:last:odd:col-span-full [&>span]:w-full max-lg:[&>span]:flex-col max-lg:[&>span]:gap-1 max-lg:[&>span]:text-center max-sm:[&>span]:px-1"
+              >
+                <CategoryTile {...category} />
+              </Link>
+            ))}
         </div>
+        {!filters && (
+          <div className="mt-6 text-center">
+            <Link className="chip bg-white" href={path}>
+              {t(places ? 'allPlaces' : 'allResources')} →
+            </Link>
+          </div>
+        )}
       </div>
       <Wave />
     </section>
@@ -84,7 +102,7 @@ export async function AreaLinks({ areas }: { areas: Option[] }) {
           <Link
             key={area.slug}
             className="chip bg-gold"
-            href={browseLink('/resources', { area: area.slug })}
+            href={{ pathname: '/search', query: { area: area.slug } }}
           >
             <Pin />
             {area.name}

@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 import React from 'react'
 
+import { AtLocation } from '@/components/AtLocation'
 import { FreeTag } from '@/components/FreeTag'
 import { listingLang, TranslationNote } from '@/components/TranslationNote'
 import { getEvent } from '@/data/events'
@@ -75,6 +76,7 @@ export default async function EventPage({ params }: Props) {
           </>
         )}
       </dl>
+      <AtLocation locations={location ? [location] : []} show="resources" />
     </article>
   )
 }

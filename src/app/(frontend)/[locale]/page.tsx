@@ -9,7 +9,7 @@ import { AreaLinks, CategoryBand } from '@/components/BrowseSections'
 import { UpcomingEvents } from '@/components/UpcomingEvents'
 import type { Query } from '@/components/browseFilters'
 import { getAreas, getCategories } from '@/data/browse'
-import { getPathname } from '@/i18n/navigation'
+import { getPathname, Link } from '@/i18n/navigation'
 import { localeAlternates } from '@/i18n/metadata'
 
 export async function generateMetadata({
@@ -37,6 +37,7 @@ export default async function HomePage({
     getAreas(),
     getCategories(locale),
   ])
+  const browse = await getTranslations('Browse')
   return (
     <>
       <div className="relative isolate bg-turquoise pt-5 text-center md:pt-[clamp(26px,3vw,56px)] md:pb-36">
@@ -45,7 +46,7 @@ export default async function HomePage({
             {t('heading')}
           </h1>
           <p className="mx-auto max-w-[40ch] text-lead">{t('tagline')}</p>
-          <form role="search" action={getPathname({ locale, href: '/resources' }) + '#results'}>
+          <form role="search" action={getPathname({ locale, href: '/search' })}>
             <SearchBox />
           </form>
         </div>
@@ -90,9 +91,37 @@ export default async function HomePage({
           />
         </div>
       </div>
+      <div className="wrap-site my-4 flex flex-wrap justify-center gap-2 sm:gap-3">
+        <Link
+          className="chip bg-white"
+          href={{ pathname: '/events', query: { q: browse('quickStories') } }}
+        >
+          {browse('quickStories')}
+        </Link>
+        <Link className="chip bg-free" href={{ pathname: '/search', query: { free: '1' } }}>
+          {browse('quickFree')}
+        </Link>
+        <Link
+          className="chip bg-white"
+          href={{
+            pathname: '/things-to-do',
+            query: { category: 'parks-playgrounds' },
+            hash: 'results',
+          }}
+        >
+          {browse('quickParks')}
+        </Link>
+        <Link
+          className="chip bg-white"
+          href={{ pathname: '/things-to-do', query: { category: 'libraries' }, hash: 'results' }}
+        >
+          {browse('quickLibraries')}
+        </Link>
+      </div>
       <UpcomingEvents query={query} areas={areas} />
-      <CategoryBand categories={categories} />
+      <CategoryBand path="/things-to-do" categories={categories} />
       <AreaLinks areas={areas} />
+      <CategoryBand path="/resources" categories={categories} />
     </>
   )
 }

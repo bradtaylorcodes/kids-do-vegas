@@ -4,10 +4,24 @@ import type { Option } from '@/data/browse'
 import { getPathname, Link } from '@/i18n/navigation'
 
 import { AgePicker } from './AgePicker'
-import { browseLink, type Filters } from './browseFilters'
+import { browseLink, type BrowsePath, type Filters } from './browseFilters'
 
-export async function SearchBox({ value = '' }: { value?: string }) {
+export async function SearchBox({
+  value = '',
+  path = '/search',
+}: {
+  value?: string
+  path?: BrowsePath
+}) {
   const t = await getTranslations('Browse')
+  const placeholder =
+    path === '/events'
+      ? 'searchEvents'
+      : path === '/things-to-do'
+        ? 'searchPlaces'
+        : path === '/resources'
+          ? 'searchResources'
+          : 'searchAll'
   return (
     <div className="mx-auto flex max-w-[580px] items-center gap-2 rounded-search border-2 border-ink bg-white p-1.5 pl-4 shadow-search md:pl-5">
       <svg
@@ -26,8 +40,8 @@ export async function SearchBox({ value = '' }: { value?: string }) {
         type="search"
         name="q"
         className="min-h-11 min-w-0 flex-1 text-base"
-        placeholder={t('searchResources')}
-        aria-label={t('searchResources')}
+        placeholder={t(placeholder)}
+        aria-label={t(path === '/search' ? 'searchLabel' : placeholder)}
         defaultValue={value}
       />
       <button className="chip bg-ink text-paper">{t('search')}</button>
@@ -36,18 +50,20 @@ export async function SearchBox({ value = '' }: { value?: string }) {
 }
 
 export async function BrowseControls({
+  path,
   areas,
   categories,
   filters,
 }: {
+  path: BrowsePath
   areas: Option[]
   categories?: Option[]
   filters: Filters
 }) {
   const t = await getTranslations('Browse')
-  const path = categories ? '/resources' : '/'
   const action =
-    getPathname({ locale: await getLocale(), href: path }) + (categories ? '#results' : '#events')
+    getPathname({ locale: await getLocale(), href: path }) +
+    (path === '/' || path === '/events' ? '#events' : '#results')
   const options = (key: 'area' | 'category', items: Option[]) => (
     <label className="min-w-0 text-label font-heavy">
       {t(key)}
@@ -78,11 +94,8 @@ export async function BrowseControls({
   return (
     <>
       <form key={JSON.stringify(filters)} action={action} method="get" className="space-y-5">
-        {categories ? (
-          <SearchBox value={filters.q} />
-        ) : (
-          <input type="hidden" name="day" value={filters.day} />
-        )}
+        {path !== '/' && <SearchBox path={path} value={filters.q} />}
+        {filters.day && <input type="hidden" name="day" value={filters.day} />}
         <div
           className={`grid grid-cols-2 items-end gap-3 ${categories ? 'lg:grid-cols-[1.3fr_1fr_1fr_auto_auto]' : 'md:grid-cols-[1fr_1fr_auto_auto]'}`}
         >

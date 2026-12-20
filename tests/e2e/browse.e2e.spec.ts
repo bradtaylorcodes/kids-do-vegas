@@ -4,16 +4,16 @@ test('a homepage search opens matching resources and a working detail link', asy
   await page.goto('/')
   await page.getByRole('searchbox').fill('Cornerstone')
   await page.getByRole('button', { name: 'Search', exact: true }).click()
-  await expect(page).toHaveURL(/\/resources\?q=Cornerstone#results$/)
-  await expect(page.getByRole('article')).toHaveCount(1)
-  await page.getByRole('article').getByRole('link').click()
+  await expect(page).toHaveURL(/\/search\?q=Cornerstone$/)
+  await expect(page.getByRole('heading', { name: 'Winter Lights Walk' })).toBeVisible()
+  await page.getByRole('heading', { name: 'Cornerstone Park' }).click()
   await expect(page).toHaveURL(/\/resources\/cornerstone-park$/)
 })
 
 test('category tiles combine with filters and keep the selection across languages', async ({
   page,
 }) => {
-  await page.goto('/resources')
+  await page.goto('/things-to-do')
   await page.getByRole('link', { name: 'Libraries', exact: true }).click()
   await expect(page).toHaveURL(/category=libraries#results$/)
   await expect(page.getByRole('article')).toHaveCount(3)
@@ -25,13 +25,15 @@ test('category tiles combine with filters and keep the selection across language
   await page.getByRole('button', { name: 'Apply filters' }).click()
   await expect(page.getByRole('article')).toHaveCount(1)
   await page.getByRole('link', { name: 'Español' }).click()
-  await expect(page).toHaveURL(/\/es\/recursos\?/)
+  await expect(page).toHaveURL(/\/es\/que-hacer\?/)
   await expect(page.getByRole('article')).toContainText('Green Valley Library')
   expect(new URL(page.url()).searchParams.getAll('age')).toEqual(['baby', 'teen'])
   await page.getByRole('link', { name: 'Borrar todo' }).click()
-  await expect(page.getByRole('article')).toHaveCount(8)
+  await expect(page.getByRole('article')).toHaveCount(7)
+  await page.goto('/es/eventos')
   await page.getByRole('navigation', { name: 'Páginas de resultados' }).getByText('2').click()
-  await expect(page.getByRole('article')).toHaveCount(2)
+  await expect(page.getByRole('article').first()).toBeVisible()
+  await expect(page).toHaveURL(/page=2/)
 })
 
 test('the week shows upcoming events with links and supports free-only filtering', async ({
@@ -50,11 +52,39 @@ test('the week shows upcoming events with links and supports free-only filtering
 
 test('on a phone the age labels toggle without losing the open choices', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 })
-  await page.goto('/resources')
+  await page.goto('/things-to-do')
   await page.locator('summary').click()
   await page.getByText('Toddler', { exact: true }).click()
   await expect(page.locator('summary')).toContainText('Toddler')
   await page.getByText('Teen', { exact: true }).click()
   await page.getByRole('button', { name: 'Apply filters' }).click()
   await expect(page).toHaveURL(/age=toddler&age=teen/)
+})
+
+test('swimming finds upcoming Events and places, and related listings share a Location', async ({
+  page,
+}) => {
+  await page.goto('/search?q=swimming')
+  await expect(page.getByRole('heading', { name: 'Upcoming events' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Places to go' })).toBeVisible()
+  await page
+    .getByRole('link', { name: /Family Swim Night/ })
+    .first()
+    .click()
+  await page.getByRole('link', { name: /Pavilion Center Pool Open Swim/ }).click()
+  await expect(page.getByRole('heading', { name: 'Upcoming events here' })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Family Swim Night/ }).first()).toBeVisible()
+})
+
+test('family assistance is in Family Resources and area searches retain Valley-wide help', async ({
+  page,
+}) => {
+  await page.goto('/resources')
+  await expect(page.getByRole('article')).toHaveCount(3)
+  await expect(page.getByRole('main')).toContainText('Nevada 211')
+  await expect(page.getByRole('main')).not.toContainText('Cornerstone Park')
+  await page.goto('/areas')
+  await page.getByRole('link', { name: 'Henderson', exact: true }).click()
+  await expect(page.getByRole('main')).toContainText('Cornerstone Park')
+  await expect(page.getByRole('main')).toContainText('Nevada 211')
 })

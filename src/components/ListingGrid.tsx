@@ -9,7 +9,7 @@ import { Pin } from './BrowseSections'
 import { categoryArt } from './CategoryTile'
 import { FreeTag } from './FreeTag'
 import { listingLang, TranslationNote } from './TranslationNote'
-import { browseLink, type Filters } from './browseFilters'
+import { browseLink, type BrowsePath, type Filters } from './browseFilters'
 
 const mascots = [
   { icon: 'tortoise', color: 'bg-tile-green' },
@@ -70,12 +70,12 @@ export async function ListingGrid({
   listings,
   filters,
   page,
-  events = false,
+  path,
 }: {
   listings: Listing[]
   filters: Filters
   page: number
-  events?: boolean
+  path: BrowsePath
 }) {
   const locale = await getLocale()
   const t = await getTranslations('Browse')
@@ -88,11 +88,8 @@ export async function ListingGrid({
       <div className="space-y-4 py-8 text-center">
         <Image src="/art/tortoise.svg" width={94} height={68} alt="" className="mx-auto" />
         <p className="text-xl font-heavy">{t('empty')}</p>
-        <Link
-          className="chip bg-gold"
-          href={browseLink(events ? '/' : '/resources', events ? { day: 'week' } : {})}
-        >
-          {events ? t('week') : t('allResources')}
+        <Link className="chip bg-gold" href={browseLink(path, {})}>
+          {t('clear')}
         </Link>
       </div>
     )
@@ -170,7 +167,7 @@ export async function ListingGrid({
               key={i}
               className="chip w-12 bg-white aria-[current=page]:bg-ink aria-[current=page]:text-paper"
               aria-current={current === i + 1 ? 'page' : undefined}
-              href={browseLink(events ? '/' : '/resources', filters, i + 1)}
+              href={browseLink(path, filters, i + 1)}
             >
               {i + 1}
             </Link>

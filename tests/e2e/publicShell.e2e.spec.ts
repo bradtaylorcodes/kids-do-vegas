@@ -31,7 +31,9 @@ test.describe('Bilingual public shell', () => {
 
   test('Spanish pages use translated path segments', async ({ page }) => {
     for (const [path, heading] of [
-      ['/es/recursos', 'Recursos'],
+      ['/es/recursos', 'Recursos familiares'],
+      ['/es/que-hacer', 'Qué hacer'],
+      ['/es/buscar', 'Resultados de búsqueda'],
       ['/es/eventos', 'Eventos'],
       ['/es/areas', 'Áreas'],
     ]) {

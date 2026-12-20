@@ -1,51 +1,88 @@
-import type { Metadata } from 'next'
 import type { Locale } from 'next-intl'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
-import React from 'react'
+import { redirect } from 'next/navigation'
 
-import { HeaderBand } from './HeaderBand'
+import { getAreas, getCategories, getResourceDirectory } from '@/data/browse'
 import { localeAlternates } from '@/i18n/metadata'
-import type { Pathname } from '@/i18n/routing'
+import { getPathname } from '@/i18n/navigation'
+import { BrowseControls } from './BrowseControls'
+import { AreaLinks, CategoryBand } from './BrowseSections'
+import { ListingGrid } from './ListingGrid'
+import {
+  browseLink,
+  directoryFor,
+  matches,
+  readFilters,
+  type Directory,
+  type Query,
+} from './browseFilters'
 
-type Section = {
-  // Fixed pathnames only: a dynamic one would need its params.
-  href: Exclude<Pathname, '/' | `${string}[${string}]`>
-  namespace: 'ResourcesPage' | 'EventsPage' | 'AreasPage'
-}
+export type SectionProps = { params: Promise<{ locale: Locale }>; searchParams: Promise<Query> }
 
-/**
- * An empty section page (Resources, Events, Areas) until M2 and M4 fill it in.
- */
-export function sectionPage({ href, namespace }: Section) {
-  async function generateMetadata({
-    params,
-  }: {
-    params: Promise<{ locale: string }>
-  }): Promise<Metadata> {
+const sections = {
+  '/things-to-do': 'PlacesPage',
+  '/resources': 'ResourcesPage',
+  '/search': 'SearchPage',
+  '/events': 'EventsPage',
+  '/areas': 'AreasPage',
+} as const
+
+export function sectionMetadata(path: keyof typeof sections) {
+  return async function generateMetadata({ params }: SectionProps) {
     const { locale } = await params
-    const t = await getTranslations({ locale: locale as Locale, namespace })
-
+    const t = await getTranslations({ locale, namespace: sections[path] })
     return {
       title: t('title'),
       description: t('description'),
-      alternates: localeAlternates(locale as Locale, href),
+      alternates: localeAlternates(locale, path),
     }
   }
+}
 
-  async function Page({ params }: { params: Promise<{ locale: string }> }) {
+export function directoryPage(path: Directory) {
+  return async function DirectoryPage({ params, searchParams }: SectionProps) {
     const { locale } = await params
-    setRequestLocale(locale as Locale)
-    const t = await getTranslations(namespace)
-    const section = await getTranslations('SectionPage')
-
+    setRequestLocale(locale)
+    const query = await searchParams
+    const filters = readFilters(query)
+    const [areas, categories, resources, t] = await Promise.all([
+      getAreas(),
+      getCategories(locale),
+      getResourceDirectory(locale),
+      getTranslations('Browse'),
+    ])
+    const category = categories.find((c) => c.slug === filters.category)
+    if (category && directoryFor(category.slug) !== path) {
+      redirect(
+        getPathname({ locale, href: browseLink(directoryFor(category.slug), filters) }) +
+          '#results',
+      )
+    }
+    const listings = resources.filter(
+      (r) => directoryFor(r.category?.slug) === path && matches(r, filters),
+    )
     return (
-      <HeaderBand section={href}>
-        <h1>{t('title')}</h1>
-        <p>{t('description')}</p>
-        <p>{section('comingSoon')}</p>
-      </HeaderBand>
+      <>
+        <CategoryBand path={path} categories={categories} filters={filters} />
+        <section id="results" className="wrap-site scroll-mt-4 py-5">
+          <BrowseControls
+            path={path}
+            categories={categories.filter((c) => directoryFor(c.slug) === path)}
+            areas={areas}
+            filters={filters}
+          />
+          <h2 className="mt-8">
+            {t(path === '/things-to-do' ? 'placeCount' : 'count', { count: listings.length })}
+          </h2>
+          <ListingGrid
+            path={path}
+            listings={listings}
+            filters={filters}
+            page={Number(query.page)}
+          />
+        </section>
+        <AreaLinks areas={areas} />
+      </>
     )
   }
-
-  return { generateMetadata, Page }
 }

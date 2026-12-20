@@ -6,9 +6,10 @@
   "Navigation": {
     "label": "Main",
     "home": "Kids Do Vegas home",
-    "resources": "Resources",
+    "resources": "Family Resources",
     "events": "Events",
-    "areas": "Areas"
+    "areas": "Areas",
+    "things-to-do": "Things to Do"
   },
   "LanguageSwitch": {
     "label": "Language",
@@ -24,12 +25,12 @@
     "notice": "Information is gathered from public sources. Always confirm with the provider."
   },
   "HomePage": {
-    "tagline": "Things to do with kids across the Las Vegas Valley.",
+    "tagline": "Discover kid-friendly places, events and family resources across Las Vegas.",
     "heading": "Big fun for little locals."
   },
   "ResourcesPage": {
-    "title": "Resources",
-    "description": "Parks, libraries, museums and services for kids and families across the Las Vegas Valley."
+    "title": "Family Resources",
+    "description": "Find childcare, education, health care and family assistance in Las Vegas."
   },
   "EventsPage": {
     "title": "Events",
@@ -38,9 +39,6 @@
   "AreasPage": {
     "title": "Areas",
     "description": "Find things to do near you, from Henderson to Summerlin."
-  },
-  "SectionPage": {
-    "comingSoon": "Coming soon."
   },
   "TranslationNote": {
     "notTranslated": "Not yet translated",
@@ -68,7 +66,7 @@
     "events": "Upcoming events",
     "weekend": "This weekend",
     "week": "All week",
-    "searchResources": "Search resources",
+    "searchResources": "Find family support",
     "search": "Search",
     "category": "Category",
     "anyCategory": "Any category",
@@ -86,13 +84,41 @@
     "apply": "Apply filters",
     "remove": "Remove {label} filter",
     "clear": "Clear all",
-    "allResources": "All resources",
+    "allResources": "All family resources",
     "empty": "No matches. Try a different filter.",
     "locations": "{count} locations",
     "allAges": "All ages",
     "ages": "Ages {min}–{max}",
     "paid": "Paid",
     "pages": "Results pages",
-    "count": "{count, plural, one {# resource} other {# resources}}"
+    "count": "{count, plural, one {# resource} other {# resources}}",
+    "searchAll": "Parks, storytimes…",
+    "searchLabel": "Search places, events and family resources",
+    "searchPlaces": "Search places",
+    "searchEvents": "Search events",
+    "places": "Places to go",
+    "things": "Things to Do",
+    "weekTitle": "What’s happening this week",
+    "allEvents": "All upcoming events",
+    "all": "All dates",
+    "allPlaces": "Explore all places",
+    "results": "Search results",
+    "placeCount": "{count, plural, one {# place} other {# places}}",
+    "quickFree": "Free things to do",
+    "quickParks": "Parks & playgrounds",
+    "quickLibraries": "Libraries",
+    "relatedEvents": "Upcoming events here",
+    "relatedPlaces": "More at this location",
+    "noResults": "No matches. Try a park, an event or a neighborhood.",
+    "allMatches": "View all {count} results",
+    "quickStories": "Storytimes"
+  },
+  "PlacesPage": {
+    "title": "Things to Do",
+    "description": "Explore parks, libraries, museums and more places to go with kids in Las Vegas."
+  },
+  "SearchPage": {
+    "title": "Search",
+    "description": "Discover kid-friendly places, events and family resources across Las Vegas."
   }
 }

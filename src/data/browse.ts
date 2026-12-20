@@ -1,3 +1,4 @@
+import { dateInLasVegas, lasVegasTime } from '@/fields/lasVegasTime'
 import type { Locale } from '@/i18n/routing'
 import type { Event, Location, Resource } from '@/payload-types'
 
@@ -30,6 +31,8 @@ export const getCategories = cachedRead(['categories'], async (locale: Locale) =
 function summary(listing: Event | Resource, locations: (number | Location)[]) {
   return {
     title: listing.title,
+    description: listing.description,
+    organization: organizationNameOf(listing.organization),
     slug: listing.slug,
     ageRange: listing.ageRange,
     free: listing.costTier === 'free',
@@ -38,7 +41,7 @@ function summary(listing: Event | Resource, locations: (number | Location)[]) {
     locations: locations.flatMap((location) => {
       if (typeof location === 'number') return []
       const area = typeof location.area === 'object' ? location.area : null
-      return [{ name: location.name, area: area?.name, areaSlug: area?.slug }]
+      return [{ id: location.id, name: location.name, area: area?.name, areaSlug: area?.slug }]
     }),
   }
 }
@@ -53,8 +56,6 @@ export const getResourceDirectory = cachedRead(
       .map((resource) => ({
         ...summary(resource, resource.locations ?? []),
         category: categoryOf(resource.category),
-        description: resource.description,
-        organization: organizationNameOf(resource.organization),
       }))
       .sort((a, b) => a.title.localeCompare(b.title, locale))
   },
@@ -62,8 +63,8 @@ export const getResourceDirectory = cachedRead(
 
 // Cache by the local calendar window, not by the instant someone opened the page.
 export const getEventsBetween = cachedRead(
-  ['events', 'locations', 'areas'],
-  async (locale: Locale, start: string, end: string) => {
+  ['events', 'locations', 'areas', 'organizations'],
+  async (locale: Locale, start: string, end?: string) => {
     const { docs } = await (
       await payload()
     ).find({
@@ -73,7 +74,7 @@ export const getEventsBetween = cachedRead(
       pagination: false,
       overrideAccess: false,
       sort: ['startsAt', 'id'],
-      where: { startsAt: { greater_than_equal: start, less_than: end } },
+      where: { endsAt: { greater_than: start }, ...(end ? { startsAt: { less_than: end } } : {}) },
     })
     return docs.map((event) => ({
       ...summary(event, event.location ? [event.location] : []),
@@ -86,3 +87,13 @@ export const getEventsBetween = cachedRead(
 
 export type ResourceSummary = Awaited<ReturnType<typeof getResourceDirectory>>[number]
 export type EventSummary = Awaited<ReturnType<typeof getEventsBetween>>[number]
+
+// Cache the day's candidates and remove ended Events at request time.
+export async function upcomingEvents(locale: Locale) {
+  const now = new Date()
+  const events = await getEventsBetween(
+    locale,
+    lasVegasTime(dateInLasVegas(now), '00:00').toISOString(),
+  )
+  return events.filter((event) => new Date(event.endsAt) > now)
+}

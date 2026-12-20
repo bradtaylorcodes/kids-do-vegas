@@ -5,11 +5,14 @@ import { findOne } from '../helpers/records'
 
 for (const locale of ['en', 'es']) {
   test(`public pages pass axe in ${locale}`, async ({ page, request }) => {
+    test.setTimeout(60000)
     const { slug } = await findOne(request, 'events', 'title', 'Teen Open Mic Night')
     const paths =
       locale === 'en'
         ? [
             '/',
+            '/things-to-do',
+            '/search?q=swimming',
             '/resources',
             '/areas',
             '/events',
@@ -18,6 +21,8 @@ for (const locale of ['en', 'es']) {
           ]
         : [
             '/es',
+            '/es/que-hacer',
+            '/es/buscar?q=natación',
             '/es/recursos',
             '/es/areas',
             '/es/eventos',

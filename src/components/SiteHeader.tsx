@@ -12,7 +12,7 @@ export function SiteHeader() {
   const t = useTranslations('Navigation')
   const pathname = usePathname()
   return (
-    <header className="wrap-site flex min-h-20.5 flex-wrap items-center justify-between gap-1.5 pt-2.5 md:pt-0 lg:gap-3">
+    <header className="wrap-site flex min-h-20.5 flex-wrap items-center justify-between gap-1.5 pt-2.5 lg:pt-0 lg:gap-3">
       <Link href="/" aria-label={t('home')} className="py-1.5">
         <Image
           src="/art/kids-do-vegas.svg"
@@ -25,10 +25,10 @@ export function SiteHeader() {
         />
       </Link>
       <nav
-        className="order-3 flex w-full flex-wrap items-center justify-evenly gap-1.5 text-label xs:gap-3.75 sm:text-body md:order-none md:w-auto md:justify-normal lg:gap-8"
+        className="order-3 grid w-full grid-cols-2 items-center justify-items-center gap-x-2 text-label sm:flex sm:justify-evenly sm:text-body lg:order-none lg:w-auto lg:gap-6"
         aria-label={t('label')}
       >
-        {(['resources', 'events', 'areas'] as const).map((section) => {
+        {(['things-to-do', 'events', 'resources', 'areas'] as const).map((section) => {
           const href = `/${section}` as const
           return (
             <Link
@@ -37,7 +37,7 @@ export function SiteHeader() {
               aria-current={
                 pathname === href
                   ? 'page'
-                  : pathname.startsWith(href + '/')
+                  : section === 'events' && pathname.startsWith(href + '/')
                     ? 'location'
                     : undefined
               }

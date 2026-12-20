@@ -17,6 +17,9 @@ export default async function NotFound() {
         <Link className="chip bg-ink text-paper" href="/">
           {t('home')}
         </Link>
+        <Link className="chip" href="/things-to-do">
+          {nav('things-to-do')}
+        </Link>
         <Link className="chip" href="/resources">
           {nav('resources')}
         </Link>

@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import React from 'react'
 
 import { CategoryTile } from '@/components/CategoryTile'
+import { AtLocation } from '@/components/AtLocation'
 import { FreeTag } from '@/components/FreeTag'
 import { listingLang, TranslationNote } from '@/components/TranslationNote'
 import { locationLabel } from '@/data/relations'
@@ -90,6 +91,7 @@ export default async function ResourcePage({ params }: Props) {
           </>
         )}
       </dl>
+      <AtLocation locations={resource.locations} show="events" />
     </article>
   )
 }

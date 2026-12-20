@@ -26,7 +26,26 @@ export function readFilters(query: Query) {
 export type Filters = ReturnType<typeof readFilters>
 
 export function matches(listing: ResourceSummary | EventSummary, filters: Filters) {
-  const { area, free, age } = filters
+  const { area, free, age, q } = filters
+  if ('category' in listing && filters.category && filters.category !== listing.category?.slug)
+    return false
+  if (q) {
+    const text = normalize(
+      [
+        listing.title,
+        listing.description,
+        listing.organization,
+        'category' in listing ? listing.category?.name : '',
+        ...listing.locations.flatMap((location) => [location.name, location.area]),
+      ].join(' '),
+    )
+    if (
+      !normalize(q)
+        .split(/\s+/)
+        .every((word) => text.includes(word))
+    )
+      return false
+  }
   if (free && !listing.free) return false
   if (area && listing.locations.length && !listing.locations.some((l) => l.areaSlug === area))
     return false
@@ -37,25 +56,39 @@ export function matches(listing: ResourceSummary | EventSummary, filters: Filter
   )
 }
 
-const normalize = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+// Match common activity names even when the Listing uses a different form.
+const normalize = (text: string) =>
+  text
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/\b(swimming|swim|pools?|natacion|piscinas?)\b/g, 'swim')
+    .replace(/\b(libraries|library|bibliotecas?)\b/g, 'library')
+    .replace(/\b(parks?|parques?)\b/g, 'park')
+    .replace(/\b(museums?|museos?)\b/g, 'museum')
+    .replace(/\b(storytimes?|cuentos|cuentacuentos)\b/g, 'storytime')
 
-export function matchesResource(resource: ResourceSummary, filters: Filters) {
-  if (filters.category && filters.category !== resource.category?.slug) return false
-  const text = [
-    resource.title,
-    resource.description,
-    resource.category?.name,
-    resource.organization,
-    ...resource.locations.map((l) => l.name),
-  ].join(' ')
-  return matches(resource, filters) && normalize(text).includes(normalize(filters.q))
+export type Directory = '/things-to-do' | '/resources'
+export type BrowsePath = Directory | '/' | '/events' | '/search'
+
+// Keep unclassified Categories discoverable in Family Resources.
+const places = new Set([
+  'parks-playgrounds',
+  'libraries',
+  'museums-attractions',
+  'indoor-play',
+  'sports-swim',
+  'music-arts',
+])
+export function directoryFor(slug?: string): Directory {
+  return slug && places.has(slug) ? '/things-to-do' : '/resources'
 }
 
-export function browseLink(pathname: '/' | '/resources', filters: Partial<Filters>, page = 1) {
+export function browseLink(pathname: BrowsePath, filters: Partial<Filters>, page = 1) {
   const query = Object.fromEntries(Object.entries(filters).filter(([, value]) => value?.length))
   return {
     pathname,
     query: page > 1 ? { ...query, page: String(page) } : query,
-    hash: pathname === '/' ? 'events' : 'results',
+    hash: pathname === '/' || pathname === '/events' ? 'events' : 'results',
   }
 }

@@ -13,6 +13,7 @@ const populated = <T extends object>(value: number | T | null | undefined): T | 
 
 /** A Location as a page shows it: its name and its Area's name. */
 export interface LocationView {
+  id: number
   name: string
   area: string | null
 }
@@ -26,7 +27,11 @@ export const locationOf = (
 ): LocationView | undefined => {
   const location = populated(value)
   if (!location) return undefined
-  return { name: location.name, area: populated<Area>(location.area)?.name ?? null }
+  return {
+    id: location.id,
+    name: location.name,
+    area: populated<Area>(location.area)?.name ?? null,
+  }
 }
 
 export const categoryOf = (value: number | Category | null | undefined) => {
