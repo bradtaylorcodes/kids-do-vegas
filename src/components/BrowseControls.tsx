@@ -4,7 +4,13 @@ import type { Option } from '@/data/browse'
 import { getPathname, Link } from '@/i18n/navigation'
 
 import { AgePicker } from './AgePicker'
-import { browseLink, type BrowsePath, type Filters } from './browseFilters'
+import {
+  browseLink,
+  directories,
+  isDirectory,
+  type BrowsePath,
+  type Filters,
+} from './browseFilters'
 
 export async function SearchBox({
   value = '',
@@ -14,14 +20,11 @@ export async function SearchBox({
   path?: BrowsePath
 }) {
   const t = await getTranslations('Browse')
-  const placeholder =
-    path === '/events'
+  const placeholder = isDirectory(path)
+    ? directories[path].search
+    : path === '/events'
       ? 'searchEvents'
-      : path === '/things-to-do'
-        ? 'searchThingsToDo'
-        : path === '/resources'
-          ? 'searchResources'
-          : 'searchAll'
+      : 'searchAll'
   return (
     <div className="mx-auto flex max-w-[580px] items-center gap-2 rounded-search border-2 border-ink bg-white p-1.5 pl-4 shadow-search md:pl-5">
       <svg

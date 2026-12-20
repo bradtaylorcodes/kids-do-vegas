@@ -2,7 +2,13 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { sectionMetadata, type SectionProps } from '@/components/SectionPage'
 import { BrowseControls } from '@/components/BrowseControls'
 import { ListingGrid } from '@/components/ListingGrid'
-import { browseLink, matches, readFilters } from '@/components/browseFilters'
+import {
+  browseLink,
+  directories,
+  directoryPaths,
+  matches,
+  readFilters,
+} from '@/components/browseFilters'
 import { directoryFor } from '@/components/categoryLook'
 import { upcomingEvents, getResourceDirectory, getAreas } from '@/data/browse'
 import { Link } from '@/i18n/navigation'
@@ -24,9 +30,9 @@ export default async function SearchPage({ params, searchParams }: SectionProps)
       title: t('events'),
       listings: events.filter((event) => matches(event, filters)),
     },
-    ...(['/things-to-do', '/resources'] as const).map((path) => ({
+    ...directoryPaths.map((path) => ({
       path,
-      title: t(path === '/things-to-do' ? 'thingsToDo' : 'familyResources'),
+      title: t(directories[path].title),
       listings: resources.filter(
         (resource) => directoryFor(resource.category?.slug) === path && matches(resource, filters),
       ),

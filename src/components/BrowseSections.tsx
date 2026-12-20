@@ -5,7 +5,7 @@ import type { Option } from '@/data/browse'
 import { Link } from '@/i18n/navigation'
 
 import { CategoryTile } from './CategoryTile'
-import { browseLink, type Directory, type Filters } from './browseFilters'
+import { browseLink, directories, type Directory, type Filters } from './browseFilters'
 import { directoryFor } from './categoryLook'
 
 export function Pin() {
@@ -34,23 +34,21 @@ export async function CategoryBand({
   filters?: Filters
 }) {
   const t = await getTranslations('Browse')
-  const thingsToDo = path === '/things-to-do'
+  const { title, filteredTitle, all, band, mascot } = directories[path]
   const Heading = filters ? 'h1' : 'h2'
   return (
-    <section className={`relative py-16 ${thingsToDo ? 'bg-sky' : 'bg-tile-green'}`}>
+    <section className={`relative py-16 ${band}`}>
       {!filters && <Wave top />}
       <div className="wrap-site">
         <div className="mb-5 flex items-center gap-3">
           <Image
-            src={thingsToDo ? '/art/tortoise.svg' : '/art/sun.svg'}
+            src={mascot.src}
             width={94}
-            height={thingsToDo ? 68 : 94}
+            height={mascot.height}
             alt=""
             className="h-auto w-18 sm:w-23.5"
           />
-          <Heading>
-            {t(thingsToDo ? (filters ? 'things' : 'thingsToDo') : 'familyResources')}
-          </Heading>
+          <Heading>{t(filters ? filteredTitle : title)}</Heading>
         </div>
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3.5">
           {categories
@@ -69,7 +67,7 @@ export async function CategoryBand({
         {!filters && (
           <div className="mt-6 text-center">
             <Link className="chip bg-white" href={path}>
-              {t(thingsToDo ? 'allThingsToDo' : 'allResources')} →
+              {t(all)} →
             </Link>
           </div>
         )}

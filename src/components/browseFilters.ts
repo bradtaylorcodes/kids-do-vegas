@@ -68,7 +68,31 @@ const normalize = (text: string) =>
     .replace(/\b(museums?|museos?)\b/g, 'museum')
     .replace(/\b(storytimes?|cuentos|cuentacuentos)\b/g, 'storytime')
 
-export type Directory = '/things-to-do' | '/resources'
+/** What sets each Directory apart: its `Browse` message keys and its Category band. */
+export const directories = {
+  '/things-to-do': {
+    title: 'thingsToDo',
+    filteredTitle: 'things',
+    count: 'thingsToDoCount',
+    all: 'allThingsToDo',
+    search: 'searchThingsToDo',
+    band: 'bg-sky',
+    mascot: { src: '/art/tortoise.svg', height: 68 },
+  },
+  '/resources': {
+    title: 'familyResources',
+    filteredTitle: 'familyResources',
+    count: 'count',
+    all: 'allResources',
+    search: 'searchResources',
+    band: 'bg-tile-green',
+    mascot: { src: '/art/sun.svg', height: 94 },
+  },
+} as const
+
+export type Directory = keyof typeof directories
+export const directoryPaths = Object.keys(directories) as Directory[]
+export const isDirectory = (path: string): path is Directory => path in directories
 export type BrowsePath = Directory | '/' | '/events' | '/search'
 
 export function browseLink(pathname: BrowsePath, filters: Partial<Filters>, page = 1) {

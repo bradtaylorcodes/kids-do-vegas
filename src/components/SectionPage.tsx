@@ -8,7 +8,14 @@ import { getPathname } from '@/i18n/navigation'
 import { BrowseControls } from './BrowseControls'
 import { AreaLinks, CategoryBand } from './BrowseSections'
 import { ListingGrid } from './ListingGrid'
-import { browseLink, matches, readFilters, type Directory, type Query } from './browseFilters'
+import {
+  browseLink,
+  directories,
+  matches,
+  readFilters,
+  type Directory,
+  type Query,
+} from './browseFilters'
 import { directoryFor } from './categoryLook'
 
 export type SectionProps = { params: Promise<{ locale: Locale }>; searchParams: Promise<Query> }
@@ -65,9 +72,7 @@ export function directoryPage(path: Directory) {
             areas={areas}
             filters={filters}
           />
-          <h2 className="mt-8">
-            {t(path === '/things-to-do' ? 'thingsToDoCount' : 'count', { count: listings.length })}
-          </h2>
+          <h2 className="mt-8">{t(directories[path].count, { count: listings.length })}</h2>
           <ListingGrid
             path={path}
             listings={listings}
