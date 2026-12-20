@@ -2,8 +2,10 @@ import type { Payload, RequiredDataFromCollectionSlug } from 'payload'
 
 import { dateInLasVegas, lasVegasTime, lasVegasTimeZone } from '../fields/lasVegasTime'
 import { slugify } from '../fields/slug'
-import { automaticTranslationContext } from '../fields/translationStatus'
-import { skipAutomaticTranslationContext } from '../jobs/translateListing'
+import {
+  automaticTranslationContext,
+  skipAutomaticTranslationContext,
+} from '../fields/translationStatus'
 import type { Event, Resource } from '../payload-types'
 
 /**

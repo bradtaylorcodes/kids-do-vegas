@@ -20,6 +20,17 @@ export const automaticTranslationContext = { [automaticTranslationKey]: true }
 export const isAutomaticTranslation = (context: Record<string, unknown>): boolean =>
   Boolean(context[automaticTranslationKey])
 
+const skipKey = 'skipAutomaticTranslation'
+
+/**
+ * Pass as a write's `context` to save a Listing without queuing automatic translation: the
+ * sample seed does, so its Listings keep the Translation Status it gives them.
+ */
+export const skipAutomaticTranslationContext = { [skipKey]: true }
+
+export const skipsAutomaticTranslation = (context: Record<string, unknown>): boolean =>
+  Boolean(context[skipKey])
+
 const spanish = 'es'
 
 /** Empty text and no text are the same. */

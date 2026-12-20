@@ -9,7 +9,11 @@ import type {
   TypedLocale,
 } from 'payload'
 
-import { automaticTranslationContext, isAutomaticTranslation } from '../fields/translationStatus'
+import {
+  automaticTranslationContext,
+  isAutomaticTranslation,
+  skipsAutomaticTranslation,
+} from '../fields/translationStatus'
 import type { Event, Resource } from '../payload-types'
 import { translatorFor, type ListingText, type Translator } from '../translation/translator'
 
@@ -177,14 +181,6 @@ export const translateListing: TaskConfig<{
   },
 }
 
-const skipKey = 'skipAutomaticTranslation'
-
-/**
- * Pass as a write's `context` to save a Listing without queuing automatic translation: the
- * sample seed does, so its Listings keep the Translation Status it gives them.
- */
-export const skipAutomaticTranslationContext = { [skipKey]: true }
-
 /** What `after` throws outside a Next request: in a seed, a script, or a test. */
 const outsideRequest = (error: unknown) =>
   error instanceof Error && error.message.includes('`after` was called outside a request scope')
@@ -220,9 +216,8 @@ export const queueTranslation: CollectionAfterChangeHook<Listing> = async ({
   req,
 }) => {
   const slug = collection.slug as ListingCollection
-  if (!(slug in translatableFields) || isAutomaticTranslation(context) || context[skipKey]) {
-    return doc
-  }
+  if (!(slug in translatableFields)) return doc
+  if (isAutomaticTranslation(context) || skipsAutomaticTranslation(context)) return doc
   if (doc._status !== 'published' || doc.translationStatus === 'edited') return doc
   if (!translatorFor()) return doc
 

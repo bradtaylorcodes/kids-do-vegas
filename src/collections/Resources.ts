@@ -5,8 +5,7 @@ import { markVerifiedEndpoint } from '../fields/lastVerified'
 import { listingFields } from '../fields/listing'
 import type { PostgresSchemaHook } from '../fields/listingConstraints'
 import { websiteField } from '../fields/website'
-import { revalidatePublicPages } from '../hooks/revalidatePublicPages'
-import { queueTranslation } from '../jobs/translateListing'
+import { listingHooks } from '../hooks/listingHooks'
 
 /** A Resource with no Locations is Valley-wide. */
 export const isValleyWide = (locations: unknown): boolean =>
@@ -43,10 +42,7 @@ export const Resources: CollectionConfig = {
   versions: { drafts: true },
   // Valley-wide is derived from the Locations, so load them even when a query omits them.
   forceSelect: { locations: true },
-  hooks: {
-    ...revalidatePublicPages(),
-    afterChange: [...revalidatePublicPages().afterChange, queueTranslation],
-  },
+  hooks: listingHooks(),
   access: {
     // Visitors see only published Resources; the Editor sees drafts too.
     read: ({ req }) => userIsEditor(req.user) || { _status: { equals: 'published' } },
