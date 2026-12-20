@@ -9,7 +9,7 @@ export default async function NotFound() {
   return (
     <>
       <title>{t('title')}</title>
-      <HeaderBand section="/areas">
+      <HeaderBand section="not-found">
         <h1>{t('title')}</h1>
         <p>{t('description')}</p>
       </HeaderBand>
@@ -25,6 +25,9 @@ export default async function NotFound() {
         </Link>
         <Link className="chip" href="/events">
           {nav('events')}
+        </Link>
+        <Link className="chip" href="/areas">
+          {nav('areas')}
         </Link>
       </div>
     </>

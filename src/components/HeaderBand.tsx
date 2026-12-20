@@ -5,6 +5,7 @@ const sections = {
   '/resources': { mascot: 'tortoise', background: 'bg-sky' },
   '/events': { mascot: 'roadrunner', background: 'bg-gold' },
   '/areas': { mascot: 'jackrabbit', background: 'bg-tile-green' },
+  'not-found': { mascot: 'jackrabbit', background: 'bg-tile-green' },
 }
 
 export function HeaderBand({

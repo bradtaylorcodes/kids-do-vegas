@@ -41,6 +41,9 @@ for (const locale of ['en', 'es']) {
           await expect(page.getByRole('heading', { level: 1 })).toContainText(
             locale === 'en' ? 'We lost the trail' : 'Perdimos el camino',
           )
+          await expect(
+            page.getByRole('main').getByRole('link', { name: locale === 'en' ? 'Areas' : 'Áreas' }),
+          ).toHaveAttribute('href', locale === 'en' ? '/areas' : '/es/areas')
         }
         const { violations } = await new AxeBuilder({ page }).analyze()
         expect(violations).toEqual([])
