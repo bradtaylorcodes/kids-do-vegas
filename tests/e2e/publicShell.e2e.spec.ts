@@ -3,11 +3,34 @@ import { expect, test, type Page } from '@playwright/test'
 const nav = (page: Page) => page.getByRole('navigation', { name: /main|principal/i })
 
 test.describe('Bilingual public shell', () => {
+  for (const path of ['/apiary', '/missing.html']) {
+    test(`unknown public URL ${path} shows the English 404`, async ({ page }) => {
+      const response = await page.goto(path)
+      expect(response?.status()).toBe(404)
+      await expect(page.getByRole('heading', { level: 1 })).toContainText('We lost the trail')
+    })
+  }
+
+  test('the public favicon stays out of the admin', async ({ page }) => {
+    await page.goto('/')
+    const icons = page.locator('link[rel="icon"]')
+    const favicon = await icons.first().getAttribute('href')
+    expect(favicon).toBeTruthy()
+
+    await page.goto('/admin/login')
+    await expect(icons.first()).toBeAttached()
+    expect(
+      await icons.evaluateAll((links) => links.map((link) => link.getAttribute('href'))),
+    ).not.toContain(favicon)
+  })
+
   test('the home page renders in English at the root', async ({ page }) => {
     await page.goto('/')
 
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
-    await expect(page.getByRole('heading', { level: 1, name: 'Kids Do Vegas' })).toBeVisible()
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Big fun for little locals.' }),
+    ).toBeVisible()
     await expect(nav(page).getByRole('link', { name: 'Resources' })).toBeVisible()
     await expect(nav(page).getByRole('link', { name: 'Events' })).toBeVisible()
     await expect(nav(page).getByRole('link', { name: 'Areas' })).toBeVisible()
@@ -18,7 +41,9 @@ test.describe('Bilingual public shell', () => {
     await page.goto('/es')
 
     await expect(page.locator('html')).toHaveAttribute('lang', 'es')
-    await expect(page.getByRole('heading', { level: 1, name: 'Kids Do Vegas' })).toBeVisible()
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Grandes planes para los peques.' }),
+    ).toBeVisible()
     await expect(nav(page).getByRole('link', { name: 'Recursos' })).toBeVisible()
     await expect(nav(page).getByRole('link', { name: 'Eventos' })).toBeVisible()
     await expect(nav(page).getByRole('link', { name: 'Áreas' })).toBeVisible()
@@ -27,7 +52,9 @@ test.describe('Bilingual public shell', () => {
 
   test('Spanish pages use translated path segments', async ({ page }) => {
     for (const [path, heading] of [
-      ['/es/recursos', 'Recursos'],
+      ['/es/recursos', 'Recursos familiares'],
+      ['/es/que-hacer', 'Qué hacer'],
+      ['/es/buscar', 'Resultados de búsqueda'],
       ['/es/eventos', 'Eventos'],
       ['/es/areas', 'Áreas'],
     ]) {
@@ -158,4 +185,81 @@ test.describe('Bilingual public shell', () => {
     expect(response.headers()['location']).toMatch(/\/es$/)
     expect(response.headers()['cache-control']).toContain('no-store')
   })
+})
+
+test('the footer opens localized site information and offers email contact', async ({ page }) => {
+  for (const [path, about, contact, close, description] of [
+    ['/', 'About', 'Contact', 'Close', 'Las Vegas Valley'],
+    ['/es', 'Acerca de', 'Contacto', 'Cerrar', 'Valle de Las Vegas'],
+  ]) {
+    await page.goto(path)
+    const footer = page.getByRole('contentinfo')
+    await expect(footer.getByRole('link', { name: contact })).toHaveAttribute(
+      'href',
+      'mailto:hello@kidsdovegas.com',
+    )
+    await footer.getByRole('button', { name: about }).click()
+    const dialog = page.getByRole('dialog', { name: about })
+    await expect(dialog).toContainText(description)
+    await dialog.getByRole('button', { name: close }).click()
+    await expect(dialog).not.toBeVisible()
+  }
+})
+
+test('public styles stay out of the admin', async ({ page }) => {
+  const ink = () =>
+    page.locator('body').evaluate((body) => getComputedStyle(body).getPropertyValue('--color-ink'))
+  await page.goto('/')
+  expect(await ink()).toBeTruthy()
+  await page.goto('/admin/login')
+  expect(await ink()).toBe('')
+})
+
+test('the bilingual header keeps all four links together without crowding the logo or language switch', async ({
+  page,
+}) => {
+  for (const path of ['/things-to-do', '/es/recursos']) {
+    await page.goto(path)
+    await page.evaluate(() => document.fonts.ready)
+    const header = page.getByRole('banner')
+    for (const width of [320, 390, 640, 739, 740, 820, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 800 })
+      const layout = await header.evaluate((element) => {
+        const boxes = Array.from(element.querySelectorAll('a'), (link) =>
+          link.getBoundingClientRect(),
+        )
+        const [logo, ...links] = boxes
+        const language = links.pop()!
+        const row = links[0]
+        return {
+          fits:
+            element.scrollWidth <= element.clientWidth &&
+            element.getBoundingClientRect().right <= window.innerWidth,
+          separated: boxes.every((box, i) =>
+            boxes
+              .slice(i + 1)
+              .every(
+                (other) =>
+                  box.right <= other.left ||
+                  other.right <= box.left ||
+                  box.bottom <= other.top ||
+                  other.bottom <= box.top,
+              ),
+          ),
+          linksTogether:
+            links.length === 4 && links.every((link) => link.top === row.top && link.height >= 44),
+          logoAndLanguageAligned:
+            Math.abs(logo.top + logo.height / 2 - language.top - language.height / 2) < 1,
+          singleRow: row.top < logo.bottom,
+        }
+      })
+      expect(layout, `${path} at ${width}px`).toEqual({
+        fits: true,
+        separated: true,
+        linksTogether: true,
+        logoAndLanguageAligned: true,
+        singleRow: width >= 740,
+      })
+    }
+  }
 })

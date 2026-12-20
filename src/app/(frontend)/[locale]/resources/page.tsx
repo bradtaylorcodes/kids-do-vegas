@@ -1,6 +1,5 @@
-import { sectionPage } from '@/components/SectionPage'
+import { directoryPage } from '@/components/DirectoryPage'
+import { sectionMetadata } from '@/components/sectionMetadata'
 
-const { generateMetadata, Page } = sectionPage({ href: '/resources', namespace: 'ResourcesPage' })
-
-export { generateMetadata }
-export default Page
+export const generateMetadata = sectionMetadata('/resources')
+export default directoryPage('/resources')

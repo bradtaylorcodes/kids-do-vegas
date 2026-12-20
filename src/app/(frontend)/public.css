@@ -1,0 +1,170 @@
+@import 'tailwindcss' source('../../');
+@theme {
+  --breakpoint-*: initial;
+  --breakpoint-xs: 386px;
+  --breakpoint-sm: 641px;
+  --breakpoint-md: 821px;
+  --breakpoint-lg: 1001px;
+  --breakpoint-xl: 1061px;
+
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-ink: #252d49;
+  --color-paper: #fffaf0;
+  --color-gold: #ffcb45;
+  --color-sky: #55c4e8;
+  --color-leaf: #52b788;
+  --color-purple: #a78bdf;
+  --color-sunset: #ff7849;
+  --color-rock: #c75b39;
+  --color-sand: #f6e3c5;
+  --color-turquoise: #59d6df;
+  --color-brown: #80422c;
+  --color-muted: #4f5366;
+  --color-error: #972622;
+  --color-focus: #57268a;
+  --color-age: #dac8fc;
+  --color-free: #a9eac8;
+  --color-tile-green: #83d9ac;
+  --color-tile-blue: #80dafa;
+  --color-tile-orange: #ff9b75;
+  --color-tile-purple: #bfabea;
+  --color-tile-pink: #ffb3ae;
+  --color-line: #252d491f;
+  --color-line-soft: #252d491c;
+
+  --font-*: initial;
+  --font-display: var(--fredoka), sans-serif;
+  --font-body: var(--nunito), sans-serif;
+  --default-font-family: var(--font-body);
+  --default-mono-font-family: monospace;
+
+  --font-weight-body: 650;
+  --font-weight-meta: 750;
+  --font-weight-heavy: 850;
+
+  --text-*: initial;
+  --text-xs: 13px;
+  --text-sm: 14px;
+  --text-label: 15px;
+  --text-base: 16px;
+  --text-body: 17px;
+  --text-lg: 19px;
+  --text-xl: 21px;
+  --text-2xl: 24px;
+  --text-lead: clamp(17px, 1.5vw, 21px);
+  --text-h1: clamp(2.3rem, 4.5vw, 4rem);
+  --text-h1--line-height: 1.04;
+  --text-title: clamp(2.15rem, 4.3vw, 4rem);
+  --text-title--line-height: 1.04;
+  --text-h2: clamp(1.7rem, 3vw, 2.5rem);
+  --text-h2--line-height: 1.04;
+  --text-h3: clamp(1.3rem, 2vw, 1.55rem);
+  --text-h3--line-height: 1.12;
+
+  --tracking-display: -0.025em;
+
+  --radius-*: initial;
+  --radius-field: 16px;
+  --radius-stamp: 17px;
+  --radius-tag: 20px;
+  --radius-card: 24px;
+  --radius-panel: 28px;
+  --radius-portrait: 36px;
+  --radius-search: 60px;
+  --radius-pill: 99px;
+
+  --shadow-*: initial;
+  --shadow-press: 0 3px var(--color-ink);
+  --shadow-tile: 0 4px #252d491c;
+  --shadow-card: 0 4px #252d4917;
+  --shadow-portrait: 0 6px #252d491a;
+  --shadow-search: 0 5px 0 #252d4920;
+  --shadow-menu: 0 5px 20px #252d4933;
+  --shadow-heart: 0 2px 8px #252d4926;
+}
+@layer base {
+  body {
+    font-family: var(--font-body);
+    font-weight: var(--font-weight-body);
+    font-size: var(--text-base);
+    line-height: 1.45;
+    color: var(--color-ink);
+    background: var(--color-paper);
+    overflow-wrap: anywhere;
+    @variant sm {
+      font-size: var(--text-body);
+    }
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: var(--tracking-display);
+    text-wrap: balance;
+  }
+  h1 {
+    font-size: var(--text-h1);
+    line-height: var(--text-h1--line-height);
+  }
+  h2 {
+    font-size: var(--text-h2);
+    line-height: var(--text-h2--line-height);
+  }
+  h3 {
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
+  }
+  a,
+  button,
+  summary,
+  select {
+    cursor: pointer;
+    font-weight: var(--font-weight-heavy);
+    text-underline-offset: 4px;
+  }
+  a {
+    text-decoration-line: underline;
+  }
+  a:hover {
+    text-decoration-thickness: 3px;
+  }
+  :is(a, button, summary, input, select, textarea):focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+  small,
+  dt {
+    font-size: var(--text-label);
+    font-weight: var(--font-weight-heavy);
+  }
+  svg {
+    flex: none;
+  }
+  ::placeholder {
+    color: var(--color-muted);
+    opacity: 1;
+  }
+}
+
+@utility wrap-site {
+  @apply mx-auto w-[92%] sm:w-[min(1160px,91%)];
+}
+
+@layer components {
+  .chip {
+    @apply inline-flex min-h-11.5 items-center justify-center gap-1.75 rounded-pill border-2 border-ink bg-sand px-4.5 py-2 text-base leading-[1.2] font-heavy no-underline hover:shadow-press aria-pressed:bg-ink aria-pressed:text-paper;
+  }
+
+  .listing-card {
+    @apply rounded-card bg-white shadow-card;
+  }
+
+  .listing-facts {
+    @apply rounded-panel bg-sand p-6;
+    dt:not(:first-child) {
+      @apply mt-4 border-t-2 border-line pt-4;
+    }
+  }
+}

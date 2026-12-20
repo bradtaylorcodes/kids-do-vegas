@@ -27,5 +27,9 @@ export async function TranslationNote({
   if (locale !== spanish || status === 'edited') return null
   const t = await getTranslations({ locale, namespace: 'TranslationNote' })
 
-  return <p>{t(status === 'automatic' ? 'automatic' : 'notTranslated')}</p>
+  return (
+    <p className="inline-block rounded-tag bg-gold px-2.75 py-1 text-sm font-heavy">
+      {t(status === 'automatic' ? 'automatic' : 'notTranslated')}
+    </p>
+  )
 }

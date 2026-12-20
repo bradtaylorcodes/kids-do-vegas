@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wildlife roadrunner" aria-hidden="true" viewBox="-5 -5 279 200"><style>:is(path,circle,ellipse):not([fill="none"]):not([stroke]):not([stroke-width="1.6"]){stroke:#80422c;stroke-width:0.85}.shell-seams{stroke:#80422c;stroke-width:2}</style>
+      <ellipse cx="135" cy="186" rx="84" ry="6" fill="#743614" opacity=".15"/>
+      <g stroke="#64352a" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.2"><path fill="#543141" d="M130 107Q54 82 4 40Q45 43 100 73L26 28Q95 39 152 94Z"/>
+<path fill="#fff1c9" stroke="none" d="M29 49L104 87 67 73ZM48 38Q90 51 126 80L93 62Z"/>
+<path stroke="#b84c22" stroke-width="8" fill="none" d="M128 114L91 146 58 124 47 128M57 124L44 119M147 120L173 156 211 144 225 150M212 144L226 141"/>
+<path fill="#a95423" d="M63 112Q143 92 173 54L213 72Q175 152 63 112"/>
+<path fill="#fff1cc" stroke="none" d="M87 115Q154 119 193 59L216 64Q178 145 87 115"/>
+<g transform="translate(9 1) scale(.96)"><path fill="#422733" d="M191 51Q160 29 128 47Q143 27 166 31Q144 17 122 21Q150 5 173 22L148 4Q181 4 204 34Z"/>
+<path fill="#f6a649" stroke="none" d="M190 36Q166 15 142 17Q169 18 190 30L169 11Q191 21 197 35Z"/>
+<path fill="#af582b" d="M166 64Q165 35 191 30Q217 23 227 53L210 68"/>
+<path fill="#fff1cc" stroke="none" d="M170 65Q179 38 203 39Q221 37 226 59L209 73 197 87Z"/>
+<path fill="#f3723c" stroke="none" d="M170 62L197 55 184 69Z"/>
+<g transform="translate(202 53) scale(1)" stroke="none">
+<ellipse rx="12" ry="15" fill="#fffdf4"/><ellipse cx="2" rx="9" ry="12" fill="#593322"/>
+<ellipse cx="3" cy="-1" rx="7.5" ry="10" fill="#291e29"/><circle cx="5" cy="-6" r="3.4" fill="white"/><circle cx="0" cy="5" r="1.5" fill="white"/></g>
+<path d="M189 40Q200 32 207 37" fill="none"/>
+<path fill="#ff7651" d="M211 65L240 85Q223 88 211 65Z"/>
+<path fill="#ffd372" d="M211 65Q225 49 267 50L218 67Z"/>
+<path d="M217 62L260 51" stroke-width="2"/></g>
+<g transform="translate(-10 -8)"><path fill="#64372c" d="M165 100Q153 77 120 95L64 126Q103 135 146 116Q167 111 165 100Z"/>
+<path fill="#fff0c6" stroke="none" d="M82 125L125 101Q142 93 152 97L132 101 120 112 104 115ZM107 124L128 112 149 105 137 114Z"/>
+<path fill="#c66c33" stroke="none" d="M106 104L134 91 151 91 123 99Z"/></g></g></svg>

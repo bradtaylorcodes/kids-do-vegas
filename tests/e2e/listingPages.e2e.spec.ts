@@ -50,7 +50,20 @@ test.describe('Listing pages', () => {
 
 test.describe('Translation Notes', () => {
   const note = (page: Page) =>
-    page.getByRole('main').getByText(/^(Aún no traducido|Traducido automáticamente)$/)
+    heading(page)
+      .locator('..')
+      .getByText(/^(Aún no traducido|Traducido automáticamente)$/)
+
+  test('related Listings show their own Translation Notes', async ({ page }) => {
+    await page.goto('/es/recursos/boulder-city-library')
+    const event = page.getByRole('link', { name: /Toddler Storytime/ })
+    await expect(event).toContainText('Aún no traducido')
+    await event.click()
+    await expect(heading(page)).toHaveText('Toddler Storytime')
+    await expect(page.getByRole('link', { name: /Boulder City Library/ })).toContainText(
+      'Aún no traducido',
+    )
+  })
 
   test('a Not translated Listing shows its English text, marked as English', async ({ page }) => {
     await page.goto('/es/recursos/green-valley-library')

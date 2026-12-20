@@ -42,6 +42,10 @@ _Avoid_: Class, camp, course (these are kinds of Program, not separate concepts)
 The kind of Resource, such as Parks, Museums, Healthcare, or Family Assistance, used for browsing.
 _Avoid_: Type, tag
 
+**Directory**:
+One of the two ways visitors browse Resources, set by Category: **Things to Do**, places to take kids such as parks, libraries and museums, and **Family Resources**, support for families such as healthcare, assistance and childcare. Every Category belongs to exactly one Directory.
+_Avoid_: Place (for a Things to Do Resource), section
+
 ### Cost
 
 **Cost Tier**:

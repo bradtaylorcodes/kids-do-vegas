@@ -14,6 +14,7 @@ import {
 export interface EventView {
   title: string
   description: string | null
+  free: boolean
   priceNote: string | null
   translationStatus: TranslationStatus
   startsAt: string
@@ -47,6 +48,7 @@ export const getEvent = cachedRead(
     return {
       title: event.title,
       description: event.description ?? null,
+      free: event.costTier === 'free',
       priceNote: event.priceNote ?? null,
       translationStatus: translationStatusOf(event.translationStatus),
       startsAt: event.startsAt,

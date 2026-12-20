@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 420" preserveAspectRatio="none">
+  <defs>
+    <!-- Sunlit fins and their shaded eastern faces. -->
+    <g id="fin">
+      <path fill="#b53639" d="M0 209Q37 153 57 79Q69 40 87 29Q94 6 115 4Q141-5 158 20L177 29Q196 44 201 103L231 174Z"/>
+      <path fill="#e64a36" d="M0 209Q37 153 57 79Q69 40 87 29Q94 6 115 4Q144-3 150 26L168 100 183 166Z"/>
+      <path fill="#ff7742" d="M8 195Q44 122 57 79Q68 44 85 33Q101 3 120 5Q100 27 97 57L84 77 75 120 55 141 40 182Z"/>
+      <path fill="#ff9d51" d="M52 97Q71 42 89 34Q94 9 117 6L99 24 89 45 79 48Z"/>
+      <path fill="#9e3439" d="M138 16Q152 23 153 47L166 67 164 75 173 111 155 71 149 42ZM101 37L97 69 84 90 73 129 78 92 91 65Z"/>
+      <path fill="#ffbd76" d="M29 149Q68 100 104 83L133 69 164 66 169 82 139 83Q69 112 24 161Z"/>
+      <path fill="#ffebbd" d="M29 149Q68 100 104 83L133 69 153 67 139 73 96 96 71 116 56 125Z"/>
+      <path fill="#ffad63" d="M16 173Q68 121 120 102L82 123 58 140Z"/>
+      <path fill="#b53639" d="M167 65L179 78 183 107 174 88ZM58 164L72 132 68 153 63 162 58 184Z"/>
+      <path fill="#d44132" d="M117 53L136 43 106 51 77 67ZM108 101L115 87 108 116 92 135Z"/>
+    </g>
+    <g id="crown">
+      <path fill="#165858" d="M0 8L-25 23-19 6-38 9-25-3-41-13-19-12-28-31-9-17-8-41 3-23 12-42 14-17 31-31 25-10 43-13 28 0 39 9 17 7 23 27 5 15 0 32-8 14Z"/>
+      <path fill="#3c9166" d="M0 2L-36-11-15-10-27-31-5-12-8-41 5-15 12-42 13-14 31-31 21-7 41-12 5 5 12 19Z"/>
+      <path fill="#bad65f" d="M1 0L-9-33 3-15 12-42 8-10 30-29 14-4 34-10 8 4Z"/>
+    </g>
+    <g id="joshua">
+      <path stroke="#673744" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-width="19" d="M0 2L19-84 18-135 42-173 34-212M19-121L-18-154-26-179M41-170L78-196 86-219M16-70L56-109 111-124 134-153M84-118L83-146"/>
+      <path stroke="#a95537" stroke-linecap="round" fill="none" stroke-width="7" d="M5-7L24-81 23-133 45-165M35-94L57-114 106-127M-12-154L8-136M59-189L78-202"/>
+      <use href="#crown" transform="translate(-26 -178) scale(.9)"/>
+      <use href="#crown" transform="translate(36 -220) scale(1.12)"/>
+      <use href="#crown" transform="translate(94 -220) scale(.9)"/>
+      <use href="#crown" transform="translate(83 -151) scale(.52)"/>
+      <use href="#crown" transform="translate(134 -156) scale(.94)"/>
+    </g>
+    <g id="scrub">
+      <path fill="#216660" d="M-39 0Q-40-19-25-16Q-27-34-9-25Q-3-43 12-35Q22-32 19-21Q41-24 39 0Z"/>
+      <path fill="#65ab62" d="M-36 0Q-45-18-24-17Q-18-34-3-23Q10-22 8-11Q23-10 24 0Z"/>
+    </g>
+    <g id="bloom">
+      <path fill="#267861" d="M0 0Q-46-19-49-46L-12-15Q-33-56-22-73L1-21Q-3-70 19-80L11-21Q25-51 46-50L18-8 49-17 34 0Z"/>
+      <path stroke="#225e55" stroke-width="4" fill="none" d="M0 0L-6-65M3-3L38-54M2-4L-37-44"/>
+      <g fill="#ffcb45">
+        <circle cx="-36" cy="-44" r="10"/><circle cx="-25" cy="-50" r="8"/><circle cx="-29" cy="-37" r="8"/>
+        <circle cx="37" cy="-52" r="11"/><circle cx="46" cy="-46" r="8"/><circle cx="36" cy="-41" r="8"/>
+      </g>
+      <path fill="#a78bdf" d="M-6-81Q5-70-6-60Q-18-68-6-81M-6-49Q-19-50-19-62Q-8-62-6-49Q-5-63 7-63Q6-52-6-49M-4-32Q-18-35-18-46Q-7-45-4-32Q-2-48 10-48Q8-37-4-32"/>
+      <circle fill="#f37735" cx="-32" cy="-44" r="5"/><circle fill="#f37735" cx="40" cy="-48" r="5"/>
+    </g>
+    <path id="cloud" fill="#fff5d7" d="M0 0Q1-10 35-10Q49-34 76-27Q115-73 145-18Q169-19 177-6L211 0Z"/>
+  </defs>
+  <use href="#cloud" transform="translate(199 59) scale(.51)"/>
+  <use href="#cloud" transform="translate(989 48) scale(.61)"/>
+  <!-- Distant ridges leave open sky around the finder. -->
+  <path fill="#cb7771" d="M0 166L80 125 186 192 234 168 261 173 300 145 324 149 421 230 479 208 582 273 706 284 833 253 903 202 955 221 1084 145 1149 166 1303 129 1440 54V420H0Z"/>
+  <path fill="#ffad68" d="M190 202L236 168 259 176 300 145 274 193 238 211 315 171 307 202 273 237ZM290 234L332 186 383 210 438 244 478 208 484 239 540 256 641 286 998 250 1440 263V417H0V222Z"/>
+  <path fill="#f77a4a" d="M0 129Q89 106 164 172Q256 179 302 218Q400 218 497 272L815 294 998 212 1440 192V417H0Z"/>
+  <use href="#fin" transform="translate(938 193) scale(.91 .55)"/>
+  <use href="#fin" transform="translate(1036 138) scale(.85 .96)"/>
+  <use href="#fin" transform="translate(1102 91) scale(.83 1.1)"/>
+  <use href="#fin" transform="translate(1152 84) scale(1.09 1.14)"/>
+  <use href="#fin" transform="translate(1202 16) scale(1.34 1.13)"/>
+  <path fill="#b53639" d="M1357 24Q1378 28 1387 65L1405 79 1419 123 1390 92 1381 69Z"/>
+  <path fill="#ff9b54" d="M1310 70Q1336 50 1365 51L1374 54Q1341 54 1300 83Z"/>
+  <path fill="#ffce89" d="M1190 142Q1237 96 1267 94L1282 91 1256 105Z"/>
+  <use href="#fin" transform="translate(1341 65) scale(1.16 1.12)"/>
+  <use href="#fin" transform="translate(1024 151) scale(1.56 .72)"/>
+  <path fill="#ee593d" d="M842 306Q931 259 1021 249L1187 202 1272 188Q1375 131 1440 119V357Z"/>
+  <path fill="#ff9b54" d="M807 319Q919 250 1142 231L1329 167 1440 150V318Z"/>
+  <path fill="#ffd390" d="M1073 239L1177 205 1344 173 1162 222Z"/>
+  <path fill="#c74639" d="M0 154Q97 140 168 202L307 230 458 276 514 314 0 325Z"/>
+  <path fill="#ff9b54" d="M0 159Q80 164 148 201L345 240 510 301 145 285 0 245Z"/>
+  <path fill="#ffce89" d="M0 174Q97 190 144 211L328 247 140 218Z"/>
+  <path fill="#ec7148" d="M0 212Q190 214 429 283Q656 333 991 268L1160 229 1440 207V420H0Z"/>
+  <use href="#joshua" transform="translate(45 274) scale(.95)"/>
+  <use href="#joshua" transform="translate(1373 287) scale(-.48 .48)"/>
+  <use href="#joshua" transform="translate(344 265) scale(-.22 .22)"/>
+  <use href="#scrub" transform="translate(15 270) scale(1.45)"/>
+  <use href="#scrub" transform="translate(85 277) scale(.89)"/>
+  <use href="#scrub" transform="translate(262 265) scale(.68)"/>
+  <use href="#scrub" transform="translate(309 269) scale(.4)"/>
+  <use href="#scrub" transform="translate(370 281) scale(.49)"/>
+  <use href="#scrub" transform="translate(412 287) scale(.36)"/>
+  <use href="#scrub" transform="translate(977 277) scale(.41)"/>
+  <use href="#scrub" transform="translate(1037 268) scale(.62)"/>
+  <use href="#scrub" transform="translate(1090 265) scale(.48)"/>
+  <use href="#scrub" transform="translate(1384 278) scale(1.12)"/>
+  <use href="#scrub" transform="translate(1440 274) scale(1.45)"/>
+  <path fill="#ffb769" d="M0 260Q195 241 431 288Q760 335 1005 274Q1320 235 1440 275V420H0Z"/>
+  <!-- A shallow wash winding out of the foothills. -->
+  <path fill="#57c9ce" d="M524 301Q632 301 694 314Q736 323 785 320Q856 316 889 328L925 363 768 368Q856 348 815 340Q789 334 706 334Q623 333 651 323Q706 310 524 301Z"/>
+  <path fill="#fff5d7" d="M641 327Q688 332 749 327L709 333 653 331ZM826 339Q872 344 823 352L843 345Z"/>
+  <path fill="#dd6740" d="M577 339Q594 310 624 334L640 337ZM830 322Q871 291 893 314Q918 303 939 322Z"/>
+  <use href="#scrub" transform="translate(557 324) scale(.38)"/>
+  <use href="#scrub" transform="translate(913 310) scale(.52)"/>
+  <use href="#bloom" transform="translate(492 346) scale(.42)"/>
+  <use href="#bloom" transform="translate(974 334) scale(-.5 .5)"/>
+  <use href="#bloom" transform="translate(47 310) scale(1.1)"/>
+  <use href="#bloom" transform="translate(1392 307) scale(-1.2 1.2)"/>
+</svg>

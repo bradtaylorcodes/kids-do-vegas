@@ -6,9 +6,10 @@
   "Navigation": {
     "label": "Principal",
     "home": "Inicio de Kids Do Vegas",
-    "resources": "Recursos",
+    "resources": "Recursos familiares",
     "events": "Eventos",
-    "areas": "Áreas"
+    "areas": "Áreas",
+    "things-to-do": "Qué hacer"
   },
   "LanguageSwitch": {
     "label": "Idioma",
@@ -16,15 +17,20 @@
     "switchToDescription": "Read this page in English"
   },
   "Footer": {
-    "about": "Un directorio gratuito de actividades y servicios para niños y familias en todo el Valle de Las Vegas."
+    "about": "Un directorio gratuito de actividades y servicios para niños y familias en todo el Valle de Las Vegas.",
+    "label": "Pie de página",
+    "aboutLink": "Acerca de",
+    "contact": "Contacto",
+    "close": "Cerrar",
+    "notice": "La información se recopila de fuentes públicas. Confirma siempre los detalles con el proveedor."
   },
   "HomePage": {
-    "tagline": "Actividades para niños en todo el Valle de Las Vegas.",
-    "comingSoon": "Pronto habrá actividades y servicios aquí."
+    "tagline": "Descubre lugares, eventos y recursos para familias en Las Vegas.",
+    "heading": "Grandes planes para los peques."
   },
   "ResourcesPage": {
-    "title": "Recursos",
-    "description": "Parques, bibliotecas, museos y servicios para niños y familias en todo el Valle de Las Vegas."
+    "title": "Recursos familiares",
+    "description": "Encuentra cuidado infantil, educación, atención médica y ayuda para familias en Las Vegas."
   },
   "EventsPage": {
     "title": "Eventos",
@@ -33,9 +39,6 @@
   "AreasPage": {
     "title": "Áreas",
     "description": "Encuentra actividades cerca de ti, desde Henderson hasta Summerlin."
-  },
-  "SectionPage": {
-    "comingSoon": "Próximamente."
   },
   "TranslationNote": {
     "notTranslated": "Aún no traducido",
@@ -49,6 +52,73 @@
     "schedule": "Horario",
     "price": "Precio",
     "when": "Cuándo",
-    "organization": "Organización"
+    "organization": "Organización",
+    "free": "Gratis"
+  },
+  "NotFound": {
+    "title": "404 · Perdimos el camino",
+    "description": "No encontramos esa página. ¿Adónde quieres ir?",
+    "home": "Inicio"
+  },
+  "Browse": {
+    "familyResources": "Recursos familiares",
+    "explore": "Explora por área",
+    "events": "Próximos eventos",
+    "weekend": "Este fin de semana",
+    "week": "Toda la semana",
+    "searchResources": "Buscar apoyo",
+    "search": "Buscar",
+    "category": "Categoría",
+    "anyCategory": "Todas",
+    "area": "Área",
+    "anyArea": "Todas las áreas",
+    "age": "Edad",
+    "anyAge": "Todas",
+    "baby": "Bebé",
+    "toddler": "Niño pequeño",
+    "preschool": "Preescolar",
+    "elementary": "Primaria",
+    "tween": "Preadolescente",
+    "teen": "Adolescente",
+    "freeOnly": "Solo gratis",
+    "apply": "Aplicar filtros",
+    "remove": "Quitar filtro de {label}",
+    "clear": "Borrar todo",
+    "allResources": "Todos los recursos familiares",
+    "empty": "Sin resultados. Prueba con otro filtro.",
+    "locations": "{count} ubicaciones",
+    "allAges": "Todas las edades",
+    "ageRange": "De {min} a {max} años",
+    "paid": "Con costo",
+    "pages": "Páginas de resultados",
+    "count": "{count, plural, one {# recurso} other {# recursos}}",
+    "searchAll": "Parques, cuentos…",
+    "searchLabel": "Buscar lugares, eventos y recursos familiares",
+    "searchThingsToDo": "Buscar lugares",
+    "searchEvents": "Buscar eventos",
+    "thingsToDo": "Lugares para visitar",
+    "things": "Qué hacer",
+    "weekTitle": "Qué hay esta semana",
+    "allEvents": "Todos los próximos eventos",
+    "all": "Todas las fechas",
+    "allThingsToDo": "Ver todos los lugares",
+    "results": "Resultados de búsqueda",
+    "thingsToDoCount": "{count, plural, one {# lugar} other {# lugares}}",
+    "quickFree": "Planes gratis",
+    "quickParks": "Parques y juegos",
+    "quickLibraries": "Bibliotecas",
+    "relatedEvents": "Próximos eventos aquí",
+    "relatedResources": "Más en este lugar",
+    "noResults": "Sin resultados. Busca un parque, un evento o un barrio.",
+    "allMatches": "Ver los {count} resultados",
+    "quickStories": "Cuentacuentos"
+  },
+  "ThingsToDoPage": {
+    "title": "Qué hacer",
+    "description": "Explora parques, bibliotecas, museos y otros lugares para ir con niños en Las Vegas."
+  },
+  "SearchPage": {
+    "title": "Buscar",
+    "description": "Descubre lugares, eventos y recursos para familias en Las Vegas."
   }
 }

@@ -1,6 +1,7 @@
 import type { Payload } from 'payload'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
+import { getEventsBetween, getResourceDirectory } from '../../src/data/browse'
 import { getEvent } from '../../src/data/events'
 import { getResource } from '../../src/data/resources'
 import type { Category, Event, Location, Organization, Resource } from '../../src/payload-types'
@@ -109,11 +110,12 @@ describe('getResource', () => {
     expect(await getResource('cornerstone-park', 'en')).toEqual({
       title: 'Cornerstone Park',
       description: 'A big park with a lake.',
+      free: true,
       priceNote: 'Free entry',
       schedule: 'Daily, 6am to 11pm',
       translationStatus: 'not-translated',
-      category: 'Parks & Playgrounds',
-      locations: [{ name: 'Green Valley Library', area: 'Henderson' }],
+      category: { name: 'Parks & Playgrounds', slug: 'parks-playgrounds' },
+      locations: [{ id: library.id, name: 'Green Valley Library', area: 'Henderson' }],
     })
   })
 
@@ -124,13 +126,14 @@ describe('getResource', () => {
       title: 'Cornerstone Park',
       description: 'A big park with a lake.',
       translationStatus: 'not-translated',
-      category: 'Parques y áreas de juego',
+      category: { name: 'Parques y áreas de juego', slug: 'parks-playgrounds' },
     })
   })
 
   it('never returns a draft', async () => {
     await resource({ title: 'Splash Pad', slug: 'splash-pad', _status: 'draft' })
 
+    expect(await getResourceDirectory('en')).toEqual([])
     expect(await getResource('splash-pad', 'en')).toBeNull()
     expect(await getResource('splash-pad', 'es')).toBeNull()
   })
@@ -147,11 +150,12 @@ describe('getEvent', () => {
     expect(await getEvent('baby-storytime-2026-12-03', 'en')).toEqual({
       title: 'Baby Storytime',
       description: 'Songs and stories for babies.',
+      free: true,
       priceNote: null,
       translationStatus: 'not-translated',
       startsAt: '2026-12-03T18:00:00.000Z',
       endsAt: '2026-12-03T18:30:00.000Z',
-      location: { name: 'Green Valley Library', area: 'Henderson' },
+      location: { id: library.id, name: 'Green Valley Library', area: 'Henderson' },
       organization: 'Henderson Libraries',
     })
   })
@@ -167,6 +171,7 @@ describe('getEvent', () => {
 
     expect(await getEvent('baby-storytime-2026-12-03', 'en')).toBeNull()
     expect(await getEvent('baby-storytime-2026-12-03', 'es')).toBeNull()
+    expect(await getEventsBetween('en', '2026-12-03T08:00:00Z', '2026-12-04T08:00:00Z')).toEqual([])
   })
 
   it('never returns a draft', async () => {
