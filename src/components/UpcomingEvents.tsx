@@ -48,12 +48,12 @@ export async function UpcomingEvents({
       ? 'weekend'
       : 'week'
   const choices = full ? ['all', 'weekend', 'week', ...days] : ['weekend', 'week', ...days]
-  if (!choices.includes(filters.day)) filters.day = defaultDay
-  const selected =
-    filters.day === 'weekend' ? weekend : filters.day === 'week' ? days : [filters.day]
+  // Links carry `day` only once a visitor picks one, so the default is chosen afresh each visit.
+  const activeDay = choices.includes(filters.day) ? filters.day : defaultDay
+  const selected = activeDay === 'weekend' ? weekend : activeDay === 'week' ? days : [activeDay]
   const listings = events.filter(
     (event) =>
-      (filters.day === 'all' || selected.includes(dateInLasVegas(event.startsAt))) &&
+      (activeDay === 'all' || selected.includes(dateInLasVegas(event.startsAt))) &&
       matches(event, filters),
   )
   const label = new Intl.DateTimeFormat(locale, {
@@ -75,7 +75,7 @@ export async function UpcomingEvents({
           <Link
             key={day}
             href={browseLink(path, { ...filters, day })}
-            aria-current={filters.day === day ? 'date' : undefined}
+            aria-current={activeDay === day ? 'date' : undefined}
             className="chip grow bg-gold px-3 aria-[current=date]:bg-ink aria-[current=date]:text-paper"
           >
             {day === 'all' || day === 'weekend' || day === 'week'

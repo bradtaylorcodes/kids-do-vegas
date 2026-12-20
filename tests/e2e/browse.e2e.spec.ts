@@ -50,6 +50,22 @@ test('the week shows upcoming events with links and supports free-only filtering
   await expect(page).toHaveURL(/\/events\//)
 })
 
+test('filtering Events keeps the day out of the URL until a visitor picks one', async ({
+  page,
+}) => {
+  await page.goto('/events')
+  await page.getByRole('checkbox', { name: 'Free only' }).check()
+  await page.getByRole('button', { name: 'Apply filters' }).click()
+  await expect(page).toHaveURL(/free=1/)
+  expect(new URL(page.url()).searchParams.has('day')).toBe(false)
+  await page.getByRole('link', { name: 'All week', exact: true }).click()
+  await expect(page).toHaveURL(/day=week/)
+  await page.getByRole('checkbox', { name: 'Free only' }).uncheck()
+  await page.getByRole('button', { name: 'Apply filters' }).click()
+  await expect(page).not.toHaveURL(/free=1/)
+  expect(new URL(page.url()).searchParams.get('day')).toBe('week')
+})
+
 test('on a phone the age labels toggle without losing the open choices', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 })
   await page.goto('/things-to-do')
