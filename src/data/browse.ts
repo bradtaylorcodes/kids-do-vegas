@@ -5,8 +5,6 @@ import type { Event, Location, Resource } from '@/payload-types'
 import { cachedRead } from './cachedRead'
 import { categoryOf, organizationNameOf, payload, translationStatusOf } from './relations'
 
-export type Option = { slug: string; name: string }
-
 export const getAreas = cachedRead(['areas'], async () => {
   const { docs } = await (
     await payload()
@@ -85,6 +83,8 @@ export const getEventsBetween = cachedRead(
   },
 )
 
+export type AreaSummary = Awaited<ReturnType<typeof getAreas>>[number]
+export type CategorySummary = Awaited<ReturnType<typeof getCategories>>[number]
 export type ResourceSummary = Awaited<ReturnType<typeof getResourceDirectory>>[number]
 export type EventSummary = Awaited<ReturnType<typeof getEventsBetween>>[number]
 

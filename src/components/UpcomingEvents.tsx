@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import { getLocale, getTranslations } from 'next-intl/server'
 
-import { upcomingEvents, type Option } from '@/data/browse'
+import { upcomingEvents, type AreaSummary } from '@/data/browse'
 import { dateInLasVegas, lasVegasTime } from '@/fields/lasVegasTime'
 import { Link } from '@/i18n/navigation'
 
@@ -15,7 +15,7 @@ export async function UpcomingEvents({
   full = false,
 }: {
   query: Query
-  areas: Option[]
+  areas: AreaSummary[]
   full?: boolean
 }) {
   const locale = await getLocale()

@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import { getTranslations } from 'next-intl/server'
 
-import type { Option } from '@/data/browse'
+import type { AreaSummary, CategorySummary } from '@/data/browse'
 import { Link } from '@/i18n/navigation'
 
 import { CategoryTile } from './CategoryTile'
@@ -30,7 +30,7 @@ export async function CategoryBand({
   filters,
 }: {
   path: Directory
-  categories: Option[]
+  categories: CategorySummary[]
   filters?: Filters
 }) {
   const t = await getTranslations('Browse')
@@ -90,7 +90,7 @@ function Wave({ top = false }: { top?: boolean }) {
   )
 }
 
-export async function AreaLinks({ areas }: { areas: Option[] }) {
+export async function AreaLinks({ areas }: { areas: AreaSummary[] }) {
   const t = await getTranslations('Browse')
   return (
     <section className="wrap-site py-8 sm:py-10">

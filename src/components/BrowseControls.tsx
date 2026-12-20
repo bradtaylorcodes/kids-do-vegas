@@ -1,6 +1,6 @@
 import { getLocale, getTranslations } from 'next-intl/server'
 
-import type { Option } from '@/data/browse'
+import type { AreaSummary, CategorySummary } from '@/data/browse'
 import { getPathname, Link } from '@/i18n/navigation'
 
 import { AgePicker } from './AgePicker'
@@ -59,15 +59,15 @@ export async function BrowseControls({
   filters,
 }: {
   path: BrowsePath
-  areas: Option[]
-  categories?: Option[]
+  areas: AreaSummary[]
+  categories?: CategorySummary[]
   filters: Filters
 }) {
   const t = await getTranslations('Browse')
   const action =
     getPathname({ locale: await getLocale(), href: path }) +
     (path === '/' || path === '/events' ? '#events' : '#results')
-  const options = (key: 'area' | 'category', items: Option[]) => (
+  const options = (key: 'area' | 'category', items: AreaSummary[] | CategorySummary[]) => (
     <label className="min-w-0 text-label font-heavy">
       {t(key)}
       <select
