@@ -10,23 +10,19 @@ import { LanguageSwitch } from './LanguageSwitch'
 
 export function SiteHeader() {
   const t = useTranslations('Navigation')
-  const site = useTranslations('Site')
   const pathname = usePathname()
   return (
     <header className="wrap-site flex min-h-20.5 flex-wrap items-center justify-between gap-1.5 pt-2.5 md:pt-0 lg:gap-3">
-      <Link
-        href="/"
-        aria-label={t('home')}
-        className="flex min-h-11 items-center gap-1 font-display text-[18px] leading-[1.04] font-semibold tracking-logo no-underline xs:text-[22px] sm:gap-2 sm:text-[25px] lg:text-[30px]"
-      >
+      <Link href="/" aria-label={t('home')} className="py-1.5">
         <Image
-          src="/art/sun.svg"
-          width={54}
-          height={54}
+          src="/art/kids-do-vegas.webp"
+          width={180}
+          height={90}
           alt=""
-          className="w-7 -rotate-10 xs:w-8.5 sm:w-11.75"
+          loading="eager"
+          unoptimized
+          className="h-auto w-[clamp(132px,36vw,180px)]"
         />
-        {site('name')}
       </Link>
       <nav
         className="order-3 flex w-full flex-wrap items-center justify-evenly gap-1.5 text-label xs:gap-3.75 sm:text-body md:order-none md:w-auto md:justify-normal lg:gap-8"
