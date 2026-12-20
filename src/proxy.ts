@@ -31,8 +31,7 @@ function homeInRememberedLanguage(request: NextRequest) {
 }
 
 export const config = {
-  // Public pages only: not the admin, the API, analytics (`/ingest`, rewritten to PostHog in
-  // next.config.ts), Next's own files, or anything with a file extension. Next reads the
-  // matcher statically, so `ingest` is written out: keep it in step with `ingestPath`.
-  matcher: ['/((?!admin|api|ingest|_next|_vercel|.*\\..*).*)'],
+  // Reserve whole route segments and static assets. Public URLs like /apiary and
+  // /missing.html still need a locale so they reach the site's 404 page.
+  matcher: ['/((?!(?:admin|api|ingest|_next|_vercel|art)(?:/|$)|.*\\.ico$).*)'],
 }

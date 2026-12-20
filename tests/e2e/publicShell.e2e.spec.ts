@@ -3,6 +3,14 @@ import { expect, test, type Page } from '@playwright/test'
 const nav = (page: Page) => page.getByRole('navigation', { name: /main|principal/i })
 
 test.describe('Bilingual public shell', () => {
+  for (const path of ['/apiary', '/missing.html']) {
+    test(`unknown public URL ${path} shows the English 404`, async ({ page }) => {
+      const response = await page.goto(path)
+      expect(response?.status()).toBe(404)
+      await expect(page.getByRole('heading', { level: 1 })).toContainText('We lost the trail')
+    })
+  }
+
   test('the public favicon stays out of the admin', async ({ page }) => {
     await page.goto('/')
     const icons = page.locator('link[rel="icon"]')
