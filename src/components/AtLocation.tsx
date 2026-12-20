@@ -3,7 +3,7 @@ import { upcomingEvents, getResourceDirectory } from '@/data/browse'
 import type { LocationView } from '@/data/relations'
 import { lasVegasTimeRange } from '@/fields/lasVegasTime'
 import { Link } from '@/i18n/navigation'
-import { listingLang } from './TranslationNote'
+import { listingLang, TranslationNote } from './TranslationNote'
 
 export async function AtLocation({
   locations,
@@ -34,7 +34,10 @@ export async function AtLocation({
                 params: { slug: listing.slug },
               }}
             >
-              <span lang={listingLang(locale, listing.translationStatus)}>{listing.title}</span>
+              <span className="block" lang={listingLang(locale, listing.translationStatus)}>
+                {listing.title}
+              </span>
+              <TranslationNote locale={locale} status={listing.translationStatus} />
               {'startsAt' in listing && (
                 <span className="block text-sm font-meta">
                   {lasVegasTimeRange(listing.startsAt, listing.endsAt, locale)} ·{' '}
