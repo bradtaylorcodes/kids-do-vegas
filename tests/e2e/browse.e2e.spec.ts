@@ -13,6 +13,11 @@ test('a homepage search opens matching resources and a working detail link', asy
 test('category tiles combine with filters and keep the selection across languages', async ({
   page,
 }) => {
+  // Count rather than hard-code: a running dev server may still cache Listings from earlier
+  // runs, separately in each language, so count the Spanish page the filters are cleared on.
+  await page.goto('/es/que-hacer')
+  await expect(page.getByRole('article').first()).toBeVisible()
+  const everyPlace = await page.getByRole('article').count()
   await page.goto('/things-to-do')
   await page.getByRole('link', { name: 'Libraries', exact: true }).click()
   await expect(page).toHaveURL(/category=libraries#results$/)
@@ -29,7 +34,7 @@ test('category tiles combine with filters and keep the selection across language
   await expect(page.getByRole('article')).toContainText('Green Valley Library')
   expect(new URL(page.url()).searchParams.getAll('age')).toEqual(['baby', 'teen'])
   await page.getByRole('link', { name: 'Borrar todo' }).click()
-  await expect(page.getByRole('article')).toHaveCount(7)
+  await expect(page.getByRole('article')).toHaveCount(everyPlace)
   await page.goto('/es/eventos')
   await page.getByRole('navigation', { name: 'Páginas de resultados' }).getByText('2').click()
   await expect(page.getByRole('article').first()).toBeVisible()
