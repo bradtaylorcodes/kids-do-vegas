@@ -28,13 +28,13 @@ export interface ResourceView {
  * visible, so drafts never come back.
  */
 export const getResource = cachedRead(
-  ['resources', 'categories', 'locations', 'areas', 'organizations'],
+  ['listings', 'categories', 'locations', 'areas', 'organizations'],
   async (slug: string, locale: Locale): Promise<ResourceView | null> => {
     const { docs } = await (
       await payload()
     ).find({
-      collection: 'resources',
-      where: { slug: { equals: slug } },
+      collection: 'listings',
+      where: { kind: { not_equals: 'event' }, slug: { equals: slug } },
       locale,
       depth: 2,
       limit: 1,
@@ -49,9 +49,9 @@ export const getResource = cachedRead(
       description: resource.description ?? null,
       free: resource.costTier === 'free',
       priceNote: resource.priceNote ?? null,
-      schedule: resource.schedule ?? null,
+      schedule: resource.kind === 'service' ? (resource.schedule ?? null) : null,
       translationStatus: translationStatusOf(resource.translationStatus),
-      category: categoryOf(resource.category),
+      category: categoryOf(resource.categories?.[0]),
       locations: (resource.locations ?? []).flatMap((location) => locationOf(location) ?? []),
     }
   },

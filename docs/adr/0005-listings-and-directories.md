@@ -1,6 +1,6 @@
 # Classify Listings by what they are and where parents look for them
 
-Accepted for [#76](https://github.com/bradtaylorcodes/kids-do-vegas/issues/76). Implementation is pending. See the [Glossary](../../GLOSSARY.md) for terms and the [PRD](../PRD.md) for public behaviour.
+Accepted for [#76](https://github.com/bradtaylorcodes/kids-do-vegas/issues/76). The classification schema is implemented in #78. Directory search and filter work continues in #58. See the [Glossary](../../GLOSSARY.md) for terms and the [PRD](../PRD.md) for public behaviour.
 
 ## Context
 
@@ -20,6 +20,20 @@ We chose category-first browsing (option A in the [prototype comparison](https:/
 
 ## Implementation consequences
 
-The existing Resource records need a migration plan that preserves links, translations, Locations and published content. Review ambiguous records before assigning Place or Service. Converting whole-year ranges must preserve their intended coverage, including All Ages. Keep Directory results unique when several Categories match. Refresh affected reads when classification changes, following [ADR 0004](0004-public-reads-and-tagged-caching.md).
+Keep Directory results unique when several Categories match. Refresh affected reads when classification changes, following [ADR 0004](0004-public-reads-and-tagged-caching.md).
 
-These are domain distinctions. Payload collection boundaries, URL migration, exact seasonal fields, synonym management and search execution remain implementation decisions. Programs retain their existing post-v1 milestone. Important Dates can be delivered independently of Programs. No school calendar integration is planned here.
+Synonym management and search execution remain implementation decisions. Programs retain their existing post-v1 milestone. Important Dates can be delivered independently of Programs. No school calendar integration is planned here.
+
+## Collection decisions for #78
+
+Use one Listings collection with a required kind (Place, Service or Event). This gives Directory queries a single result set for filtering, sorting, counting and pagination. The cost is conditional fields and validation per kind. Special and Regular describe an Event's frequency separately. Keep the existing public routes.
+
+Locations remain reusable addresses with an Area. A Place has one, a Service can have several and an Event has at most one. An imported Event can use a venue without creating a searchable Place. A Problem Report points to one Listing.
+
+A shared Amenities collection owns translated names. Categories whitelist Amenities, including for their children. Each Place stores its own selection and an optional season per Amenity. A season has inclusive start and end month/day pairs, repeats annually and can span New Year. Empty means year-round. Daily hours are localized text. Category edits that would invalidate an Amenity on a published Place or its latest draft are rejected. When an Editor changes Listing kind in English and clears the old hours or schedule, the same save clears its automatic Spanish translation. Editors must clear manually edited translations themselves.
+
+Store indexed effective Directory placement for search. Recompute it on Listing writes and Category membership changes, keeping published and draft content separate. The override is optional and clearing it restores inheritance. With two Directories there are three nonempty choices, including both.
+
+Store inclusive whole months 0–227. A whole-year maximum includes the last month before the next birthday. The admin can enter either unit.
+
+The initial deployment starts with an empty database. No legacy Resource conversion is required.

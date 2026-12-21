@@ -1,5 +1,6 @@
 import type { Field, NumberField, TextFieldSingleValidation } from 'payload'
 
+import { monthsAt } from './ages'
 import { lastVerifiedField } from './lastVerified'
 import { slugField, type GenerateSlug } from './slug'
 import { translationStatusField } from './translationStatus'
@@ -7,7 +8,7 @@ import { isWebsiteUrl } from './website'
 
 /** The youngest and oldest child age a Listing's Age Range can cover. */
 export const youngestAge = 0
-export const oldestAge = 18
+export const oldestAge = monthsAt(18, 'max')
 
 export const costTiers = [
   { label: 'Free', value: 'free' },
@@ -28,7 +29,7 @@ const neededWhenCollected =
   (value, { siblingData }) =>
     !isCollected(siblingData) || Boolean(value) || message
 
-const ageLimitsMessage = `Enter a whole number of years from ${youngestAge} to ${oldestAge}.`
+const ageLimitsMessage = `Enter a whole number of months from ${youngestAge} to ${oldestAge}.`
 
 const isAge = (value: unknown): value is number =>
   typeof value === 'number' && Number.isInteger(value) && value >= youngestAge && value <= oldestAge
@@ -40,7 +41,8 @@ const ageField = (name: 'min' | 'max', label: string): NumberField => ({
   required: true,
   min: youngestAge,
   max: oldestAge,
-  admin: { step: 1, width: '50%' },
+  index: true,
+  admin: { step: 1, width: '50%', components: { Field: '/components/admin/AgeInput#AgeInput' } },
   validate: (value: null | number | undefined, { siblingData }) => {
     if (value === null || value === undefined) return 'This field is required.'
     if (!isAge(value)) return ageLimitsMessage
@@ -53,7 +55,7 @@ const ageField = (name: 'min' | 'max', label: string): NumberField => ({
 })
 
 /**
- * The fields every Listing shares: Resources now, Events and Programs later. Field
+ * Fields shared by every Listing, including collected Events. Field
  * validation covers every write path that runs Payload (the admin, Collectors, seeds), but
  * not drafts, which skip it; Postgres also checks the Age Range and a collected Source
  * (`listingConstraints`).
@@ -78,7 +80,7 @@ export const listingFields = ({ generateSlug }: { generateSlug?: GenerateSlug } 
     label: 'Age Range',
     type: 'group',
     admin: {
-      description: `The youngest and oldest child age this suits, from ${youngestAge} to ${oldestAge}. ${youngestAge}–${oldestAge} is All Ages.`,
+      description: `The youngest and oldest child age this suits, from birth through age 18. 0–227 months is All Ages.`,
     },
     fields: [
       {
@@ -89,6 +91,7 @@ export const listingFields = ({ generateSlug }: { generateSlug?: GenerateSlug } 
   },
   {
     name: 'costTier',
+    index: true,
     label: 'Cost Tier',
     type: 'select',
     required: true,

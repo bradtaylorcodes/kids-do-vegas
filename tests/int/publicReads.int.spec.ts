@@ -4,7 +4,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { getEventsBetween, getResourceDirectory } from '../../src/data/browse'
 import { getEvent } from '../../src/data/events'
 import { getResource } from '../../src/data/resources'
-import type { Category, Event, Location, Organization, Resource } from '../../src/payload-types'
+import type { Category, Listing, Location, Organization } from '../../src/payload-types'
 import { clearCollection, getTestPayload } from '../helpers/payload'
 
 // Outside a Next request there is no cache, so these read Payload directly: what they show is
@@ -16,49 +16,50 @@ let library: Location
 let district: Organization
 
 const clearAll = async () => {
-  await clearCollection(payload, 'events')
-  await clearCollection(payload, 'resources')
+  await clearCollection(payload, 'listings')
   await clearCollection(payload, 'locations')
   await clearCollection(payload, 'organizations')
   await clearCollection(payload, 'categories')
   await clearCollection(payload, 'areas')
 }
 
-const resource = (overrides: Partial<Resource> = {}) =>
+const resource = (overrides: Partial<Listing> = {}) =>
   payload.create({
-    collection: 'resources',
+    collection: 'listings',
     data: {
       title: 'Cornerstone Park',
       slug: 'cornerstone-park',
       description: 'A big park with a lake.',
       ageRange: { min: 0, max: 18 },
       costTier: 'free',
-      category: parks.id,
+      kind: 'service',
+      categories: [parks.id],
       locations: [library.id],
       source: { kind: 'hand-entered' },
       _status: 'published',
       ...overrides,
-    } as Resource,
+    } as Listing,
     draft: overrides._status === 'draft',
     locale: 'en',
   })
 
-const event = (overrides: Partial<Event> = {}) =>
+const event = (overrides: Partial<Listing> = {}) =>
   payload.create({
-    collection: 'events',
+    collection: 'listings',
     data: {
+      kind: 'event',
       title: 'Baby Storytime',
       description: 'Songs and stories for babies.',
       ageRange: { min: 0, max: 2 },
       costTier: 'free',
       startsAt: '2026-12-03T18:00:00.000Z',
       endsAt: '2026-12-03T18:30:00.000Z',
-      location: library.id,
+      locations: [library.id],
       organization: district.id,
       source: { kind: 'hand-entered' },
       _status: 'published',
       ...overrides,
-    } as Event,
+    } as Listing,
     draft: overrides._status === 'draft',
     locale: 'en',
   })
@@ -76,7 +77,7 @@ beforeEach(async () => {
   await clearAll()
   parks = await payload.create({
     collection: 'categories',
-    data: { name: 'Parks & Playgrounds', slug: 'parks-playgrounds' },
+    data: { directories: 'outings', name: 'Parks & Playgrounds', slug: 'parks-playgrounds' },
     locale: 'en',
   })
   await payload.update({
@@ -161,7 +162,7 @@ describe('getEvent', () => {
   })
 
   it('returns a Valley-wide Event with no Location', async () => {
-    await event({ location: null })
+    await event({ locations: [] })
 
     expect(await getEvent('baby-storytime-2026-12-03', 'en')).toMatchObject({ location: null })
   })
@@ -179,4 +180,9 @@ describe('getEvent', () => {
 
     expect(await getEvent('baby-storytime-2026-12-03', 'en')).toBeNull()
   })
+})
+
+it('does not expose Place hours as a Service schedule', async () => {
+  const doc = await resource({ kind: 'place', hours: 'Daily' })
+  expect((await getResource(doc.slug, 'en'))?.schedule).toBeNull()
 })

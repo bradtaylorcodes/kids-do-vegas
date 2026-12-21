@@ -5,8 +5,7 @@ import type { AreaSummary, CategorySummary } from '@/data/browse'
 import { Link } from '@/i18n/navigation'
 
 import { CategoryTile } from './CategoryTile'
-import { browseLink, directories, type Directory, type Filters } from './browseFilters'
-import { directoryFor } from './categoryLook'
+import { browseLink, inDirectory, directories, type Directory, type Filters } from './browseFilters'
 
 export function Pin() {
   return (
@@ -52,7 +51,7 @@ export async function CategoryBand({
         </div>
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3.5">
           {categories
-            .filter((c) => directoryFor(c.slug) === path)
+            .filter((c) => inDirectory(c.directories, path))
             .map((category) => (
               <Link
                 key={category.slug}

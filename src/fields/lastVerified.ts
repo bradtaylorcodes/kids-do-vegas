@@ -48,7 +48,7 @@ export const lastVerifiedField = (): DateField => ({
 })
 
 /** The collections whose records are Listings. */
-export type ListingCollection = 'events' | 'resources'
+export type ListingCollection = 'listings'
 
 /**
  * Records that a person checked a hand-entered Listing today: sets its Last Verified to today

@@ -10,7 +10,7 @@ export type PostgresSchemaHook = NonNullable<
 >[number]
 
 /**
- * The Postgres check that a stored Age Range is whole years from 0 to 18 with min ≤ max.
+ * The Postgres check that a stored Age Range is whole months from 0 to 227 with min ≤ max.
  * Either end may be empty, since drafts can be incomplete, but whatever is stored is valid.
  */
 const ageRangeCheck = (min: string, max: string) =>

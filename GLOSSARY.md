@@ -2,7 +2,7 @@
 
 A guide for families with children aged 0–18 across the Las Vegas Valley. Things to Do is the primary experience. Family Resources helps families find support.
 
-These terms describe the [agreed model](docs/adr/0005-listings-and-directories.md). The existing Resource collection still stores Places and Services pending migration.
+These terms describe the [agreed model](docs/adr/0005-listings-and-directories.md). Places, Services and Events share the Listings collection.
 
 ## Language
 

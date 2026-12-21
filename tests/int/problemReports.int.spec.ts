@@ -2,13 +2,13 @@ import { sql, type PostgresAdapter } from '@payloadcms/db-postgres'
 import type { Payload, TypedUser } from 'payload'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
-import type { Event, ProblemReport, Resource } from '../../src/payload-types'
+import type { Listing, ProblemReport } from '../../src/payload-types'
 import { clearCollection, getTestPayload } from '../helpers/payload'
 
 let payload: Payload
 let editor: TypedUser
-let resource: Resource
-let event: Event
+let resource: Listing
+let event: Listing
 
 const asEditor = () => ({ user: editor, overrideAccess: false })
 
@@ -23,8 +23,7 @@ const rawSql = (query: ReturnType<typeof sql>) =>
 
 const clearAll = async () => {
   await clearCollection(payload, 'problem-reports')
-  await clearCollection(payload, 'events')
-  await clearCollection(payload, 'resources')
+  await clearCollection(payload, 'listings')
   await clearCollection(payload, 'categories')
 }
 
@@ -48,23 +47,25 @@ beforeEach(async () => {
   await clearAll()
   const parks = await payload.create({
     collection: 'categories',
-    data: { name: 'Parks & Playgrounds', slug: 'parks-playgrounds' },
+    data: { directories: 'outings', name: 'Parks & Playgrounds', slug: 'parks-playgrounds' },
   })
   resource = await payload.create({
-    collection: 'resources',
+    collection: 'listings',
     data: {
       title: 'Cornerstone Park',
       slug: 'cornerstone-park',
       description: 'A park with a splash pad.',
-      category: parks.id,
+      kind: 'service',
+      categories: [parks.id],
       ageRange: { min: 0, max: 18 },
       costTier: 'free',
       _status: 'published',
-    } as Resource,
+    } as Listing,
   })
   event = await payload.create({
-    collection: 'events',
+    collection: 'listings',
     data: {
+      kind: 'event',
       title: 'Baby Storytime',
       description: 'Songs and stories for babies.',
       ageRange: { min: 0, max: 2 },
@@ -72,7 +73,7 @@ beforeEach(async () => {
       startsAt: '2026-12-03T18:00:00.000Z',
       endsAt: '2026-12-03T18:30:00.000Z',
       _status: 'published',
-    } as Event,
+    } as Listing,
   })
 })
 
@@ -81,7 +82,7 @@ describe('problem reports', () => {
     const created = await payload.create({
       collection: 'problem-reports',
       data: reportData({
-        resource: resource.id,
+        listing: resource.id,
         reason: 'closed',
         message: 'The splash pad is closed for repairs.',
         email: 'parent@example.com',
@@ -104,7 +105,7 @@ describe('problem reports', () => {
       id: created.id,
       ...asEditor(),
     })
-    expect(opened.resource).toMatchObject({ id: resource.id, title: 'Cornerstone Park' })
+    expect(opened.listing).toMatchObject({ id: resource.id, title: 'Cornerstone Park' })
 
     for (const status of ['resolved', 'dismissed', 'open'] as const) {
       const updated = await payload.update({
@@ -121,13 +122,13 @@ describe('problem reports', () => {
     const report = await payload.create({
       collection: 'problem-reports',
       data: reportData({
-        event: event.id,
+        listing: event.id,
         reason: 'wrong-time',
         message: 'It starts at 11, not 10.',
       }),
     })
-    expect(report.event).toMatchObject({ id: event.id })
-    expect(report.resource ?? null).toBeNull()
+    expect(report.listing).toMatchObject({ id: event.id })
+
     expect(report.email ?? null).toBeNull()
   })
 
@@ -137,8 +138,8 @@ describe('problem reports', () => {
     ).rejects.toMatchObject({
       data: {
         errors: expect.arrayContaining([
-          expect.objectContaining({ path: 'resource' }),
-          expect.objectContaining({ path: 'event' }),
+          expect.objectContaining({ path: 'listing' }),
+
           expect.objectContaining({ path: 'reason' }),
           expect.objectContaining({ path: 'message' }),
         ]),
@@ -146,36 +147,14 @@ describe('problem reports', () => {
     })
   })
 
-  it('refuses one linked to both a Resource and an Event', async () => {
+  it('has Postgres refuse a report linked to no Listing', async () => {
     await expect(
-      payload.create({
-        collection: 'problem-reports',
-        data: reportData({
-          resource: resource.id,
-          event: event.id,
-          reason: 'other',
-          message: 'Wrong.',
-        }),
-      }),
-    ).rejects.toMatchObject({
-      data: { errors: [{ path: 'resource' }, { path: 'event' }] },
-    })
-  })
-
-  it('has Postgres refuse a report linked to no Listing or to both', async () => {
-    await expect(
-      rawSql(sql`INSERT INTO problem_reports (reason, message) VALUES ('other', 'No Listing')`),
-    ).rejects.toMatchObject({ cause: { constraint: 'problem_reports_one_listing_check' } })
-    await expect(
-      rawSql(
-        sql`INSERT INTO problem_reports (resource_id, event_id, reason, message)
-            VALUES (${resource.id}, ${event.id}, 'other', 'Both')`,
-      ),
-    ).rejects.toMatchObject({ cause: { constraint: 'problem_reports_one_listing_check' } })
+      rawSql(sql`INSERT INTO problem_reports (reason,message) VALUES ('other','Missing')`),
+    ).rejects.toMatchObject({ cause: { code: '23502' } })
   })
 
   it('limits reason and status to the allowed values', async () => {
-    const base = { resource: resource.id, message: 'Something is off.' }
+    const base = { listing: resource.id, message: 'Something is off.' }
     for (const reason of ['closed', 'wrong-time', 'wrong-price', 'other'] as const) {
       const report = await payload.create({
         collection: 'problem-reports',
@@ -202,7 +181,7 @@ describe('problem reports', () => {
       payload.create({
         collection: 'problem-reports',
         data: reportData({
-          resource: resource.id,
+          listing: resource.id,
           reason: 'other',
           message: 'Something is off.',
           email: 'not-an-email',
@@ -215,7 +194,7 @@ describe('problem reports', () => {
     const create = (message: string, status: ReportData['status']) =>
       payload.create({
         collection: 'problem-reports',
-        data: reportData({ resource: resource.id, reason: 'other', message, status }),
+        data: reportData({ listing: resource.id, reason: 'other', message, status }),
       })
     await create('old open', 'open')
     await create('resolved', 'resolved')
@@ -235,7 +214,7 @@ describe('problem reports', () => {
     await payload.create({
       collection: 'problem-reports',
       data: reportData({
-        resource: resource.id,
+        listing: resource.id,
         reason: 'other',
         message: 'Something is off.',
         email: 'parent@example.com',
@@ -247,7 +226,7 @@ describe('problem reports', () => {
     await expect(
       payload.create({
         collection: 'problem-reports',
-        data: reportData({ resource: resource.id, reason: 'other', message: 'Something is off.' }),
+        data: reportData({ listing: resource.id, reason: 'other', message: 'Something is off.' }),
         overrideAccess: false,
       }),
     ).rejects.toThrow()
@@ -259,14 +238,14 @@ describe('problem reports', () => {
         collection: 'problem-reports',
         data: reportData({ ...listing, reason: 'closed', message: 'Closed for good.' }),
       })
-    await create({ resource: resource.id })
-    const eventReport = await create({ event: event.id })
+    await create({ listing: resource.id })
+    const eventReport = await create({ listing: event.id })
 
-    await payload.delete({ collection: 'resources', id: resource.id, ...asEditor() })
+    await payload.delete({ collection: 'listings', id: resource.id, ...asEditor() })
     const { docs } = await payload.find({ collection: 'problem-reports', depth: 0 })
     expect(docs.map((doc) => doc.id)).toEqual([eventReport.id])
 
-    await rawSql(sql`DELETE FROM events WHERE id = ${event.id}`)
+    await rawSql(sql`DELETE FROM listings WHERE id = ${event.id}`)
     expect((await payload.count({ collection: 'problem-reports' })).totalDocs).toBe(0)
   })
 })

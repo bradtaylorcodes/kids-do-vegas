@@ -30,13 +30,14 @@ test('a new Resource is verified today, and the Editor can mark it verified agai
   page,
 }) => {
   const title = `Verified Park ${Date.now()}`
-  await page.goto('/admin/collections/resources/create?locale=en')
+  await page.goto('/admin/collections/listings/create?locale=en')
   await expect(page.getByRole('button', { name: 'Mark verified today' })).toHaveCount(0)
+  await choose(page, page.locator('#field-kind'), 'service', 'Service')
   await page.fill('#field-title', title)
   await page.fill('#field-ageRange__min', '0')
   await page.fill('#field-ageRange__max', '18')
   await choose(page, page.locator('#field-costTier'), 'free', 'Free')
-  await choose(page, page.locator('#field-category'), 'parks', 'Parks & Playgrounds')
+  await choose(page, page.locator('#field-categories'), 'parks', 'Parks & Playgrounds')
   await page.click('#action-save')
   await expect(page.getByText('Status: Published')).toBeVisible()
 
@@ -61,7 +62,7 @@ test('a new Resource is verified today, and the Editor can mark it verified agai
 })
 
 test('an Event has the Mark verified today action', async ({ page }) => {
-  await page.goto('/admin/collections/events?locale=en')
+  await page.goto('/admin/collections/listings?locale=en&limit=50')
   await page.getByRole('link', { name: 'Winter Lights Walk' }).click()
   await expect(lastVerified(page)).toHaveValue(today())
 
@@ -70,19 +71,19 @@ test('an Event has the Mark verified today action', async ({ page }) => {
 })
 
 test('the Listings lists show each Translation Status', async ({ page }) => {
-  await page.goto('/admin/collections/resources?locale=en&limit=50')
+  await page.goto('/admin/collections/listings?locale=en&limit=50')
   const row = (title: string) => page.getByRole('row').filter({ hasText: title })
   await expect(row('Nevada 211')).toContainText('Automatic')
   await expect(row('Free Grocery Distribution')).toContainText('Edited')
   await expect(row('Boulder City Library')).toContainText('Not translated')
 
-  await page.goto('/admin/collections/events?locale=en&limit=50')
+  await page.goto('/admin/collections/listings?locale=en&limit=50')
   await expect(row('Winter Lights Walk')).toContainText('Automatic')
   await expect(row('Kids’ Coding Workshop (Online)')).toContainText('Not translated')
 })
 
 test('editing a Listing’s Spanish makes it Edited', async ({ page }) => {
-  await page.goto('/admin/collections/resources?locale=en&limit=50')
+  await page.goto('/admin/collections/listings?locale=en&limit=50')
   await page.getByRole('link', { name: 'Cornerstone Park' }).click()
   await expect(page.locator('#field-translationStatus')).toContainText('Automatic')
 

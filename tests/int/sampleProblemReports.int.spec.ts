@@ -10,12 +10,12 @@ let payload: Payload
 
 const clearAll = async () => {
   await clearCollection(payload, 'problem-reports')
-  await clearCollection(payload, 'events')
-  await clearCollection(payload, 'resources')
+  await clearCollection(payload, 'listings')
   await clearCollection(payload, 'locations')
   await clearCollection(payload, 'organizations')
   await clearCollection(payload, 'areas')
   await clearCollection(payload, 'categories')
+  await clearCollection(payload, 'amenities')
 }
 
 beforeAll(async () => {
@@ -37,7 +37,7 @@ describe('the sample Problem Reports', () => {
     const { docs } = await payload.find({
       collection: 'problem-reports',
       pagination: false,
-      depth: 0,
+      depth: 1,
     })
     expect(docs).toHaveLength(sampleProblemReports.length)
     expect([...new Set(docs.map((doc) => doc.reason))].sort()).toEqual([
@@ -51,8 +51,12 @@ describe('the sample Problem Reports', () => {
       'open',
       'resolved',
     ])
-    expect(docs.some((doc) => doc.resource)).toBe(true)
-    expect(docs.some((doc) => doc.event)).toBe(true)
+    expect(
+      docs.some((doc) => typeof doc.listing === 'object' && doc.listing.kind === 'place'),
+    ).toBe(true)
+    expect(
+      docs.some((doc) => typeof doc.listing === 'object' && doc.listing.kind === 'event'),
+    ).toBe(true)
     expect(docs.some((doc) => doc.email)).toBe(true)
     expect(docs.some((doc) => !doc.email)).toBe(true)
   })

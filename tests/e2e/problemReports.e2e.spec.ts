@@ -22,8 +22,8 @@ const save = async (page: Page) => {
 
 test('the Editor can create a Problem Report and change its status', async ({ page }) => {
   const message = `The pool is closed ${Date.now()}`
-  await page.goto('/admin/collections/problem-reports/create')
-  await choose(page, page.locator('#field-resource'), 'pavilion', 'Pavilion Center Pool Open Swim')
+  await page.goto('/admin/collections/problem-reports/create?locale=en')
+  await choose(page, page.locator('#field-listing'), 'pavilion', 'Pavilion Center Pool Open Swim')
   await choose(page, page.locator('#field-reason'), 'closed', 'Closed')
   await page.fill('#field-message', message)
   await page.fill('#field-email', 'parent@example.com')
@@ -35,7 +35,7 @@ test('the Editor can create a Problem Report and change its status', async ({ pa
   await save(page)
   await page.reload()
   await expect(page.locator('#field-status')).toContainText('Resolved')
-  await expect(page.locator('#field-resource')).toContainText('Pavilion Center Pool Open Swim')
+  await expect(page.locator('#field-listing')).toContainText('Pavilion Center Pool Open Swim')
 
   await page.goto('/admin/collections/problem-reports')
   const row = page.getByRole('row').filter({ hasText: message })
@@ -43,25 +43,23 @@ test('the Editor can create a Problem Report and change its status', async ({ pa
 })
 
 test('the Editor can link a Problem Report to an Event', async ({ page }) => {
-  await page.goto('/admin/collections/problem-reports/create')
-  await choose(page, page.locator('#field-event'), 'lego', 'Family Lego Club')
+  await page.goto('/admin/collections/problem-reports/create?locale=en')
+  await choose(page, page.locator('#field-listing'), 'lego', 'Family Lego Club')
   await choose(page, page.locator('#field-reason'), 'wrong', 'Wrong time')
   await page.fill('#field-message', 'It starts at 4pm now.')
   await save(page)
 
   await page.reload()
-  await expect(page.locator('#field-event')).toContainText('Family Lego Club')
+  await expect(page.locator('#field-listing')).toContainText('Family Lego Club')
 })
 
 test('a Problem Report needs exactly one Listing', async ({ page }) => {
-  await page.goto('/admin/collections/problem-reports/create')
+  await page.goto('/admin/collections/problem-reports/create?locale=en')
   await choose(page, page.locator('#field-reason'), 'other', 'Other')
   await page.fill('#field-message', 'About nothing.')
   await page.click('#action-save')
 
-  await expect(
-    page.getByText('Choose the Resource or Event this report is about.').first(),
-  ).toBeVisible()
+  await expect(page.locator('.field-type.relationship.error')).toBeVisible()
   await expect(page).toHaveURL(/\/admin\/collections\/problem-reports\/create/)
 })
 

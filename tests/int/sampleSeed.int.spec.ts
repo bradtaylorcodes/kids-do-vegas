@@ -19,8 +19,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await clearCollection(payload, 'payload-jobs')
-  await clearCollection(payload, 'events')
-  await clearCollection(payload, 'resources')
+  await clearCollection(payload, 'listings')
   await clearCollection(payload, 'locations')
   await clearCollection(payload, 'organizations')
   await payload.destroy()
@@ -28,12 +27,12 @@ afterAll(async () => {
 
 beforeEach(async () => {
   await clearCollection(payload, 'payload-jobs')
-  await clearCollection(payload, 'events')
-  await clearCollection(payload, 'resources')
+  await clearCollection(payload, 'listings')
   await clearCollection(payload, 'locations')
   await clearCollection(payload, 'organizations')
   await clearCollection(payload, 'areas')
   await clearCollection(payload, 'categories')
+  await clearCollection(payload, 'amenities')
   await seedReference(payload)
 })
 
@@ -83,7 +82,8 @@ describe('the sample seed', () => {
     await seedSample(payload)
 
     const { docs } = await payload.find({
-      collection: 'resources',
+      collection: 'listings',
+      where: { kind: { not_equals: 'event' } },
       pagination: false,
       overrideAccess: false,
       locale: 'es',
@@ -95,8 +95,8 @@ describe('the sample seed', () => {
     expect(docs.some((doc) => doc.valleyWide)).toBe(true)
     expect(docs.some((doc) => !doc.valleyWide)).toBe(true)
     expect(docs.some((doc) => (doc.locations ?? []).length > 1)).toBe(true)
-    expect(docs.some(({ ageRange }) => ageRange.min === 0 && ageRange.max === 18)).toBe(true)
-    expect(docs.some(({ ageRange }) => ageRange.min > 0 || ageRange.max < 18)).toBe(true)
+    expect(docs.some(({ ageRange }) => ageRange.min === 0 && ageRange.max === 227)).toBe(true)
+    expect(docs.some(({ ageRange }) => ageRange.min > 0 || ageRange.max < 227)).toBe(true)
     expect([...new Set(docs.map((doc) => doc.costTier))].sort()).toEqual(['free', 'paid'])
     // Some have Spanish titles, and some are English only.
     expect(docs.some((doc) => doc.title)).toBe(true)
@@ -107,7 +107,8 @@ describe('the sample seed', () => {
     await seedSample(payload)
 
     const { docs } = await payload.find({
-      collection: 'events',
+      collection: 'listings',
+      where: { kind: { equals: 'event' } },
       pagination: false,
       depth: 0,
       locale: 'es',
@@ -118,7 +119,7 @@ describe('the sample seed', () => {
 
     expect(docs.some((doc) => doc.valleyWide)).toBe(true)
     expect(docs.some((doc) => !doc.valleyWide)).toBe(true)
-    expect([...new Set(docs.map((doc) => doc.kind))].sort()).toEqual(['regular', 'special'])
+    expect([...new Set(docs.map((doc) => doc.eventKind))].sort()).toEqual(['regular', 'special'])
     expect([...new Set(docs.map((doc) => doc.costTier))].sort()).toEqual(['free', 'paid'])
     expect(docs.some((doc) => doc.overrides?.hidden)).toBe(true)
     expect(docs.some((doc) => doc.source?.kind === 'collected')).toBe(true)
@@ -130,16 +131,21 @@ describe('the sample seed', () => {
     // Every one is published, starts in the future, and ends after it starts.
     for (const doc of docs) {
       expect(doc._status).toBe('published')
-      expect(new Date(doc.startsAt).getTime()).toBeGreaterThan(Date.now())
-      expect(new Date(doc.endsAt).getTime()).toBeGreaterThan(new Date(doc.startsAt).getTime())
+      expect(new Date(doc.startsAt!).getTime()).toBeGreaterThan(Date.now())
+      expect(new Date(doc.endsAt!).getTime()).toBeGreaterThan(new Date(doc.startsAt!).getTime())
     }
   })
 
   it('loads Resources and Events in every Translation Status', async () => {
     await seedSample(payload)
 
-    for (const collection of ['resources', 'events'] as const) {
-      const { docs } = await payload.find({ collection, pagination: false, depth: 0 })
+    for (const kind of [{ equals: 'event' }, { not_equals: 'event' }]) {
+      const { docs } = await payload.find({
+        collection: 'listings',
+        where: { kind },
+        pagination: false,
+        depth: 0,
+      })
       expect([...new Set(docs.map((doc) => doc.translationStatus))].sort()).toEqual([
         'automatic',
         'edited',
@@ -151,7 +157,12 @@ describe('the sample seed', () => {
   it('gives hand-entered Listings a Last Verified date, and collected ones none', async () => {
     await seedSample(payload)
 
-    const { docs } = await payload.find({ collection: 'events', pagination: false, depth: 0 })
+    const { docs } = await payload.find({
+      collection: 'listings',
+      where: { kind: { equals: 'event' } },
+      pagination: false,
+      depth: 0,
+    })
     for (const doc of docs) {
       expect(Boolean(doc.lastVerified)).toBe(doc.source?.kind === 'hand-entered')
     }

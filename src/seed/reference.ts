@@ -16,23 +16,43 @@ export const referenceAreas = [
 /** The launch Categories (PRD §10), with their Spanish names. */
 export const referenceCategories = [
   {
+    directories: 'outings' as const,
     slug: 'parks-playgrounds',
     name: { en: 'Parks & Playgrounds', es: 'Parques y áreas de juego' },
   },
-  { slug: 'libraries', name: { en: 'Libraries', es: 'Bibliotecas' } },
   {
+    directories: 'outings' as const,
+    slug: 'libraries',
+    name: { en: 'Libraries', es: 'Bibliotecas' },
+  },
+  {
+    directories: 'outings' as const,
     slug: 'museums-attractions',
     name: { en: 'Museums & Attractions', es: 'Museos y atracciones' },
   },
-  { slug: 'indoor-play', name: { en: 'Indoor Play', es: 'Juegos bajo techo' } },
-  { slug: 'sports-swim', name: { en: 'Sports & Swim', es: 'Deportes y natación' } },
-  { slug: 'music-arts', name: { en: 'Music & Arts', es: 'Música y artes' } },
-  { slug: 'healthcare', name: { en: 'Healthcare', es: 'Salud' } },
   {
+    directories: 'outings' as const,
+    slug: 'indoor-play',
+    name: { en: 'Indoor Play', es: 'Juegos bajo techo' },
+  },
+  {
+    directories: 'outings' as const,
+    slug: 'sports-swim',
+    name: { en: 'Sports & Swim', es: 'Deportes y natación' },
+  },
+  {
+    directories: 'outings' as const,
+    slug: 'music-arts',
+    name: { en: 'Music & Arts', es: 'Música y artes' },
+  },
+  { directories: 'family' as const, slug: 'healthcare', name: { en: 'Healthcare', es: 'Salud' } },
+  {
+    directories: 'family' as const,
     slug: 'family-assistance',
     name: { en: 'Family Assistance', es: 'Ayuda para familias' },
   },
   {
+    directories: 'family' as const,
     slug: 'childcare-education',
     name: { en: 'Childcare & Education', es: 'Cuidado infantil y educación' },
   },
@@ -67,12 +87,12 @@ export const seedReference = async (payload: Payload): Promise<void> => {
     payload.logger.info(`Seeded Area ${area.name}`)
   }
 
-  for (const { slug, name } of referenceCategories) {
+  for (const { slug, name, directories } of referenceCategories) {
     let category = await findInSpanishBySlug(payload, 'categories', slug)
     if (!category) {
       category = await payload.create({
         collection: 'categories',
-        data: { slug, name: name.en },
+        data: { slug, name: name.en, directories },
         locale: 'en',
       })
       payload.logger.info(`Seeded Category ${name.en}`)

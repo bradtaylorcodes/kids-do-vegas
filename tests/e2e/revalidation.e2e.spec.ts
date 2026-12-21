@@ -62,7 +62,7 @@ test('editing a Resource’s Spanish refreshes its Spanish page and keeps its En
   page,
 }) => {
   // An Edited Resource, so changing its Spanish leaves its Translation Status as it was.
-  const { id } = await findOne(page.request, 'resources', 'title', 'Free Grocery Distribution')
+  const { id } = await findOne(page.request, 'listings', 'title', 'Free Grocery Distribution')
   const spanishPage = '/es/recursos/free-grocery-distribution'
   const englishPage = '/resources/free-grocery-distribution'
   const original = 'Alimentos gratuitos para familias, sin necesidad de registrarse.'
@@ -72,20 +72,20 @@ test('editing a Resource’s Spanish refreshes its Spanish page and keeps its En
   await expect(await visit(page, englishPage)).toContainText(english)
 
   try {
-    await editInAdmin(page, 'resources', id, 'es', 'description', edited)
+    await editInAdmin(page, 'listings', id, 'es', 'description', edited)
 
     await expect(await visit(page, spanishPage)).toContainText(edited)
     const englishMain = await visit(page, englishPage)
     await expect(englishMain).toContainText(english)
     await expect(englishMain).not.toContainText(edited)
   } finally {
-    await restore(page, 'resources', id, 'es', { description: original })
+    await restore(page, 'listings', id, 'es', { description: original })
   }
   await expect(await visit(page, spanishPage)).toContainText(original)
 })
 
 test('renaming a Location refreshes an Event at it', async ({ page }) => {
-  const { slug } = await findOne(page.request, 'events', 'title', 'Teen Open Mic Night')
+  const { slug } = await findOne(page.request, 'listings', 'title', 'Teen Open Mic Night')
   const { id } = await findOne(page.request, 'locations', 'name', 'Clark County Library')
   const eventPage = `/events/${slug}`
   const renamed = `Clark County Library ${Date.now()}`
@@ -116,7 +116,7 @@ test('renaming a Category refreshes a Resource in it', async ({ page }) => {
 })
 
 test('renaming an Area refreshes an Event through its Location', async ({ page }) => {
-  const { slug } = await findOne(page.request, 'events', 'title', 'Dinosaur Discovery Day')
+  const { slug } = await findOne(page.request, 'listings', 'title', 'Dinosaur Discovery Day')
   const { id } = await findOne(page.request, 'areas', 'slug', 'downtown-central')
   const eventPage = `/es/eventos/${slug}`
   const renamed = `Downtown ${Date.now()}`
@@ -132,5 +132,22 @@ test('renaming an Area refreshes an Event through its Location', async ({ page }
     )
   } finally {
     await restore(page, 'areas', id, 'en', { name: 'Downtown/Central' })
+  }
+})
+
+test('changing a Category moves its Listings between cached Directories', async ({ page }) => {
+  const { id } = await findOne(page.request, 'categories', 'slug', 'music-arts')
+  const check = async (path: string, count: number) => {
+    const main = await visit(page, path)
+    await expect(main.getByRole('link', { name: /Teen Makerspace/ })).toHaveCount(count)
+  }
+  await check('/things-to-do', 1)
+  await check('/resources', 0)
+  try {
+    await restore(page, 'categories', id, 'en', { directories: 'family' })
+    await check('/things-to-do', 0)
+    await check('/resources', 1)
+  } finally {
+    await restore(page, 'categories', id, 'en', { directories: 'outings' })
   }
 })

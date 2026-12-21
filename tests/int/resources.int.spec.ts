@@ -2,7 +2,7 @@ import { sql, type PostgresAdapter } from '@payloadcms/db-postgres'
 import type { Payload, TypedUser } from 'payload'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
-import type { Category, Location, Resource } from '../../src/payload-types'
+import type { Category, Location, Listing } from '../../src/payload-types'
 import { clearCollection, getTestPayload } from '../helpers/payload'
 
 let payload: Payload
@@ -12,7 +12,7 @@ let library: Location
 
 const asEditor = () => ({ user: editor, overrideAccess: false })
 
-type ResourceData = Partial<Omit<Resource, 'id' | 'createdAt' | 'updatedAt'>>
+type ResourceData = Partial<Omit<Listing, 'id' | 'createdAt' | 'updatedAt'>>
 
 /** A complete, publishable Resource. */
 const park = (overrides: Partial<ResourceData> = {}): ResourceData => ({
@@ -20,20 +20,21 @@ const park = (overrides: Partial<ResourceData> = {}): ResourceData => ({
   description: 'A big park with a lake and a splash pad.',
   ageRange: { min: 0, max: 18 },
   costTier: 'free',
-  category: parks.id,
+  kind: 'service',
+  categories: [parks.id],
   _status: 'published',
   ...overrides,
 })
 
 const create = (data: ResourceData, options: { draft?: boolean } = {}) =>
-  payload.create({ collection: 'resources', data: data as Resource, ...options })
+  payload.create({ collection: 'listings', data: data as Listing, ...options })
 
 /** Runs SQL directly, skipping Payload's hooks and validation, like a script or a race would. */
 const rawSql = (query: ReturnType<typeof sql>) =>
   (payload.db as unknown as PostgresAdapter).drizzle.execute(query)
 
 const clearAll = async () => {
-  await clearCollection(payload, 'resources')
+  await clearCollection(payload, 'listings')
   await clearCollection(payload, 'locations')
   await clearCollection(payload, 'organizations')
   await clearCollection(payload, 'categories')
@@ -60,7 +61,7 @@ beforeEach(async () => {
   await clearAll()
   parks = await payload.create({
     collection: 'categories',
-    data: { name: 'Parks & Playgrounds', slug: 'parks-playgrounds' },
+    data: { directories: 'outings', name: 'Parks & Playgrounds', slug: 'parks-playgrounds' },
     locale: 'en',
   })
   const henderson = await payload.create({
@@ -77,17 +78,17 @@ beforeEach(async () => {
   })
 })
 
-describe('resources', () => {
+describe('listings', () => {
   it('lets the Editor create, edit, list, and delete one', async () => {
     const created = await payload.create({
-      collection: 'resources',
+      collection: 'listings',
       data: park({
         schedule: 'Daily, 6am to 11pm',
         website: 'https://www.cityofhenderson.com',
         phone: '702-555-0110',
         priceNote: 'Free entry',
         locations: [library.id],
-      }) as Resource,
+      }) as Listing,
       ...asEditor(),
     })
     expect(created).toMatchObject({
@@ -102,24 +103,24 @@ describe('resources', () => {
     })
 
     const updated = await payload.update({
-      collection: 'resources',
+      collection: 'listings',
       id: created.id,
       data: { costTier: 'paid' },
       ...asEditor(),
     })
     expect(updated.costTier).toBe('paid')
 
-    const list = await payload.find({ collection: 'resources', ...asEditor() })
+    const list = await payload.find({ collection: 'listings', ...asEditor() })
     expect(list.docs.map((doc) => doc.title)).toEqual(['Cornerstone Park'])
 
-    await payload.delete({ collection: 'resources', id: created.id, ...asEditor() })
-    expect((await payload.count({ collection: 'resources' })).totalDocs).toBe(0)
+    await payload.delete({ collection: 'listings', id: created.id, ...asEditor() })
+    expect((await payload.count({ collection: 'listings' })).totalDocs).toBe(0)
   })
 
   it('saves an incomplete draft, and refuses to publish it until it is complete', async () => {
     const draft = await payload.create({
-      collection: 'resources',
-      data: { title: 'Half-finished Park', _status: 'draft' } as Resource,
+      collection: 'listings',
+      data: { title: 'Half-finished Park', _status: 'draft' } as Listing,
       draft: true,
       ...asEditor(),
     })
@@ -127,7 +128,7 @@ describe('resources', () => {
 
     await expect(
       payload.update({
-        collection: 'resources',
+        collection: 'listings',
         id: draft.id,
         data: { _status: 'published' },
         ...asEditor(),
@@ -135,9 +136,9 @@ describe('resources', () => {
     ).rejects.toMatchObject({ status: 400 })
 
     const published = await payload.update({
-      collection: 'resources',
+      collection: 'listings',
       id: draft.id,
-      data: park({ title: 'Half-finished Park' }) as Resource,
+      data: park({ title: 'Half-finished Park' }) as Listing,
       ...asEditor(),
     })
     expect(published._status).toBe('published')
@@ -147,20 +148,20 @@ describe('resources', () => {
     await create(park({ title: 'Draft Park', _status: 'draft' }), { draft: true })
     await create(park({ title: 'Live Park' }))
 
-    const list = await payload.find({ collection: 'resources', overrideAccess: false })
+    const list = await payload.find({ collection: 'listings', overrideAccess: false })
     expect(list.docs.map((doc) => doc.title)).toEqual(['Live Park'])
   })
 
   it('keeps a revision history', async () => {
     const created = await create(park())
     await payload.update({
-      collection: 'resources',
+      collection: 'listings',
       id: created.id,
       data: { title: 'Cornerstone Park & Lake' },
     })
 
     const { docs } = await payload.findVersions({
-      collection: 'resources',
+      collection: 'listings',
       where: { parent: { equals: created.id } },
       sort: 'createdAt',
     })
@@ -174,18 +175,18 @@ describe('resources', () => {
     const created = await create(park())
 
     await expect(
-      payload.create({ collection: 'resources', data: park() as Resource, overrideAccess: false }),
+      payload.create({ collection: 'listings', data: park() as Listing, overrideAccess: false }),
     ).rejects.toThrow(/not allowed/i)
     await expect(
       payload.update({
-        collection: 'resources',
+        collection: 'listings',
         id: created.id,
         data: { title: 'Nope' },
         overrideAccess: false,
       }),
     ).rejects.toThrow(/not allowed/i)
     await expect(
-      payload.delete({ collection: 'resources', id: created.id, overrideAccess: false }),
+      payload.delete({ collection: 'listings', id: created.id, overrideAccess: false }),
     ).rejects.toThrow(/not allowed/i)
   })
 })
@@ -193,15 +194,15 @@ describe('resources', () => {
 describe('the Age Range', () => {
   it.each([
     [{ min: -1, max: 5 }, 'ageRange.min'],
-    [{ min: 0, max: 19 }, 'ageRange.max'],
-    [{ min: 19, max: 19 }, 'ageRange.min'],
+    [{ min: 0, max: 228 }, 'ageRange.max'],
+    [{ min: 228, max: 228 }, 'ageRange.min'],
     [{ min: 10, max: 5 }, 'ageRange.max'],
     [{ min: 2.5, max: 5 }, 'ageRange.min'],
   ])('refuses %j', async (ageRange, path) => {
     await expect(create(park({ ageRange }))).rejects.toMatchObject({
       data: { errors: expect.arrayContaining([expect.objectContaining({ path })]) },
     })
-    expect((await payload.count({ collection: 'resources' })).totalDocs).toBe(0)
+    expect((await payload.count({ collection: 'listings' })).totalDocs).toBe(0)
   })
 
   it.each([[{ min: 0, max: 0 }], [{ min: 5, max: 10 }], [{ min: 18, max: 18 }]])(
@@ -213,7 +214,7 @@ describe('the Age Range', () => {
   )
 
   it('is required', async () => {
-    await expect(create(park({ ageRange: {} as Resource['ageRange'] }))).rejects.toMatchObject({
+    await expect(create(park({ ageRange: {} as Listing['ageRange'] }))).rejects.toMatchObject({
       data: {
         errors: expect.arrayContaining([
           expect.objectContaining({ path: 'ageRange.min' }),
@@ -228,9 +229,9 @@ describe('the Age Range', () => {
 
     await expect(
       payload.update({
-        collection: 'resources',
+        collection: 'listings',
         id: created.id,
-        data: { ageRange: { min: 12 } } as Partial<Resource>,
+        data: { ageRange: { min: 12 } } as Partial<Listing>,
       }),
     ).rejects.toMatchObject({ status: 400 })
   })
@@ -240,9 +241,9 @@ describe('the Age Range', () => {
       create(park({ ageRange: { min: 10, max: 5 }, _status: 'draft' }), { draft: true }),
     ).rejects.toThrow()
     await expect(
-      create(park({ ageRange: { min: 0, max: 30 }, _status: 'draft' }), { draft: true }),
+      create(park({ ageRange: { min: 0, max: 230 }, _status: 'draft' }), { draft: true }),
     ).rejects.toThrow()
-    expect((await payload.count({ collection: 'resources' })).totalDocs).toBe(0)
+    expect((await payload.count({ collection: 'listings' })).totalDocs).toBe(0)
   })
 })
 
@@ -253,25 +254,25 @@ describe('the Cost Tier', () => {
     await expect(create(withoutCostTier as ResourceData)).rejects.toMatchObject({
       data: { errors: [{ path: 'costTier' }] },
     })
-    expect((await payload.count({ collection: 'resources' })).totalDocs).toBe(0)
+    expect((await payload.count({ collection: 'listings' })).totalDocs).toBe(0)
   })
 
   it('is either Free or Paid', async () => {
     for (const costTier of ['free', 'paid'] as const) {
       await create(park({ title: `Park ${costTier}`, costTier }))
     }
-    await expect(create(park({ costTier: 'cheap' as Resource['costTier'] }))).rejects.toMatchObject(
-      { data: { errors: [{ path: 'costTier' }] } },
-    )
+    await expect(create(park({ costTier: 'cheap' as Listing['costTier'] }))).rejects.toMatchObject({
+      data: { errors: [{ path: 'costTier' }] },
+    })
   })
 })
 
 describe('Category and Locations', () => {
   it('requires a Category', async () => {
-    const { category: _category, ...withoutCategory } = park()
+    const { categories: _category, ...withoutCategory } = park()
 
     await expect(create(withoutCategory as ResourceData)).rejects.toMatchObject({
-      data: { errors: [{ path: 'category' }] },
+      data: { errors: [{ path: 'categories' }] },
     })
   })
 
@@ -284,14 +285,14 @@ describe('Category and Locations', () => {
     expect(local.valleyWide).toBe(false)
 
     const moved = await payload.update({
-      collection: 'resources',
+      collection: 'listings',
       id: local.id,
       data: { locations: [], valleyWide: false },
     })
     expect(moved.valleyWide).toBe(true)
 
     const found = await payload.findByID({
-      collection: 'resources',
+      collection: 'listings',
       id: valleyWide.id,
       select: { valleyWide: true },
     })
@@ -303,7 +304,7 @@ describe('Category and Locations', () => {
 
     await expect(
       payload.delete({ collection: 'categories', id: parks.id, ...asEditor() }),
-    ).rejects.toThrow(/Resource/)
+    ).rejects.toThrow(/Listing/)
     expect((await payload.count({ collection: 'categories' })).totalDocs).toBe(1)
 
     // Postgres refuses too, so a write path that skips the hook can't clear the Category.
@@ -316,19 +317,19 @@ describe('Category and Locations', () => {
 
     await expect(
       payload.delete({ collection: 'locations', id: library.id, ...asEditor() }),
-    ).rejects.toThrow(/Resource/)
+    ).rejects.toThrow(/Listing/)
     await expect(rawSql(sql`DELETE FROM locations WHERE id = ${library.id}`)).rejects.toThrow()
-    const found = await payload.findByID({ collection: 'resources', id: local.id })
+    const found = await payload.findByID({ collection: 'listings', id: local.id })
     expect(found.valleyWide).toBe(false)
 
-    await payload.update({ collection: 'resources', id: local.id, data: { locations: [] } })
+    await payload.update({ collection: 'listings', id: local.id, data: { locations: [] } })
     await payload.delete({ collection: 'locations', id: library.id, ...asEditor() })
     expect((await payload.count({ collection: 'locations' })).totalDocs).toBe(0)
   })
 
   it('lets a Location that only old revisions used be deleted', async () => {
     const local = await create(park({ locations: [library.id] }))
-    await payload.update({ collection: 'resources', id: local.id, data: { locations: [] } })
+    await payload.update({ collection: 'listings', id: local.id, data: { locations: [] } })
 
     await payload.delete({ collection: 'locations', id: library.id, ...asEditor() })
     expect((await payload.count({ collection: 'locations' })).totalDocs).toBe(0)
@@ -341,7 +342,7 @@ describe('the slug', () => {
     expect(created.slug).toBe('cornerstone-park')
 
     const renamed = await payload.update({
-      collection: 'resources',
+      collection: 'listings',
       id: created.id,
       data: { title: 'Cornerstone Park and Lake', slug: 'something-else' },
     })
@@ -353,7 +354,7 @@ describe('the slug', () => {
     expect(draft.slug).toBe('cornerstone-prak')
 
     const fixed = await payload.update({
-      collection: 'resources',
+      collection: 'listings',
       id: draft.id,
       data: { title: 'Cornerstone Park', _status: 'draft' },
       draft: true,
@@ -361,9 +362,9 @@ describe('the slug', () => {
     expect(fixed.slug).toBe('cornerstone-park')
 
     const published = await payload.update({
-      collection: 'resources',
+      collection: 'listings',
       id: draft.id,
-      data: park({ title: 'Cornerstone Park and Lake' }) as Resource,
+      data: park({ title: 'Cornerstone Park and Lake' }) as Listing,
     })
     expect(published.slug).toBe('cornerstone-park-and-lake')
   })
@@ -372,16 +373,16 @@ describe('the slug', () => {
     const created = await create(park())
 
     const draft = await payload.update({
-      collection: 'resources',
+      collection: 'listings',
       id: created.id,
       data: { title: 'Cornerstone Park and Lake', _status: 'draft' },
       draft: true,
     })
     expect(draft.slug).toBe('cornerstone-park')
 
-    await payload.update({ collection: 'resources', id: created.id, data: { _status: 'draft' } })
+    await payload.update({ collection: 'listings', id: created.id, data: { _status: 'draft' } })
     const renamed = await payload.update({
-      collection: 'resources',
+      collection: 'listings',
       id: created.id,
       data: { title: 'Lake Park', _status: 'draft' },
       draft: true,
@@ -393,7 +394,7 @@ describe('the slug', () => {
     const draft = await create({ title: 'Cornerstone Park', _status: 'draft' }, { draft: true })
 
     const spanish = await payload.update({
-      collection: 'resources',
+      collection: 'listings',
       id: draft.id,
       data: { title: 'Parque Cornerstone', _status: 'draft' },
       draft: true,
@@ -407,9 +408,9 @@ describe('the slug', () => {
     expect(draft.slug ?? null).toBeNull()
 
     const published = await payload.update({
-      collection: 'resources',
+      collection: 'listings',
       id: draft.id,
-      data: park({ title: 'Lake Las Vegas Park' }) as Resource,
+      data: park({ title: 'Lake Las Vegas Park' }) as Listing,
     })
     expect(published.slug).toBe('lake-las-vegas-park')
   })
@@ -418,7 +419,7 @@ describe('the slug', () => {
     const draft = await create({ _status: 'draft' }, { draft: true })
 
     const spanish = await payload.update({
-      collection: 'resources',
+      collection: 'listings',
       id: draft.id,
       data: { title: 'Parque Cornerstone', slug: 'parque-cornerstone', _status: 'draft' },
       draft: true,
@@ -427,9 +428,9 @@ describe('the slug', () => {
     expect(spanish.slug ?? null).toBeNull()
 
     const published = await payload.update({
-      collection: 'resources',
+      collection: 'listings',
       id: draft.id,
-      data: park() as Resource,
+      data: park() as Listing,
       locale: 'en',
     })
     expect(published.slug).toBe('cornerstone-park')
@@ -438,14 +439,14 @@ describe('the slug', () => {
   it('is shared by both languages', async () => {
     const created = await create(park())
     await payload.update({
-      collection: 'resources',
+      collection: 'listings',
       id: created.id,
       data: { title: 'Parque Cornerstone' },
       locale: 'es',
     })
 
     const spanish = await payload.findByID({
-      collection: 'resources',
+      collection: 'listings',
       id: created.id,
       locale: 'es',
     })
@@ -465,7 +466,7 @@ describe('translations', () => {
   it('translates the title, description, Price Note, and schedule', async () => {
     const created = await create(park({ priceNote: 'Free entry', schedule: 'Daily, 6am to 11pm' }))
     await payload.update({
-      collection: 'resources',
+      collection: 'listings',
       id: created.id,
       data: {
         title: 'Parque Cornerstone',
@@ -477,7 +478,7 @@ describe('translations', () => {
     })
 
     const english = await payload.findByID({
-      collection: 'resources',
+      collection: 'listings',
       id: created.id,
       locale: 'en',
     })
@@ -487,7 +488,7 @@ describe('translations', () => {
       schedule: 'Daily, 6am to 11pm',
     })
     const spanish = await payload.findByID({
-      collection: 'resources',
+      collection: 'listings',
       id: created.id,
       locale: 'es',
     })
@@ -544,7 +545,7 @@ describe('the Source', () => {
         { draft: true },
       ),
     ).rejects.toThrow()
-    expect((await payload.count({ collection: 'resources' })).totalDocs).toBe(0)
+    expect((await payload.count({ collection: 'listings' })).totalDocs).toBe(0)
 
     const draft = await create(
       park({

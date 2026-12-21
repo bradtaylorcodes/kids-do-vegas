@@ -73,9 +73,9 @@ Local development and tests never send email, even with `RESEND_API_KEY` set. Th
 
 ### Automatic translation
 
-Every published Listing is translated into Spanish automatically, with no review step (ES-2). Publishing a Resource or Event, changing the English text of a published one, or saving a published one that is still Not translated queues a `translateListing` job in the same save. It runs right after the response, through Next's `after()` (`src/jobs/translateListing.ts`). Drafts and Edited Listings are never translated.
+Every published Listing is translated into Spanish automatically, with no review step (ES-2). Publishing a Listing, changing the English text of a published one, or saving a published one that is still Not translated queues a `translateListing` job in the same save. It runs right after the response, through Next's `after()` (`src/jobs/translateListing.ts`). Drafts and Edited Listings are never translated.
 
-The job sends the English text fields (Resources: title, description, Price Note, schedule; Events: title, description, Price Note) to the Anthropic API with `TRANSLATION_MODEL` (`src/translation/`), and writes the Spanish, so Translation Status becomes Automatic. Before writing, it reads the Listing again and skips it if it became Edited or unpublished, has a newer draft, or its English changed meanwhile. Identical English text with the same model comes from the internal translation cache without calling the API.
+The job sends the English title, description and Price Note, plus daily hours for Places or the schedule for Services, to the Anthropic API with `TRANSLATION_MODEL` (`src/translation/`), and writes the Spanish, so Translation Status becomes Automatic. Before writing, it reads the Listing again and skips it if it became Edited or unpublished, has a newer draft, or its English changed meanwhile. Identical English text with the same model comes from the internal translation cache without calling the API.
 
 A failure leaves the Listing as it was and shows in **Job Runs**: a first translation stays Not translated, and a re-translation keeps its earlier Spanish, still Automatic. The job is retried up to 3 times on the next runner call (the hourly cron in production).
 

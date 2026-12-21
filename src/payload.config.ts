@@ -8,16 +8,12 @@ import sharp from 'sharp'
 import { isEditor } from './access/isEditor'
 import { Areas } from './collections/Areas'
 import { Categories } from './collections/Categories'
-import { eventConstraints, Events, restrictEventLinks } from './collections/Events'
+import { eventConstraints, Listings, restrictListingLinks } from './collections/Listings'
 import { Locations } from './collections/Locations'
 import { Organizations } from './collections/Organizations'
-import {
-  cascadeProblemReportLinks,
-  problemReportConstraints,
-  ProblemReports,
-} from './collections/ProblemReports'
-import { Resources, restrictResourceLinks } from './collections/Resources'
 import { TranslationCache } from './collections/TranslationCache'
+import { cascadeProblemReportLinks, ProblemReports } from './collections/ProblemReports'
+import { Amenities } from './collections/Amenities'
 import { Users } from './collections/Users'
 import { shouldPushSchema } from './db'
 import { emailAdapter } from './email'
@@ -42,8 +38,8 @@ export default buildConfig({
     Categories,
     Organizations,
     Locations,
-    Resources,
-    Events,
+    Amenities,
+    Listings,
     ProblemReports,
     TranslationCache,
   ],
@@ -68,12 +64,8 @@ export default buildConfig({
     },
     push: shouldPushSchema(),
     migrationDir: path.resolve(dirname, 'migrations'),
-    beforeSchemaInit: [restrictResourceLinks, restrictEventLinks, cascadeProblemReportLinks],
-    afterSchemaInit: [
-      listingConstraints(['resources', 'events']),
-      eventConstraints,
-      problemReportConstraints,
-    ],
+    beforeSchemaInit: [restrictListingLinks, cascadeProblemReportLinks],
+    afterSchemaInit: [listingConstraints(['listings']), eventConstraints],
   }),
   // Scheduled jobs. A scheduler calls GET /api/payload-jobs/run with the cron secret: Vercel
   // Cron in production (vercel.json), or by hand on previews (AGENTS.md).

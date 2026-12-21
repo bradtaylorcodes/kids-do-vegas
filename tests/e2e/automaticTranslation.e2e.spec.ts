@@ -15,7 +15,7 @@ const choose = async (page: Page, picker: Locator, search: string, option: strin
   await picker.getByRole('option', { name: option }).click()
 }
 
-test('publishing a Resource shows it automatically translated on its Spanish page', async ({
+test('publishing a Place shows it automatically translated on its Spanish page', async ({
   page,
 }) => {
   await login(page, localEditor)
@@ -23,16 +23,18 @@ test('publishing a Resource shows it automatically translated on its Spanish pag
   const stamp = Date.now()
   const title = `Translated Park ${stamp}`
 
-  await page.goto('/admin/collections/resources/create?locale=en')
+  await page.goto('/admin/collections/listings/create?locale=en')
+  await choose(page, page.locator('#field-kind'), 'place', 'Place')
+  await choose(page, page.locator('#field-locations'), 'cornerstone', 'Cornerstone Park')
   await page.fill('#field-title', title)
   await page.fill('#field-description', 'A shady park with a splash pad.')
   await page.fill('#field-ageRange__min', '0')
   await page.fill('#field-ageRange__max', '18')
   await choose(page, page.locator('#field-costTier'), 'free', 'Free')
-  await choose(page, page.locator('#field-category'), 'parks', 'Parks & Playgrounds')
+  await choose(page, page.locator('#field-categories'), 'parks', 'Parks & Playgrounds')
   await page.click('#action-save')
   await expect(page.getByText('Status: Published')).toBeVisible()
-  const id = page.url().match(/\/resources\/(\d+)/)?.[1]
+  const id = page.url().match(/\/listings\/(\d+)/)?.[1]
   expect(id).toBeDefined()
 
   try {
@@ -47,11 +49,16 @@ test('publishing a Resource shows it automatically translated on its Spanish pag
       { timeout: 15_000 },
     )
     await expect(main).toContainText('[es] A shady park with a splash pad.')
-    await expect(main.getByText('Traducido automáticamente')).toBeVisible()
+    await expect(
+      main
+        .locator('.listing-card')
+        .filter({ has: page.getByRole('heading', { level: 1 }) })
+        .getByText('Traducido automáticamente'),
+    ).toBeVisible()
 
-    await page.goto(`/admin/collections/resources/${id}?locale=en`)
+    await page.goto(`/admin/collections/listings/${id}?locale=en`)
     await expect(page.locator('#field-translationStatus')).toContainText('Automatic')
   } finally {
-    await page.request.delete(`/api/resources/${id}`)
+    await page.request.delete(`/api/listings/${id}`)
   }
 })

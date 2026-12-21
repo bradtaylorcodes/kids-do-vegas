@@ -4,7 +4,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 import { dateInLasVegas } from '../../src/fields/lasVegasTime'
 import { markVerifiedToday } from '../../src/fields/lastVerified'
-import type { Event, Resource } from '../../src/payload-types'
+import type { Listing } from '../../src/payload-types'
 import { clearCollection, getTestPayload } from '../helpers/payload'
 
 let payload: Payload
@@ -16,23 +16,25 @@ const today = () => dateInLasVegas(new Date())
 const dateOf = (lastVerified: null | string | undefined) =>
   lastVerified ? dateInLasVegas(lastVerified) : null
 
-const createResource = (data: Partial<Resource> = {}) =>
+const createResource = (data: Partial<Listing> = {}) =>
   payload.create({
-    collection: 'resources',
+    collection: 'listings',
     data: {
       title: 'Cornerstone Park',
       ageRange: { min: 0, max: 18 },
       costTier: 'free',
-      category: categoryId,
+      kind: 'service',
+      categories: [categoryId],
       _status: 'published',
       ...data,
-    } as Resource,
+    } as Listing,
   })
 
-const createEvent = (data: Partial<Event> = {}) =>
+const createEvent = (data: Partial<Listing> = {}) =>
   payload.create({
-    collection: 'events',
+    collection: 'listings',
     data: {
+      kind: 'event',
       title: 'Baby Storytime',
       ageRange: { min: 0, max: 2 },
       costTier: 'free',
@@ -40,11 +42,11 @@ const createEvent = (data: Partial<Event> = {}) =>
       endsAt: '2026-12-03T18:30:00.000Z',
       _status: 'published',
       ...data,
-    } as Event,
+    } as Listing,
   })
 
 /** Backdates a Listing's Last Verified directly in Postgres, as if it was set long ago. */
-const backdate = async (table: 'events' | 'resources', id: number, date: string) => {
+const backdate = async (table: 'listings', id: number, date: string) => {
   const drizzle = (payload.db as unknown as PostgresAdapter).drizzle
   await drizzle.execute(
     sql`UPDATE ${sql.identifier(table)} SET last_verified = ${date} WHERE id = ${id}`,
@@ -57,8 +59,7 @@ const backdate = async (table: 'events' | 'resources', id: number, date: string)
 const longAgo = '2025-03-14T12:00:00.000Z'
 
 const clearAll = async () => {
-  await clearCollection(payload, 'events')
-  await clearCollection(payload, 'resources')
+  await clearCollection(payload, 'listings')
   await clearCollection(payload, 'categories')
 }
 
@@ -75,7 +76,7 @@ beforeEach(async () => {
   await clearAll()
   const parks = await payload.create({
     collection: 'categories',
-    data: { name: 'Parks & Playgrounds', slug: 'parks-playgrounds' },
+    data: { directories: 'outings', name: 'Parks & Playgrounds', slug: 'parks-playgrounds' },
   })
   categoryId = parks.id
 })
@@ -91,17 +92,17 @@ describe('Last Verified', () => {
 
   it('is not changed by saving the Listing, even when the save sends another date', async () => {
     const resource = await createResource()
-    await backdate('resources', resource.id, longAgo)
+    await backdate('listings', resource.id, longAgo)
 
     const saved = await payload.update({
-      collection: 'resources',
+      collection: 'listings',
       id: resource.id,
       data: { title: 'Cornerstone Park & Lake', lastVerified: '2026-12-01T12:00:00.000Z' },
     })
     expect(saved.lastVerified).toBe(longAgo)
 
     const draft = await payload.update({
-      collection: 'resources',
+      collection: 'listings',
       id: resource.id,
       data: { title: 'Cornerstone Park (draft)' },
       draft: true,
@@ -111,10 +112,10 @@ describe('Last Verified', () => {
 
   it('is not changed by saving an Event', async () => {
     const event = await createEvent()
-    await backdate('events', event.id, longAgo)
+    await backdate('listings', event.id, longAgo)
 
     const saved = await payload.update({
-      collection: 'events',
+      collection: 'listings',
       id: event.id,
       data: { costTier: 'paid' },
     })
@@ -138,39 +139,39 @@ describe('Mark verified today', () => {
   it('sets Last Verified to today, for a Resource or an Event', async () => {
     const resource = await createResource()
     const event = await createEvent()
-    await backdate('resources', resource.id, longAgo)
-    await backdate('events', event.id, longAgo)
+    await backdate('listings', resource.id, longAgo)
+    await backdate('listings', event.id, longAgo)
 
     const verifiedResource = await markVerifiedToday({
       payload,
-      collection: 'resources',
+      collection: 'listings',
       id: resource.id,
     })
-    const verifiedEvent = await markVerifiedToday({ payload, collection: 'events', id: event.id })
+    const verifiedEvent = await markVerifiedToday({ payload, collection: 'listings', id: event.id })
 
     expect(dateOf(verifiedResource.lastVerified)).toBe(today())
     expect(dateOf(verifiedEvent.lastVerified)).toBe(today())
-    const stored = await payload.findByID({ collection: 'resources', id: resource.id })
+    const stored = await payload.findByID({ collection: 'listings', id: resource.id })
     expect(dateOf(stored.lastVerified)).toBe(today())
     expect(stored.title).toBe('Cornerstone Park')
   })
 
   it('leaves unpublished changes unpublished, and dates the draft', async () => {
     const resource = await createResource()
-    await backdate('resources', resource.id, longAgo)
+    await backdate('listings', resource.id, longAgo)
     await payload.update({
-      collection: 'resources',
+      collection: 'listings',
       id: resource.id,
       data: { title: 'Cornerstone Park (draft)' },
       draft: true,
     })
 
-    await markVerifiedToday({ payload, collection: 'resources', id: resource.id })
+    await markVerifiedToday({ payload, collection: 'listings', id: resource.id })
 
-    const published = await payload.findByID({ collection: 'resources', id: resource.id })
+    const published = await payload.findByID({ collection: 'listings', id: resource.id })
     expect(published.title).toBe('Cornerstone Park')
     const latest = await payload.findByID({
-      collection: 'resources',
+      collection: 'listings',
       id: resource.id,
       draft: true,
     })
@@ -189,7 +190,7 @@ describe('Mark verified today', () => {
     })
 
     await expect(
-      markVerifiedToday({ payload, collection: 'events', id: event.id }),
+      markVerifiedToday({ payload, collection: 'listings', id: event.id }),
     ).rejects.toMatchObject({ status: 400 })
   })
 })

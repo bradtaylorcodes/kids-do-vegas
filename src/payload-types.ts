@@ -72,8 +72,8 @@ export interface Config {
     categories: Category;
     organizations: Organization;
     locations: Location;
-    resources: Resource;
-    events: Event;
+    amenities: Amenity;
+    listings: Listing;
     'problem-reports': ProblemReport;
     'translation-cache': TranslationCache;
     'payload-kv': PayloadKv;
@@ -89,8 +89,8 @@ export interface Config {
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     organizations: OrganizationsSelect<false> | OrganizationsSelect<true>;
     locations: LocationsSelect<false> | LocationsSelect<true>;
-    resources: ResourcesSelect<false> | ResourcesSelect<true>;
-    events: EventsSelect<false> | EventsSelect<true>;
+    amenities: AmenitiesSelect<false> | AmenitiesSelect<true>;
+    listings: ListingsSelect<false> | ListingsSelect<true>;
     'problem-reports': ProblemReportsSelect<false> | ProblemReportsSelect<true>;
     'translation-cache': TranslationCacheSelect<false> | TranslationCacheSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -196,6 +196,26 @@ export interface Category {
    * Generated from the English name. Once published, it stays the same when the name changes.
    */
   slug: string;
+  directories: 'outings' | 'family' | 'both';
+  parent?: (number | null) | Category;
+  /**
+   * Available to Places in this Category and its children.
+   */
+  amenities?: (number | Amenity)[] | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "amenities".
+ */
+export interface Amenity {
+  id: number;
+  name: string;
+  /**
+   * Generated from the English name. Once published, it stays the same when the name changes.
+   */
+  slug: string;
   updatedAt: string;
   createdAt: string;
 }
@@ -233,10 +253,11 @@ export interface Location {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "resources".
+ * via the `definition` "listings".
  */
-export interface Resource {
+export interface Listing {
   id: number;
+  kind: 'place' | 'service' | 'event';
   title: string;
   description?: string | null;
   /**
@@ -244,7 +265,7 @@ export interface Resource {
    */
   slug: string;
   /**
-   * The youngest and oldest child age this suits, from 0 to 18. 0–18 is All Ages.
+   * The youngest and oldest child age this suits, from birth through age 18. 0–227 months is All Ages.
    */
   ageRange: {
     min: number;
@@ -279,85 +300,46 @@ export interface Resource {
    * Where the Spanish text stands. Saving a change to any Spanish field makes it Edited.
    */
   translationStatus?: ('not-translated' | 'automatic' | 'edited') | null;
-  category: number | Category;
+  categories?: (number | Category)[] | null;
   /**
-   * Leave empty for a Valley-wide Resource, such as a hotline.
+   * Clear this override to inherit placement from Categories.
    */
+  directoryOverride?: ('outings' | 'family' | 'both') | null;
+  directories?: ('outings' | 'family' | 'both') | null;
   locations?: (number | Location)[] | null;
   /**
-   * A Resource with no Locations is Valley-wide.
+   * Leave blank for year-round. Dates are inclusive and may span New Year.
    */
+  season?: {
+    startMonth?: number | null;
+    startDay?: number | null;
+    endMonth?: number | null;
+    endDay?: number | null;
+  };
+  hours?: string | null;
+  amenities?:
+    | {
+        amenity: number | Amenity;
+        /**
+         * Leave blank for year-round. Dates are inclusive and may span New Year.
+         */
+        season?: {
+          startMonth?: number | null;
+          startDay?: number | null;
+          endMonth?: number | null;
+          endDay?: number | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
   valleyWide?: boolean | null;
-  /**
-   * When it is open, like "2nd Saturday, 9–11am".
-   */
   schedule?: string | null;
   website?: string | null;
   phone?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "events".
- */
-export interface Event {
-  id: number;
-  title: string;
-  description?: string | null;
-  /**
-   * Generated from the English title. Once published, it stays the same when the title changes.
-   */
-  slug: string;
-  /**
-   * The youngest and oldest child age this suits, from 0 to 18. 0–18 is All Ages.
-   */
-  ageRange: {
-    min: number;
-    max: number;
-  };
-  costTier: 'free' | 'paid';
-  /**
-   * Price details, like "$5 per child, under 2 free".
-   */
-  priceNote?: string | null;
-  organization?: (number | null) | Organization;
-  source: {
-    kind: 'hand-entered' | 'collected';
-    /**
-     * The Collector that keeps this up to date.
-     */
-    collector?: string | null;
-    /**
-     * The ID the Source gives this, so the Collector can find it again.
-     */
-    sourceId?: string | null;
-    /**
-     * Where this came from. Required when collected.
-     */
-    url?: string | null;
-  };
-  /**
-   * The day you last checked this is accurate. Saving doesn’t change it.
-   */
-  lastVerified?: string | null;
-  /**
-   * Where the Spanish text stands. Saving a change to any Spanish field makes it Edited.
-   */
-  translationStatus?: ('not-translated' | 'automatic' | 'edited') | null;
-  startsAt: string;
-  startsAt_tz: 'America/Los_Angeles';
-  endsAt: string;
-  endsAt_tz: 'America/Los_Angeles';
-  /**
-   * Leave empty for a Valley-wide Event, such as an online one.
-   */
-  location?: (number | null) | Location;
-  /**
-   * An Event with no Location is Valley-wide.
-   */
-  valleyWide?: boolean | null;
+  startsAt?: string | null;
+  startsAt_tz?: 'America/Los_Angeles' | null;
+  endsAt?: string | null;
+  endsAt_tz?: 'America/Los_Angeles' | null;
   /**
    * Where parents sign up or find out more.
    */
@@ -365,7 +347,7 @@ export interface Event {
   /**
    * Regular is for routine Events, like weekly storytime.
    */
-  kind: 'special' | 'regular';
+  eventKind?: ('special' | 'regular') | null;
   /**
    * A Collector never changes what you set here.
    */
@@ -383,14 +365,7 @@ export interface Event {
  */
 export interface ProblemReport {
   id: number;
-  /**
-   * The Resource this report is about, or…
-   */
-  resource?: (number | null) | Resource;
-  /**
-   * …the Event it is about. Choose one, not both.
-   */
-  event?: (number | null) | Event;
+  listing: number | Listing;
   reason: 'closed' | 'wrong-time' | 'wrong-price' | 'other';
   message: string;
   /**
@@ -567,12 +542,12 @@ export interface PayloadLockedDocument {
         value: number | Location;
       } | null)
     | ({
-        relationTo: 'resources';
-        value: number | Resource;
+        relationTo: 'amenities';
+        value: number | Amenity;
       } | null)
     | ({
-        relationTo: 'events';
-        value: number | Event;
+        relationTo: 'listings';
+        value: number | Listing;
       } | null)
     | ({
         relationTo: 'problem-reports';
@@ -665,6 +640,9 @@ export interface AreasSelect<T extends boolean = true> {
 export interface CategoriesSelect<T extends boolean = true> {
   name?: T;
   slug?: T;
+  directories?: T;
+  parent?: T;
+  amenities?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -694,9 +672,20 @@ export interface LocationsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "resources_select".
+ * via the `definition` "amenities_select".
  */
-export interface ResourcesSelect<T extends boolean = true> {
+export interface AmenitiesSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "listings_select".
+ */
+export interface ListingsSelect<T extends boolean = true> {
+  kind?: T;
   title?: T;
   description?: T;
   slug?: T;
@@ -719,51 +708,43 @@ export interface ResourcesSelect<T extends boolean = true> {
       };
   lastVerified?: T;
   translationStatus?: T;
-  category?: T;
+  categories?: T;
+  directoryOverride?: T;
+  directories?: T;
   locations?: T;
+  season?:
+    | T
+    | {
+        startMonth?: T;
+        startDay?: T;
+        endMonth?: T;
+        endDay?: T;
+      };
+  hours?: T;
+  amenities?:
+    | T
+    | {
+        amenity?: T;
+        season?:
+          | T
+          | {
+              startMonth?: T;
+              startDay?: T;
+              endMonth?: T;
+              endDay?: T;
+            };
+        id?: T;
+      };
   valleyWide?: T;
   schedule?: T;
   website?: T;
   phone?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  _status?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "events_select".
- */
-export interface EventsSelect<T extends boolean = true> {
-  title?: T;
-  description?: T;
-  slug?: T;
-  ageRange?:
-    | T
-    | {
-        min?: T;
-        max?: T;
-      };
-  costTier?: T;
-  priceNote?: T;
-  organization?: T;
-  source?:
-    | T
-    | {
-        kind?: T;
-        collector?: T;
-        sourceId?: T;
-        url?: T;
-      };
-  lastVerified?: T;
-  translationStatus?: T;
   startsAt?: T;
   startsAt_tz?: T;
   endsAt?: T;
   endsAt_tz?: T;
-  location?: T;
-  valleyWide?: T;
   registrationUrl?: T;
-  kind?: T;
+  eventKind?: T;
   overrides?:
     | T
     | {
@@ -779,8 +760,7 @@ export interface EventsSelect<T extends boolean = true> {
  * via the `definition` "problem-reports_select".
  */
 export interface ProblemReportsSelect<T extends boolean = true> {
-  resource?: T;
-  event?: T;
+  listing?: T;
   reason?: T;
   message?: T;
   email?: T;
@@ -923,7 +903,7 @@ export interface TaskHeartbeat {
  */
 export interface TaskTranslateListing {
   input: {
-    collection: 'resources' | 'events';
+    collection: 'listings';
     id: number;
   };
   output: {
