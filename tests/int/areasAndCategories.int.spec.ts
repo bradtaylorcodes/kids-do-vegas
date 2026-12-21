@@ -150,7 +150,7 @@ describe('translation', () => {
   it("translates a Category's name into Spanish", async () => {
     const created = await payload.create({
       collection: 'categories',
-      data: named('Libraries'),
+      data: { ...named('Libraries'), directories: 'family' },
       locale: 'en',
     })
     await payload.update({
@@ -176,7 +176,11 @@ describe('translation', () => {
 
   it('refuses to create a Category in Spanish, so its slug comes from the English name', async () => {
     await expect(
-      payload.create({ collection: 'categories', data: named('Bibliotecas'), locale: 'es' }),
+      payload.create({
+        collection: 'categories',
+        data: { ...named('Bibliotecas'), directories: 'family' },
+        locale: 'es',
+      }),
     ).rejects.toMatchObject({
       data: { errors: [{ path: 'name', message: expect.stringMatching(/English/) }] },
     })
@@ -187,7 +191,7 @@ describe('translation', () => {
     await expect(
       payload.create({
         collection: 'categories',
-        data: named('Bibliotecas', 'libraries'),
+        data: { ...named('Bibliotecas', 'libraries'), directories: 'family' },
         locale: 'es',
       }),
     ).rejects.toMatchObject({

@@ -2,51 +2,52 @@ import type { Payload } from 'payload'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 import { automaticTranslationContext } from '../../src/fields/translationStatus'
-import type { Event, Resource } from '../../src/payload-types'
+import type { Listing } from '../../src/payload-types'
 import { clearCollection, getTestPayload } from '../helpers/payload'
 
 let payload: Payload
 let categoryId: number
 
-const createResource = (data: Partial<Resource> = {}) =>
+const createResource = (data: Partial<Listing> = {}) =>
   payload.create({
-    collection: 'resources',
+    collection: 'listings',
     data: {
       title: 'Cornerstone Park',
       description: 'A big park with a lake.',
       ageRange: { min: 0, max: 18 },
       costTier: 'free',
-      category: categoryId,
+      kind: 'service',
+      categories: [categoryId],
       _status: 'published',
       ...data,
-    } as Resource,
+    } as Listing,
     locale: 'en',
   })
 
 const createEvent = () =>
   payload.create({
-    collection: 'events',
+    collection: 'listings',
     data: {
+      kind: 'event',
       title: 'Baby Storytime',
       ageRange: { min: 0, max: 2 },
       costTier: 'free',
       startsAt: '2026-12-03T18:00:00.000Z',
       endsAt: '2026-12-03T18:30:00.000Z',
       _status: 'published',
-    } as Event,
+    } as Listing,
     locale: 'en',
   })
 
 const updateResource = (
   id: number,
-  data: Partial<Resource>,
+  data: Partial<Listing>,
   locale: 'en' | 'es',
   options: { context?: Record<string, unknown> } = {},
-) => payload.update({ collection: 'resources', id, data, locale, ...options })
+) => payload.update({ collection: 'listings', id, data, locale, ...options })
 
 const clearAll = async () => {
-  await clearCollection(payload, 'events')
-  await clearCollection(payload, 'resources')
+  await clearCollection(payload, 'listings')
   await clearCollection(payload, 'categories')
 }
 
@@ -63,7 +64,7 @@ beforeEach(async () => {
   await clearAll()
   const parks = await payload.create({
     collection: 'categories',
-    data: { name: 'Parks & Playgrounds', slug: 'parks-playgrounds' },
+    data: { directories: 'outings', name: 'Parks & Playgrounds', slug: 'parks-playgrounds' },
   })
   categoryId = parks.id
 })
@@ -90,7 +91,7 @@ describe('Translation Status', () => {
     const event = await createEvent()
 
     const saved = await payload.update({
-      collection: 'events',
+      collection: 'listings',
       id: event.id,
       data: { title: 'Cuentos para bebés' },
       locale: 'es',

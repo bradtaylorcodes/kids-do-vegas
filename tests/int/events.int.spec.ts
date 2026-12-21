@@ -2,7 +2,7 @@ import { sql, type PostgresAdapter } from '@payloadcms/db-postgres'
 import type { Payload, TypedUser } from 'payload'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
-import type { Event, Location } from '../../src/payload-types'
+import type { Listing, Location } from '../../src/payload-types'
 import { clearCollection, getTestPayload } from '../helpers/payload'
 
 let payload: Payload
@@ -12,10 +12,11 @@ let museum: Location
 
 const asEditor = () => ({ user: editor, overrideAccess: false })
 
-type EventData = Partial<Omit<Event, 'id' | 'createdAt' | 'updatedAt'>>
+type EventData = Partial<Omit<Listing, 'id' | 'createdAt' | 'updatedAt'>>
 
 /** A complete, publishable Event: 10–10:30am Pacific on December 3, 2026. */
 const storytime = (overrides: EventData = {}): EventData => ({
+  kind: 'event',
   title: 'Baby Storytime',
   description: 'Songs and stories for babies.',
   ageRange: { min: 0, max: 2 },
@@ -27,15 +28,14 @@ const storytime = (overrides: EventData = {}): EventData => ({
 })
 
 const create = (data: EventData, options: { draft?: boolean } = {}) =>
-  payload.create({ collection: 'events', data: data as Event, ...options })
+  payload.create({ collection: 'listings', data: data as Listing, ...options })
 
 /** Runs SQL directly, skipping Payload's hooks and validation, like a script or a race would. */
 const rawSql = (query: ReturnType<typeof sql>) =>
   (payload.db as unknown as PostgresAdapter).drizzle.execute(query)
 
 const clearAll = async () => {
-  await clearCollection(payload, 'events')
-  await clearCollection(payload, 'resources')
+  await clearCollection(payload, 'listings')
   await clearCollection(payload, 'locations')
   await clearCollection(payload, 'organizations')
   await clearCollection(payload, 'categories')
@@ -82,18 +82,19 @@ beforeEach(async () => {
   })
 })
 
-describe('events', () => {
+describe('listings', () => {
   it('lets the Editor create, edit, list, and delete one', async () => {
     const created = await payload.create({
-      collection: 'events',
+      collection: 'listings',
       data: storytime({
-        location: library.id,
+        locations: [library.id],
         registrationUrl: 'https://hendersonlibraries.com/storytime',
         priceNote: 'Free',
-      }) as Event,
+      }) as Listing,
       ...asEditor(),
     })
     expect(created).toMatchObject({
+      kind: 'event',
       title: 'Baby Storytime',
       ageRange: { min: 0, max: 2 },
       costTier: 'free',
@@ -104,34 +105,34 @@ describe('events', () => {
     })
 
     const updated = await payload.update({
-      collection: 'events',
+      collection: 'listings',
       id: created.id,
       data: { costTier: 'paid' },
       ...asEditor(),
     })
     expect(updated.costTier).toBe('paid')
 
-    const list = await payload.find({ collection: 'events', ...asEditor() })
+    const list = await payload.find({ collection: 'listings', ...asEditor() })
     expect(list.docs.map((doc) => doc.title)).toEqual(['Baby Storytime'])
 
-    await payload.delete({ collection: 'events', id: created.id, ...asEditor() })
-    expect((await payload.count({ collection: 'events' })).totalDocs).toBe(0)
+    await payload.delete({ collection: 'listings', id: created.id, ...asEditor() })
+    expect((await payload.count({ collection: 'listings' })).totalDocs).toBe(0)
   })
 
   it('is Special unless marked Regular', async () => {
     const special = await create(storytime())
-    expect(special.kind).toBe('special')
+    expect(special.eventKind).toBe('special')
 
-    const regular = await create(storytime({ kind: 'regular' }))
-    expect(regular.kind).toBe('regular')
+    const regular = await create(storytime({ eventKind: 'regular' }))
+    expect(regular.eventKind).toBe('regular')
   })
 })
 
 describe('drafts, history and visitors', () => {
   it('saves an incomplete draft, and refuses to publish it until it is complete', async () => {
     const draft = await payload.create({
-      collection: 'events',
-      data: { title: 'Half-planned Storytime', _status: 'draft' } as Event,
+      collection: 'listings',
+      data: { kind: 'event', title: 'Half-planned Storytime', _status: 'draft' } as Listing,
       draft: true,
       ...asEditor(),
     })
@@ -139,7 +140,7 @@ describe('drafts, history and visitors', () => {
 
     await expect(
       payload.update({
-        collection: 'events',
+        collection: 'listings',
         id: draft.id,
         data: { _status: 'published' },
         ...asEditor(),
@@ -147,9 +148,9 @@ describe('drafts, history and visitors', () => {
     ).rejects.toMatchObject({ status: 400 })
 
     const published = await payload.update({
-      collection: 'events',
+      collection: 'listings',
       id: draft.id,
-      data: storytime({ title: 'Half-planned Storytime' }) as Event,
+      data: storytime({ title: 'Half-planned Storytime' }) as Listing,
       ...asEditor(),
     })
     expect(published._status).toBe('published')
@@ -158,13 +159,13 @@ describe('drafts, history and visitors', () => {
   it('keeps a revision history', async () => {
     const created = await create(storytime())
     await payload.update({
-      collection: 'events',
+      collection: 'listings',
       id: created.id,
       data: { title: 'Baby & Toddler Storytime' },
     })
 
     const { docs } = await payload.findVersions({
-      collection: 'events',
+      collection: 'listings',
       where: { parent: { equals: created.id } },
       sort: 'createdAt',
     })
@@ -181,10 +182,10 @@ describe('drafts, history and visitors', () => {
     await create(storytime({ title: 'Hidden Storytime', overrides: { hidden: true } }))
     await create(storytime({ title: 'Live Storytime' }))
 
-    const visible = await payload.find({ collection: 'events', overrideAccess: false })
+    const visible = await payload.find({ collection: 'listings', overrideAccess: false })
     expect(visible.docs.map((doc) => doc.title)).toEqual(['Live Storytime'])
 
-    const all = await payload.find({ collection: 'events', ...asEditor() })
+    const all = await payload.find({ collection: 'listings', ...asEditor() })
     expect(all.docs).toHaveLength(3)
   })
 
@@ -192,31 +193,35 @@ describe('drafts, history and visitors', () => {
     const created = await create(storytime())
 
     await expect(
-      payload.create({ collection: 'events', data: storytime() as Event, overrideAccess: false }),
+      payload.create({
+        collection: 'listings',
+        data: storytime() as Listing,
+        overrideAccess: false,
+      }),
     ).rejects.toThrow(/not allowed/i)
     await expect(
       payload.update({
-        collection: 'events',
+        collection: 'listings',
         id: created.id,
         data: { title: 'Nope' },
         overrideAccess: false,
       }),
     ).rejects.toThrow(/not allowed/i)
     await expect(
-      payload.delete({ collection: 'events', id: created.id, overrideAccess: false }),
+      payload.delete({ collection: 'listings', id: created.id, overrideAccess: false }),
     ).rejects.toThrow(/not allowed/i)
   })
 
   it('translates the title, description and Price Note', async () => {
     const created = await create(storytime({ priceNote: 'Free' }))
     await payload.update({
-      collection: 'events',
+      collection: 'listings',
       id: created.id,
       data: { title: 'Cuentos para bebés', description: 'Canciones.', priceNote: 'Gratis' },
       locale: 'es',
     })
 
-    const spanish = await payload.findByID({ collection: 'events', id: created.id, locale: 'es' })
+    const spanish = await payload.findByID({ collection: 'listings', id: created.id, locale: 'es' })
     expect(spanish).toMatchObject({
       title: 'Cuentos para bebés',
       priceNote: 'Gratis',
@@ -266,7 +271,7 @@ describe('the slug', () => {
     const created = await create(storytime())
 
     const renamed = await payload.update({
-      collection: 'events',
+      collection: 'listings',
       id: created.id,
       data: {
         title: 'Lapsit Storytime',
@@ -281,13 +286,18 @@ describe('the slug', () => {
   it('follows the title and date while the Event is a draft that was never published', async () => {
     await create(storytime())
     const draft = await create(
-      { title: 'Baby Storytim', startsAt: '2026-12-03T19:00:00.000Z', _status: 'draft' },
+      {
+        kind: 'event',
+        title: 'Baby Storytim',
+        startsAt: '2026-12-03T19:00:00.000Z',
+        _status: 'draft',
+      },
       { draft: true },
     )
     expect(draft.slug).toBe('baby-storytim-2026-12-03')
 
     const fixed = await payload.update({
-      collection: 'events',
+      collection: 'listings',
       id: draft.id,
       data: { title: 'Baby Storytime', _status: 'draft' },
       draft: true,
@@ -296,7 +306,7 @@ describe('the slug', () => {
 
     // Saving it again doesn't count its own slug as a duplicate.
     const published = await payload.update({
-      collection: 'events',
+      collection: 'listings',
       id: draft.id,
       data: storytime({ startsAt: '2026-12-03T19:00:00.000Z', endsAt: '2026-12-03T19:30:00.000Z' }),
     })
@@ -310,7 +320,7 @@ describe('the slug', () => {
     )
 
     const published = await payload.update({
-      collection: 'events',
+      collection: 'listings',
       id: draft.id,
       data: storytime({
         title: 'Cuentos para bebés',
@@ -329,11 +339,14 @@ describe('the slug', () => {
   })
 
   it('waits for a start date', async () => {
-    const draft = await create({ title: 'Baby Storytime', _status: 'draft' }, { draft: true })
+    const draft = await create(
+      { kind: 'event', title: 'Baby Storytime', _status: 'draft' },
+      { draft: true },
+    )
     expect(draft.slug ?? null).toBeNull()
 
     const published = await payload.update({
-      collection: 'events',
+      collection: 'listings',
       id: draft.id,
       data: storytime(),
     })
@@ -355,7 +368,7 @@ describe('times', () => {
     await expect(
       create(storytime({ startsAt_tz: 'America/New_York' } as unknown as EventData)),
     ).rejects.toThrow()
-    expect((await payload.count({ collection: 'events' })).totalDocs).toBe(0)
+    expect((await payload.count({ collection: 'listings' })).totalDocs).toBe(0)
   })
 
   it('needs a start and an end', async () => {
@@ -379,50 +392,50 @@ describe('times', () => {
         draft: true,
       }),
     ).rejects.toThrow()
-    expect((await payload.count({ collection: 'events' })).totalDocs).toBe(0)
+    expect((await payload.count({ collection: 'listings' })).totalDocs).toBe(0)
   })
 })
 
 describe('the Location', () => {
   it('accepts any Location, or none', async () => {
-    const atMuseum = await create(storytime({ location: museum.id }))
+    const atMuseum = await create(storytime({ locations: [museum.id] }))
     expect(atMuseum.valleyWide).toBe(false)
 
     const online = await create(storytime({ title: 'Online Storytime' }))
-    expect(online.location ?? null).toBeNull()
+    expect(online.locations ?? []).toEqual([])
     expect(online.valleyWide).toBe(true)
   })
 
   it('keeps a Location that an Event uses from being deleted', async () => {
-    await create(storytime({ location: museum.id }))
+    await create(storytime({ locations: [museum.id] }))
 
     await expect(
       payload.delete({ collection: 'locations', id: museum.id, ...asEditor() }),
-    ).rejects.toThrow(/Event/)
+    ).rejects.toThrow(/Listing/)
     await expect(rawSql(sql`DELETE FROM locations WHERE id = ${museum.id}`)).rejects.toThrow()
   })
 
   it('is checked by Postgres: a published Event has a start and an end', async () => {
     const created = await create(storytime())
     await expect(
-      rawSql(sql`UPDATE events SET starts_at = NULL WHERE id = ${created.id}`),
+      rawSql(sql`UPDATE listings SET starts_at = NULL WHERE id = ${created.id}`),
     ).rejects.toThrow()
     await expect(
-      rawSql(sql`UPDATE events SET ends_at = NULL WHERE id = ${created.id}`),
+      rawSql(sql`UPDATE listings SET ends_at = NULL WHERE id = ${created.id}`),
     ).rejects.toThrow()
   })
 
   it('derives Valley-wide whenever the Event is read, and never stores it', async () => {
-    const created = await create(storytime({ location: museum.id }))
+    const created = await create(storytime({ locations: [museum.id] }))
     const moved = await payload.update({
-      collection: 'events',
+      collection: 'listings',
       id: created.id,
-      data: { location: null, valleyWide: false },
+      data: { locations: [], valleyWide: false },
     })
     expect(moved.valleyWide).toBe(true)
 
     const found = await payload.findByID({
-      collection: 'events',
+      collection: 'listings',
       id: created.id,
       select: { valleyWide: true },
     })

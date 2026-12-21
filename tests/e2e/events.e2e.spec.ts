@@ -27,7 +27,8 @@ const enterTime = async (page: Page, field: string, value: string) => {
 test('the Editor can create an Event at a Location', async ({ page }) => {
   const title = `Test Event ${Date.now()}`
   // The admin remembers the last locale used, so ask for English explicitly.
-  await page.goto('/admin/collections/events/create?locale=en')
+  await page.goto('/admin/collections/listings/create?locale=en')
+  await choose(page, page.locator('#field-kind'), 'event', 'Event')
   await page.fill('#field-title', title)
   await page.fill('#field-description', 'A test Event.')
   await page.fill('#field-ageRange__min', '0')
@@ -36,12 +37,12 @@ test('the Editor can create an Event at a Location', async ({ page }) => {
   // 11pm in Las Vegas, when it is already the next day in New York.
   await enterTime(page, 'startsAt', '12/03/2026 11:00 PM')
   await enterTime(page, 'endsAt', '12/03/2026 11:30 PM')
-  await choose(page, page.locator('#field-location'), 'summerlin', 'Summerlin Library')
+  await choose(page, page.locator('#field-locations'), 'summerlin', 'Summerlin Library')
 
-  await expect(page.locator('#field-kind')).toContainText('Special')
+  await expect(page.locator('#field-eventKind')).toContainText('Special')
   await page.click('#action-save')
   await expect(page.getByText('Status: Published')).toBeVisible()
-  await expect(page).toHaveURL(/\/admin\/collections\/events\/\d+/)
+  await expect(page).toHaveURL(/\/admin\/collections\/listings\/\d+/)
 
   await expect(page.locator('#field-slug')).toHaveValue(/^test-event-\d+-2026-12-03$/)
   await expect(
@@ -49,6 +50,6 @@ test('the Editor can create an Event at a Location', async ({ page }) => {
   ).toHaveValue('Dec 3, 2026 11:00 PM')
   await expect(page.locator('#field-valleyWide')).not.toBeChecked()
 
-  await page.goto('/admin/collections/events')
+  await page.goto('/admin/collections/listings')
   await expect(page.getByRole('link', { name: title })).toBeVisible()
 })
