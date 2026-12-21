@@ -61,12 +61,25 @@ Preview databases, scheduled jobs and other operations: [docs/operations.md](doc
 | `EMAIL_CAPTURE` | No; set by the test runners, never in production | unset |
 | `NEXT_PUBLIC_POSTHOG_KEY` | In production, for analytics | none: analytics off |
 | `ENABLE_ANALYTICS` | For production off Vercel, and tests: `1` loads analytics anywhere | unset |
+| `ANTHROPIC_API_KEY` | In production and previews, to translate Listings | none |
+| `TRANSLATION_MODEL` | No | `claude-haiku-5-5` |
+| `FAKE_TRANSLATOR` | No; set by the test runners, never in production | unset |
 
 ### Email
 
 Production and previews (`NODE_ENV=production`) send through Resend (`src/email.ts`). Without `RESEND_API_KEY` the app still builds and starts, but every send logs an error and throws, so forgot-password fails visibly. Previews can send real email. The `EMAIL_FROM_ADDRESS` domain must be verified in Resend first, or Resend rejects every send.
 
 Local development and tests never send email, even with `RESEND_API_KEY` set. They log each email and keep it in memory.
+
+### Automatic translation
+
+Every published Listing is translated into Spanish automatically, with no review step (ES-2). Publishing a Resource or Event, changing the English text of a published one, or saving a published one that is still Not translated queues a `translateListing` job in the same save. It runs right after the response, through Next's `after()` (`src/jobs/translateListing.ts`). Drafts and Edited Listings are never translated.
+
+The job sends the English text fields (Resources: title, description, Price Note, schedule; Events: title, description, Price Note) to the Anthropic API with `TRANSLATION_MODEL` (`src/translation/`), and writes the Spanish, so Translation Status becomes Automatic. Before writing, it reads the Listing again and skips it if it became Edited or unpublished, has a newer draft, or its English changed meanwhile. Identical English text with the same model comes from the internal translation cache without calling the API.
+
+A failure leaves the Listing as it was and shows in **Job Runs**: a first translation stays Not translated, and a re-translation keeps its earlier Spanish, still Automatic. The job is retried up to 3 times on the next runner call (the hourly cron in production).
+
+Without `ANTHROPIC_API_KEY`, production and previews fail every translation job visibly, and local development queues none. With a key in `.env`, local development calls the real API. Previews copy production's database, so with a key every publish there calls the real API too. `pnpm test:e2e` against a running `pnpm dev` needs `FAKE_TRANSLATOR=1 pnpm dev`, or the automatic translation test fails.
 
 ### Analytics
 

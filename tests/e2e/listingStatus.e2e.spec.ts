@@ -42,10 +42,11 @@ test('a new Resource is verified today, and the Editor can mark it verified agai
 
   await expect(lastVerified(page)).toHaveValue(today())
   await expect(lastVerified(page)).toBeDisabled()
-  await expect(page.locator('#field-translationStatus')).toContainText('Not translated')
 
-  // A fresh edit session, as when the Editor opens a Listing to check it.
+  // A fresh edit session, as when the Editor opens a Listing to check it. By now publishing
+  // has translated it.
   await page.reload()
+  await expect(page.locator('#field-translationStatus')).toContainText('Automatic')
   await page.getByRole('button', { name: 'Mark verified today' }).click()
   await expect(page.getByText('Marked verified today.')).toBeVisible()
   await expect(lastVerified(page)).toHaveValue(today())

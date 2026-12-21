@@ -18,6 +18,7 @@ beforeAll(async () => {
 })
 
 afterAll(async () => {
+  await clearCollection(payload, 'payload-jobs')
   await clearCollection(payload, 'events')
   await clearCollection(payload, 'resources')
   await clearCollection(payload, 'locations')
@@ -26,6 +27,7 @@ afterAll(async () => {
 })
 
 beforeEach(async () => {
+  await clearCollection(payload, 'payload-jobs')
   await clearCollection(payload, 'events')
   await clearCollection(payload, 'resources')
   await clearCollection(payload, 'locations')
@@ -36,6 +38,16 @@ beforeEach(async () => {
 })
 
 describe('the sample seed', () => {
+  it('queues no automatic translation, so its Translation Statuses stay as seeded', async () => {
+    await seedSample(payload)
+
+    const jobs = await payload.find({
+      collection: 'payload-jobs',
+      where: { taskSlug: { equals: 'translateListing' } },
+    })
+    expect(jobs.totalDocs).toBe(0)
+  })
+
   it('loads Organizations, with Spanish descriptions where given', async () => {
     await seedSample(payload)
 

@@ -10,7 +10,7 @@ import { listingFields } from '../fields/listing'
 import type { PostgresSchemaHook } from '../fields/listingConstraints'
 import { firstFreeSlug, slugify, type GenerateSlug } from '../fields/slug'
 import { websiteField } from '../fields/website'
-import { revalidatePublicPages } from '../hooks/revalidatePublicPages'
+import { listingHooks } from '../hooks/listingHooks'
 
 export const eventKinds = [
   { label: 'Special', value: 'special' },
@@ -145,7 +145,7 @@ export const Events: CollectionConfig = {
   versions: { drafts: true },
   // Valley-wide is derived from the Location, so load it even when a query omits it.
   forceSelect: { location: true },
-  hooks: revalidatePublicPages(),
+  hooks: listingHooks(),
   access: {
     // Visitors see only published Events the Editor hasn't hidden; the Editor sees them all.
     read: ({ req }) => userIsEditor(req.user) || visibleToVisitors,
