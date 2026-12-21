@@ -15,7 +15,7 @@ const choose = async (page: Page, picker: Locator, search: string, option: strin
   await picker.getByRole('option', { name: option }).click()
 }
 
-test('publishing a Resource shows it automatically translated on its Spanish page', async ({
+test('publishing a Place shows it automatically translated on its Spanish page', async ({
   page,
 }) => {
   await login(page, localEditor)
@@ -49,7 +49,12 @@ test('publishing a Resource shows it automatically translated on its Spanish pag
       { timeout: 15_000 },
     )
     await expect(main).toContainText('[es] A shady park with a splash pad.')
-    await expect(main.getByText('Traducido automáticamente')).toBeVisible()
+    await expect(
+      main
+        .locator('.listing-card')
+        .filter({ has: page.getByRole('heading', { level: 1 }) })
+        .getByText('Traducido automáticamente'),
+    ).toBeVisible()
 
     await page.goto(`/admin/collections/listings/${id}?locale=en`)
     await expect(page.locator('#field-translationStatus')).toContainText('Automatic')
