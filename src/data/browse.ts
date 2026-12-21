@@ -45,7 +45,7 @@ function summary(listing: Listing, locations: (number | Location)[]) {
   }
 }
 
-export const getResourceDirectory = cachedRead(
+export const getDirectoryListings = cachedRead(
   ['listings', 'categories', 'locations', 'areas', 'organizations'],
   async (locale: Locale) => {
     const { docs } = await (
@@ -59,10 +59,11 @@ export const getResourceDirectory = cachedRead(
       overrideAccess: false,
     })
     return docs
-      .map((resource) => ({
-        ...summary(resource, resource.locations ?? []),
-        directories: resource.directories,
-        categories: (resource.categories ?? []).flatMap((c) => categoryOf(c) ?? []),
+      .map((listing) => ({
+        kind: listing.kind,
+        ...summary(listing, listing.locations ?? []),
+        directories: listing.directories,
+        categories: (listing.categories ?? []).flatMap((c) => categoryOf(c) ?? []),
       }))
       .sort((a, b) => a.title.localeCompare(b.title, locale))
   },
@@ -99,7 +100,7 @@ export const getEventsBetween = cachedRead(
 
 export type AreaSummary = Awaited<ReturnType<typeof getAreas>>[number]
 export type CategorySummary = Awaited<ReturnType<typeof getCategories>>[number]
-export type ResourceSummary = Awaited<ReturnType<typeof getResourceDirectory>>[number]
+export type DirectoryListing = Awaited<ReturnType<typeof getDirectoryListings>>[number]
 export type EventSummary = Awaited<ReturnType<typeof getEventsBetween>>[number]
 
 // Cache the day's candidates and remove ended Events at request time. `end` stops the window

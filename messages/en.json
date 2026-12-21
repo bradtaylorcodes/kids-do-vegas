@@ -63,7 +63,22 @@
     "price": "Price",
     "when": "When",
     "organization": "Organization",
-    "free": "Free"
+    "free": "Free",
+    "birth": "Birth",
+    "months": "{count, plural, one {# month} other {# months}}",
+    "years": "{count, plural, one {# year} other {# years}}",
+    "ages": "{from} to {to}",
+    "hours": "Hours",
+    "season": "Season",
+    "yearRound": "Year-round",
+    "amenities": "Amenities",
+    "directions": "Directions",
+    "website": "Website",
+    "call": "Call {phone}",
+    "visit": "Plan your visit",
+    "about": "About",
+    "offeredBy": "Offered by",
+    "verified": "Last checked {date}"
   },
   "NotFound": {
     "title": "404 · We lost the trail",

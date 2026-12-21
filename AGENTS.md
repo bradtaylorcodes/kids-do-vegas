@@ -15,7 +15,8 @@ Sign in to the admin as `editor@kidsdovegas.test` / `local-editor-password` (loc
 - Run `pnpm verify` before calling work done.
 - `pnpm test` runs against a real Postgres database. Never mock the database. Run one file with `pnpm test tests/int/users.int.spec.ts`.
 - `pnpm test:e2e` runs `pnpm seed` first, then reuses a running `pnpm dev`. The revalidation tests need a production build and the analytics tests need analytics loaded, so both fail against plain `pnpm dev`. To run everything as CI does, stop `pnpm dev` and follow the README.
-- After changing a collection's fields, run `pnpm migrate:create <name>` and commit the generated files; CI fails without them. Then run `pnpm generate:types` (and `pnpm generate:importmap` after changing admin components).
+- Until we have real data, there's no need to migrate existing records or preserve sample data across schema changes. If the local database is out of date, run `pnpm seed` to rebuild it.
+- CI and deploys still require schema migrations. After changing a collection's fields, run `pnpm migrate:create <name>` and commit the generated files. Then run `pnpm generate:types` (and `pnpm generate:importmap` after changing admin components).
 
 ## Public pages
 

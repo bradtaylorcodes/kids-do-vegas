@@ -12,8 +12,8 @@ const eventSlug = async (page: Page, title: string) =>
 const heading = (page: Page) => page.getByRole('heading', { level: 1 })
 
 test.describe('Listing pages', () => {
-  test('a Resource page shows its details in English', async ({ page }) => {
-    const response = await page.goto('/resources/discovery-childrens-museum')
+  test('a Place page shows its details in English', async ({ page }) => {
+    const response = await page.goto('/places/discovery-childrens-museum')
 
     expect(response?.status()).toBe(200)
     await expect(page).toHaveTitle('Discovery Children’s Museum · Kids Do Vegas')
@@ -55,7 +55,7 @@ test.describe('Translation Notes', () => {
       .getByText(/^(Aún no traducido|Traducido automáticamente)$/)
 
   test('related Listings show their own Translation Notes', async ({ page }) => {
-    await page.goto('/es/recursos/boulder-city-library')
+    await page.goto('/es/lugares/boulder-city-library')
     const event = page.getByRole('link', { name: /Toddler Storytime/ })
     await expect(event).toContainText('Aún no traducido')
     await event.click()
@@ -66,7 +66,7 @@ test.describe('Translation Notes', () => {
   })
 
   test('a Not translated Listing shows its English text, marked as English', async ({ page }) => {
-    await page.goto('/es/recursos/green-valley-library')
+    await page.goto('/es/lugares/green-valley-library')
 
     await expect(page.locator('html')).toHaveAttribute('lang', 'es')
     await expect(heading(page)).toHaveText('Green Valley Library')
@@ -85,7 +85,7 @@ test.describe('Translation Notes', () => {
   })
 
   test('an Automatic Listing says it was automatically translated', async ({ page }) => {
-    await page.goto('/es/recursos/nevada-211')
+    await page.goto('/es/servicios/nevada-211')
 
     await expect(note(page)).toHaveText('Traducido automáticamente')
     await expect(heading(page)).not.toHaveAttribute('lang', /./)
@@ -96,7 +96,7 @@ test.describe('Translation Notes', () => {
   })
 
   test('an Edited Listing has no note', async ({ page }) => {
-    await page.goto('/es/recursos/discovery-childrens-museum')
+    await page.goto('/es/lugares/discovery-childrens-museum')
 
     await expect(heading(page)).toHaveText('Museo Infantil Discovery')
     await expect(page.getByRole('main')).toContainText('Tres pisos de exhibiciones')
@@ -105,8 +105,8 @@ test.describe('Translation Notes', () => {
 
   test('English pages never show a note', async ({ page }) => {
     for (const path of [
-      '/resources/green-valley-library',
-      '/resources/nevada-211',
+      '/places/green-valley-library',
+      '/services/nevada-211',
       `/events/${await eventSlug(page, 'Family Lego Club')}`,
     ]) {
       await page.goto(path)
@@ -120,8 +120,12 @@ test.describe('Translation Notes', () => {
 test.describe('Listings visitors cannot see', () => {
   test('an unknown slug is not found', async ({ request }) => {
     for (const path of [
-      '/resources/nowhere',
-      '/es/recursos/nowhere',
+      '/places/nowhere',
+      '/services/green-valley-library',
+      '/es/lugares/nevada-211',
+      '/resources/green-valley-library',
+      '/es/recursos/nevada-211',
+      '/es/lugares/nowhere',
       '/events/nowhere',
       '/es/eventos/nowhere',
     ]) {
@@ -139,7 +143,7 @@ test.describe('Listings visitors cannot see', () => {
     }
   })
 
-  test('a draft Resource is not found, even by the Editor', async ({ page }) => {
+  test('a draft Listing is not found, even by the Editor', async ({ page }) => {
     await login(page, localEditor)
     await expect(page).toHaveURL(/\/admin$/)
     const title = `Draft Park ${Date.now()}`
@@ -153,7 +157,7 @@ test.describe('Listings visitors cannot see', () => {
     expect(slug).toMatch(/^draft-park-\d+$/)
 
     try {
-      for (const path of [`/resources/${slug}`, `/es/recursos/${slug}`]) {
+      for (const path of [`/places/${slug}`, `/es/lugares/${slug}`]) {
         expect((await page.goto(path))?.status(), path).toBe(404)
       }
     } finally {
@@ -167,10 +171,11 @@ test.describe('Listing pages in both languages', () => {
     const slug = await eventSlug(page, 'Family Lego Club')
     for (const [path, en, es] of [
       [
-        '/es/recursos/green-valley-library',
-        '/resources/green-valley-library',
-        '/es/recursos/green-valley-library',
+        '/es/lugares/green-valley-library',
+        '/places/green-valley-library',
+        '/es/lugares/green-valley-library',
       ],
+      ['/services/nevada-211', '/services/nevada-211', '/es/servicios/nevada-211'],
       [`/events/${slug}`, `/events/${slug}`, `/es/eventos/${slug}`],
     ]) {
       await page.goto(path)
@@ -193,10 +198,10 @@ test.describe('Listing pages in both languages', () => {
   })
 
   test('the language switch stays on the same Listing', async ({ page }) => {
-    await page.goto('/resources/nevada-211')
+    await page.goto('/services/nevada-211')
     await page.getByRole('link', { name: 'Español' }).click()
 
-    await expect(page).toHaveURL(/\/es\/recursos\/nevada-211$/)
+    await expect(page).toHaveURL(/\/es\/servicios\/nevada-211$/)
     await expect(page.locator('html')).toHaveAttribute('lang', 'es')
 
     const slug = await eventSlug(page, 'Family Lego Club')
@@ -206,4 +211,68 @@ test.describe('Listing pages in both languages', () => {
     await expect(page).toHaveURL(new RegExp(`/events/${slug}$`))
     await expect(heading(page)).toHaveText('Family Lego Club')
   })
+})
+
+test('a park shows hours and a separate splash pad season', async ({ page }) => {
+  await page.goto('/places/cornerstone-park')
+  const main = page.getByRole('main')
+  await expect(main).toContainText('Daily, 6am to 11pm')
+  await expect(main).toContainText('Year-round')
+  await expect(main.getByRole('listitem').filter({ hasText: 'Splash pad' })).toContainText(
+    'May 1 – Sep 30',
+  )
+  await expect(main.getByRole('link', { name: /Parks & Playgrounds/ })).toHaveAttribute(
+    'href',
+    /things-to-do\?category=parks-playgrounds/,
+  )
+  await expect(main.getByRole('link', { name: /Directions/ })).toHaveAttribute(
+    'href',
+    /destination=1600%20Wigwam/,
+  )
+  await expect(main).toContainText('Last checked')
+  await page.goto('/es/lugares/cornerstone-park')
+  await expect(main).toContainText('Área de chapoteo')
+  await expect(main).toContainText('Todo el año')
+})
+
+test('Services show contacts, each site and its Events or Valley-wide coverage', async ({
+  page,
+}) => {
+  await page.goto('/services/library-cards-and-homework-help')
+  const main = page.getByRole('main')
+  await expect(main.getByRole('link', { name: /Directions/ })).toHaveCount(2)
+  await expect(main).toContainText('1401 E Flamingo Rd')
+  await expect(main).toContainText('1771 Inner Circle Dr')
+  const event = main.getByRole('link', { name: /Teen Open Mic Night/ })
+  await expect(event).toContainText('Clark County Library')
+  await expect(event).toContainText('Ages 13–18')
+  await expect(event).toContainText('Free')
+  await expect(event).toContainText(/6:00\s*–\s*8:00\s*PM/)
+  await expect(event.locator('time')).toBeVisible()
+  await expect(
+    main.getByRole('link', { name: /Las Vegas-Clark County Library District/ }),
+  ).toHaveAttribute('href', 'https://lvccld.org')
+  await page.goto('/es/servicios/nevada-211')
+  await expect(main).toContainText('En todo el valle')
+  await expect(main).toContainText('Todos los días, las 24 horas')
+  await expect(main.getByRole('link', { name: /Llamar/ })).toHaveAttribute('href', 'tel:211')
+  await expect(main.getByRole('link', { name: /Cómo llegar/ })).toHaveCount(0)
+  await expect(main).not.toContainText('Próximos eventos aquí')
+})
+
+test('Place and Service actions fit on narrow screens in both languages', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  for (const path of [
+    '/places/discovery-childrens-museum',
+    '/es/lugares/discovery-childrens-museum',
+    '/services/library-cards-and-homework-help',
+    '/es/servicios/library-cards-and-homework-help',
+  ]) {
+    await page.goto(path)
+    const main = page.getByRole('main')
+    await expect(main.locator('a[href^="tel:"]')).toBeVisible()
+    await expect(main.locator('a[href^="https://www.google.com/maps/"]').first()).toBeVisible()
+    await page.evaluate(() => document.fonts.ready)
+    expect(await main.evaluate((el) => el.scrollWidth <= el.clientWidth), path).toBe(true)
+  }
 })

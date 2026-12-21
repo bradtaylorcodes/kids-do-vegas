@@ -26,7 +26,7 @@ Synonym management and search execution remain implementation decisions. Program
 
 ## Collection decisions for #78
 
-Use one Listings collection with a required kind (Place, Service or Event). This gives Directory queries a single result set for filtering, sorting, counting and pagination. The cost is conditional fields and validation per kind. Special and Regular describe an Event's frequency separately. Keep the existing public routes.
+Use one Listings collection with a required kind (Place, Service or Event). This gives Directory queries a single result set for filtering, sorting, counting and pagination. The cost is conditional fields and validation per kind. Special and Regular describe an Event's frequency separately. Detail URLs follow the Listing kind, independently of Directory placement. Places use `/places/[slug]`, Services use `/services/[slug]` and Events use `/events/[slug]` (Spanish equivalents under `/es/lugares`, `/es/servicios` and `/es/eventos`). Changing kind changes the URL. The Family Resources Directory keeps `/resources`. We retired the old Resource detail URLs before launch without redirects (#59).
 
 Locations remain reusable addresses with an Area. A Place has one, a Service can have several and an Event has at most one. An imported Event can use a venue without creating a searchable Place. A Problem Report points to one Listing.
 

@@ -13,7 +13,7 @@ export function LanguageSwitch() {
   const t = useTranslations('LanguageSwitch')
   const locale = useLocale()
   const pathname = usePathname()
-  // A dynamic page, like a Resource, needs its params to link to the same Listing.
+  // A dynamic page, like a Place, needs its params to link to the same Listing.
   const params = useParams()
   const search = useSearchParams()
   const query = Object.fromEntries(Array.from(search.keys(), (key) => [key, search.getAll(key)]))
