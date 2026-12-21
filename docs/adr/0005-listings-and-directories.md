@@ -1,6 +1,6 @@
 # Classify Listings by what they are and where parents look for them
 
-Accepted for [#76](https://github.com/bradtaylorcodes/kids-do-vegas/issues/76). Implementation is pending. See the [Glossary](../../GLOSSARY.md) for terms and the [PRD](../PRD.md) for public behaviour.
+Accepted for [#76](https://github.com/bradtaylorcodes/kids-do-vegas/issues/76). The classification schema is implemented in #78. Directory search and filter work continues in #58. See the [Glossary](../../GLOSSARY.md) for terms and the [PRD](../PRD.md) for public behaviour.
 
 ## Context
 
@@ -30,7 +30,7 @@ Use one Listings collection with a required kind (Place, Service or Event). This
 
 Locations remain reusable addresses with an Area. A Place has one, a Service can have several and an Event has at most one. An imported Event can use a venue without creating a searchable Place. A Problem Report points to one Listing.
 
-A shared Amenities collection owns translated names. Categories whitelist Amenities, including for their children. Each Place stores its own selection and an optional season per Amenity. A season has inclusive start and end month/day pairs, repeats annually and can span New Year. Empty means year-round. Daily hours are localized text.
+A shared Amenities collection owns translated names. Categories whitelist Amenities, including for their children. Each Place stores its own selection and an optional season per Amenity. A season has inclusive start and end month/day pairs, repeats annually and can span New Year. Empty means year-round. Daily hours are localized text. Category edits that would invalidate an Amenity on a published Place or its latest draft are rejected. Editors must clear incompatible details in both languages before switching Listing kind.
 
 Store indexed effective Directory placement for search. Recompute it on Listing writes and Category membership changes, keeping published and draft content separate. The override is optional and clearing it restores inheritance. With two Directories there are three nonempty choices, including both.
 
