@@ -89,8 +89,7 @@ function validateDetails(listing: Partial<Listing>, categories: Category[]) {
   }
 }
 
-// Changing kind affects both languages. Preserve translated text until an Editor
-// explicitly clears it in its original locale.
+// Changing kind affects both languages. Only machine-generated Spanish is safe to discard.
 export const checkTranslatedDetails: FieldHook = ({
   value,
   originalDoc,
@@ -100,9 +99,16 @@ export const checkTranslatedDetails: FieldHook = ({
   if (!originalDoc?.kind || originalDoc.kind === value) return value
   const field =
     originalDoc.kind === 'place' ? 'hours' : originalDoc.kind === 'service' ? 'schedule' : null
-  if (!field) return value
+  if (!field || !siblingDocWithLocales) return value
   const other = req.locale === 'es' ? 'en' : 'es'
-  const translations = siblingDocWithLocales?.[field] as Record<string, unknown> | undefined
+  const translations = siblingDocWithLocales[field] as Record<string, unknown> | undefined
+  if (req.locale === 'en' && originalDoc.translationStatus === 'automatic' && translations?.es) {
+    // validateDetails has already checked the English field. Payload merges other
+    // locales from this object after field hooks run. Clear only the obsolete Spanish
+    // value in the same revision, without a separate edit that would mark it Edited.
+    siblingDocWithLocales[field] = { ...translations, es: null }
+    return value
+  }
   if (translations?.[other]) {
     invalid(
       'kind',

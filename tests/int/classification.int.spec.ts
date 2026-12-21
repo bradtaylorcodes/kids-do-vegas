@@ -8,6 +8,8 @@ let payload: Payload
 let parks: Category
 let location: number
 const clear = async () => {
+  await clearCollection(payload, 'payload-jobs')
+  await clearCollection(payload, 'translation-cache')
   await clearCollection(payload, 'listings')
   await payload.delete({ collection: 'categories', where: { parent: { exists: true } } })
   for (const collection of ['categories', 'amenities', 'locations', 'areas'] as const)
@@ -222,7 +224,39 @@ it('refreshes inherited placement across multiple Categories and preserves overr
   }
 })
 
-it('does not strand translated Place hours when changing kind in English', async () => {
+it('keeps automatic translation across Place and Service switches', async () => {
+  const { id } = await place({ hours: 'Daily' })
+  const spanish = () =>
+    payload.findByID({ collection: 'listings', id, locale: 'es', fallbackLocale: false })
+  await payload.jobs.run()
+  expect(await spanish()).toMatchObject({ hours: '[es] Daily', translationStatus: 'automatic' })
+
+  await payload.update({
+    collection: 'listings',
+    id,
+    locale: 'en',
+    data: { kind: 'service', hours: null, schedule: 'Mondays' },
+  })
+  // The old field must be gone even if the translation job is delayed or fails.
+  expect(await spanish()).toMatchObject({ hours: null, translationStatus: 'automatic' })
+  await payload.jobs.run()
+  expect(await spanish()).toMatchObject({
+    schedule: '[es] Mondays',
+    translationStatus: 'automatic',
+  })
+
+  await payload.update({
+    collection: 'listings',
+    id,
+    locale: 'en',
+    data: { kind: 'place', schedule: null, hours: 'Weekends' },
+  })
+  expect(await spanish()).toMatchObject({ schedule: null, translationStatus: 'automatic' })
+  await payload.jobs.run()
+  expect(await spanish()).toMatchObject({ hours: '[es] Weekends', translationStatus: 'automatic' })
+})
+
+it('protects manually edited Spanish hours when changing kind in English', async () => {
   const { id } = await place({ hours: 'Daily' })
   await payload.update({
     collection: 'listings',
@@ -238,6 +272,33 @@ it('does not strand translated Place hours when changing kind in English', async
       data: { kind: 'service', hours: null },
     })
   await expect(switchKind()).rejects.toMatchObject({ status: 400 })
+  expect(
+    await payload.findByID({ collection: 'listings', id, locale: 'es', fallbackLocale: false }),
+  ).toMatchObject({ kind: 'place', hours: 'Todos los días', translationStatus: 'edited' })
   await payload.update({ collection: 'listings', id, locale: 'es', data: { hours: null } })
   expect((await switchKind()).kind).toBe('service')
+})
+
+it('clears automatic hours only in the revision that changes kind', async () => {
+  const { id } = await place({ hours: 'Daily' })
+  await payload.jobs.run()
+  await payload.update({
+    collection: 'listings',
+    id,
+    locale: 'en',
+    draft: true,
+    data: { kind: 'service', hours: null, _status: 'draft' },
+  })
+  const spanish = (draft: boolean) =>
+    payload.findByID({ collection: 'listings', id, locale: 'es', fallbackLocale: false, draft })
+  expect(await spanish(true)).toMatchObject({
+    kind: 'service',
+    hours: null,
+    translationStatus: 'automatic',
+  })
+  expect(await spanish(false)).toMatchObject({
+    kind: 'place',
+    hours: '[es] Daily',
+    translationStatus: 'automatic',
+  })
 })
