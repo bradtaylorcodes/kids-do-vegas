@@ -2,7 +2,7 @@ import type { Payload } from 'payload'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 import { automaticTranslationContext } from '../../src/fields/translationStatus'
-import type { Event, Resource } from '../../src/payload-types'
+import type { Listing } from '../../src/payload-types'
 import {
   clearFakeTranslations,
   failFakeTranslations,
@@ -16,9 +16,9 @@ import { clearCollection, getTestPayload } from '../helpers/payload'
 let payload: Payload
 let categoryId: number
 
-const publishResource = (data: Partial<Resource> = {}) =>
+const publishResource = (data: Partial<Listing> = {}) =>
   payload.create({
-    collection: 'resources',
+    collection: 'listings',
     data: {
       title: 'Cornerstone Park',
       description: 'A big park with a lake.',
@@ -26,17 +26,19 @@ const publishResource = (data: Partial<Resource> = {}) =>
       schedule: 'Every day, 6am–11pm',
       ageRange: { min: 0, max: 18 },
       costTier: 'free',
-      category: categoryId,
+      kind: 'service',
+      categories: [categoryId],
       _status: 'published',
       ...data,
-    } as Resource,
+    } as Listing,
     locale: 'en',
   })
 
-const publishEvent = (data: Partial<Event> = {}) =>
+const publishEvent = (data: Partial<Listing> = {}) =>
   payload.create({
-    collection: 'events',
+    collection: 'listings',
     data: {
+      kind: 'event',
       title: 'Baby Storytime',
       description: 'Songs and stories for babies.',
       priceNote: 'Free, no registration',
@@ -46,19 +48,19 @@ const publishEvent = (data: Partial<Event> = {}) =>
       endsAt: '2026-12-03T18:30:00.000Z',
       _status: 'published',
       ...data,
-    } as Event,
+    } as Listing,
     locale: 'en',
   })
 
 const inSpanish = (id: number) =>
-  payload.findByID({ collection: 'resources', id, locale: 'es', fallbackLocale: false })
+  payload.findByID({ collection: 'listings', id, locale: 'es', fallbackLocale: false })
 
 const updateResource = (
   id: number,
-  data: Partial<Resource>,
+  data: Partial<Listing>,
   locale: 'en' | 'es' = 'en',
   options: { draft?: boolean } = {},
-) => payload.update({ collection: 'resources', id, data, locale, ...options })
+) => payload.update({ collection: 'listings', id, data, locale, ...options })
 
 const translateJobs = () =>
   payload.find({ collection: 'payload-jobs', where: { taskSlug: { equals: 'translateListing' } } })
@@ -69,8 +71,7 @@ const runQueuedJobs = () => payload.jobs.run()
 const clearAll = async () => {
   await clearCollection(payload, 'payload-jobs')
   await clearCollection(payload, 'translation-cache')
-  await clearCollection(payload, 'events')
-  await clearCollection(payload, 'resources')
+  await clearCollection(payload, 'listings')
   await clearCollection(payload, 'categories')
 }
 
@@ -88,7 +89,7 @@ beforeEach(async () => {
   clearFakeTranslations()
   const parks = await payload.create({
     collection: 'categories',
-    data: { name: 'Parks & Playgrounds', slug: 'parks-playgrounds' },
+    data: { directories: 'outings', name: 'Parks & Playgrounds', slug: 'parks-playgrounds' },
   })
   categoryId = parks.id
 })
@@ -116,7 +117,7 @@ describe('automatic translation', () => {
     await runQueuedJobs()
 
     const spanish = await payload.findByID({
-      collection: 'events',
+      collection: 'listings',
       id: event.id,
       locale: 'es',
       fallbackLocale: false,
@@ -232,13 +233,13 @@ describe('automatic translation', () => {
     await runQueuedJobs()
 
     const visible = await payload.find({
-      collection: 'resources',
+      collection: 'listings',
       overrideAccess: false,
       locale: 'en',
     })
     expect(visible.docs.map((doc) => doc.title)).toEqual(['Cornerstone Park'])
     const latest = await payload.findByID({
-      collection: 'resources',
+      collection: 'listings',
       id: resource.id,
       draft: true,
       locale: 'en',
@@ -291,7 +292,7 @@ describe('automatic translation', () => {
   it('serves identical English text from the cache without calling the Translator', async () => {
     const first = await publishResource()
     await runQueuedJobs()
-    await clearCollection(payload, 'resources')
+    await clearCollection(payload, 'listings')
     clearFakeTranslations()
 
     const second = await publishResource({ slug: 'cornerstone-park-again' })
@@ -335,7 +336,7 @@ describe('automatic translation', () => {
     await runQueuedJobs()
 
     await payload.update({
-      collection: 'resources',
+      collection: 'listings',
       id: resource.id,
       data: { title: 'Parque Cornerstone' },
       locale: 'es',

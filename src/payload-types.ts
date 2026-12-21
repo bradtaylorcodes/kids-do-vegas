@@ -903,7 +903,7 @@ export interface TaskHeartbeat {
  */
 export interface TaskTranslateListing {
   input: {
-    collection: 'resources' | 'events';
+    collection: 'listings';
     id: number;
   };
   output: {

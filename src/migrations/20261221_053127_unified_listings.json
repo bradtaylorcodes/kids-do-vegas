@@ -3102,6 +3102,103 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.translation_cache": {
+      "name": "translation_cache",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "key": {
+          "name": "key",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "model": {
+          "name": "model",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "spanish": {
+          "name": "spanish",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "translation_cache_key_idx": {
+          "name": "translation_cache_key_idx",
+          "columns": [
+            {
+              "expression": "key",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "translation_cache_updated_at_idx": {
+          "name": "translation_cache_updated_at_idx",
+          "columns": [
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "translation_cache_created_at_idx": {
+          "name": "translation_cache_created_at_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.payload_kv": {
       "name": "payload_kv",
       "schema": "",
@@ -3669,6 +3766,12 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": false
+        },
+        "translation_cache_id": {
+          "name": "translation_cache_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -3836,6 +3939,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "payload_locked_documents_rels_translation_cache_id_idx": {
+          "name": "payload_locked_documents_rels_translation_cache_id_idx",
+          "columns": [
+            {
+              "expression": "translation_cache_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -3949,6 +4067,19 @@
           "tableTo": "problem_reports",
           "columnsFrom": [
             "problem_reports_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_locked_documents_rels_translation_cache_fk": {
+          "name": "payload_locked_documents_rels_translation_cache_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "translation_cache",
+          "columnsFrom": [
+            "translation_cache_id"
           ],
           "columnsTo": [
             "id"
@@ -4520,7 +4651,8 @@
       "schema": "public",
       "values": [
         "inline",
-        "heartbeat"
+        "heartbeat",
+        "translateListing"
       ]
     },
     "public.enum_payload_jobs_log_state": {
@@ -4536,7 +4668,8 @@
       "schema": "public",
       "values": [
         "inline",
-        "heartbeat"
+        "heartbeat",
+        "translateListing"
       ]
     }
   },
@@ -4550,6 +4683,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "9db7c195-4612-465e-8b36-6d130b42a633",
+  "id": "b3d6a25b-e3ce-4643-80c6-1bc633c9c80c",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }
