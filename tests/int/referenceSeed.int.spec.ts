@@ -27,9 +27,10 @@ const snapshot = async () => {
   ])
   return {
     areas: areas.docs.map(({ id, name, slug }) => ({ id, name, slug })),
-    categories: english.docs.map(({ id, name, slug }, i) => ({
+    categories: english.docs.map(({ id, name, slug, directories }, i) => ({
       id,
       slug,
+      directories,
       en: name,
       es: spanish.docs[i]?.name,
     })),
@@ -45,9 +46,9 @@ describe('the reference seed', () => {
       expect.arrayContaining(referenceAreas),
     )
     expect(areas).toHaveLength(referenceAreas.length)
-    expect(categories.map(({ slug, en, es }) => ({ slug, name: { en, es } }))).toEqual(
-      expect.arrayContaining(referenceCategories),
-    )
+    expect(
+      categories.map(({ slug, en, es, directories }) => ({ slug, directories, name: { en, es } })),
+    ).toEqual(expect.arrayContaining(referenceCategories))
     expect(categories).toHaveLength(referenceCategories.length)
   })
 
@@ -85,7 +86,7 @@ describe('the reference seed', () => {
   it('fills in a missing Spanish Category name', async () => {
     await payload.create({
       collection: 'categories',
-      data: { name: 'Libraries', slug: 'libraries' },
+      data: { directories: 'outings', name: 'Libraries', slug: 'libraries' },
       locale: 'en',
     })
 

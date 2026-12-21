@@ -6,7 +6,8 @@ import {
   automaticTranslationContext,
   skipAutomaticTranslationContext,
 } from '../fields/translationStatus'
-import type { Event, Resource } from '../payload-types'
+import { fromYears } from '../fields/ages'
+import type { Listing } from '../payload-types'
 
 /**
  * Sample Organizations for local development and CI, for the sample Resources and Events
@@ -101,9 +102,12 @@ interface Translated {
 type SpanishBy = 'editor' | 'automatic'
 
 interface SampleResource {
+  kind: 'place' | 'service'
   title: Translated
   description: Translated
   priceNote?: Translated
+  hours?: Translated
+  splashPad?: boolean
   schedule?: Translated
   /** A Category slug. */
   category: string
@@ -111,8 +115,8 @@ interface SampleResource {
   organization?: string
   /** Location names. None makes the Resource Valley-wide. */
   locations?: string[]
-  ageRange: Resource['ageRange']
-  costTier: Resource['costTier']
+  ageRange: Listing['ageRange']
+  costTier: Listing['costTier']
   website?: string
   phone?: string
   spanishBy?: SpanishBy
@@ -132,6 +136,7 @@ export const sampleResources: SampleResource[] = [
       en: 'Free library cards for kids of any age, with homework help after school.',
       es: 'Tarjetas de biblioteca gratuitas para niños de cualquier edad, con ayuda con tareas después de clases.',
     },
+    kind: 'service',
     category: 'libraries',
     organization: 'Las Vegas-Clark County Library District',
     locations: ['Clark County Library', 'Summerlin Library'],
@@ -143,6 +148,7 @@ export const sampleResources: SampleResource[] = [
   {
     title: { en: 'Green Valley Library' },
     description: { en: 'A Henderson library with a big children’s room.' },
+    kind: 'place',
     category: 'libraries',
     organization: 'Henderson Libraries',
     locations: ['Green Valley Library'],
@@ -153,6 +159,7 @@ export const sampleResources: SampleResource[] = [
   {
     title: { en: 'Boulder City Library' },
     description: { en: 'The public library in Boulder City.' },
+    kind: 'place',
     category: 'libraries',
     locations: ['Boulder City Library'],
     ageRange: { min: 0, max: 18 },
@@ -165,6 +172,7 @@ export const sampleResources: SampleResource[] = [
       es: 'Alimentos gratuitos para familias, sin necesidad de registrarse.',
     },
     schedule: { en: '2nd Saturday, 9–11am', es: 'Segundo sábado, de 9 a 11am' },
+    kind: 'service',
     category: 'family-assistance',
     organization: 'Three Square Food Bank',
     locations: ['Three Square Food Bank'],
@@ -180,6 +188,7 @@ export const sampleResources: SampleResource[] = [
       es: 'Una línea de ayuda gratuita para comida, vivienda, cuidado infantil y más, abierta todos los días.',
     },
     schedule: { en: 'Every day, 24 hours', es: 'Todos los días, las 24 horas' },
+    kind: 'service',
     category: 'family-assistance',
     ageRange: { min: 0, max: 18 },
     costTier: 'free',
@@ -189,6 +198,7 @@ export const sampleResources: SampleResource[] = [
   {
     title: { en: 'Online Tutoring' },
     description: { en: 'Free live tutoring online with a library card, for grades K–12.' },
+    kind: 'service',
     category: 'childcare-education',
     organization: 'Las Vegas-Clark County Library District',
     ageRange: { min: 5, max: 18 },
@@ -205,6 +215,7 @@ export const sampleResources: SampleResource[] = [
       en: '$19.95 per person, under 1 free',
       es: '$19.95 por persona, menores de 1 año gratis',
     },
+    kind: 'place',
     category: 'museums-attractions',
     organization: 'Discovery Children’s Museum',
     locations: ['Discovery Children’s Museum'],
@@ -220,7 +231,9 @@ export const sampleResources: SampleResource[] = [
       en: 'A big park with a lake, a splash pad, and playgrounds for little kids and big kids.',
       es: 'Un parque grande con lago, área de chapoteo y juegos para niños pequeños y grandes.',
     },
-    schedule: { en: 'Daily, 6am to 11pm', es: 'Todos los días, de 6am a 11pm' },
+    splashPad: true,
+    hours: { en: 'Daily, 6am to 11pm', es: 'Todos los días, de 6am a 11pm' },
+    kind: 'place',
     category: 'parks-playgrounds',
     locations: ['Cornerstone Park'],
     ageRange: { min: 0, max: 18 },
@@ -230,6 +243,7 @@ export const sampleResources: SampleResource[] = [
     title: { en: 'Pavilion Center Pool Open Swim' },
     description: { en: 'An indoor pool with open swim for families.' },
     priceNote: { en: '$2 per child, $3 per adult' },
+    kind: 'place',
     category: 'sports-swim',
     locations: ['Pavilion Center Pool'],
     ageRange: { min: 0, max: 18 },
@@ -243,6 +257,7 @@ export const sampleResources: SampleResource[] = [
       es: 'Grabación de música, impresión 3D y materiales de arte para adolescentes.',
     },
     priceNote: { en: 'Small fee for 3D printing', es: 'Pequeño costo por impresión 3D' },
+    kind: 'place',
     category: 'music-arts',
     organization: 'Las Vegas-Clark County Library District',
     locations: ['Clark County Library'],
@@ -264,11 +279,11 @@ interface SampleEvent {
   location?: string
   /** An Organization name. */
   organization?: string
-  ageRange: Event['ageRange']
-  costTier: Event['costTier']
-  kind: Event['kind']
+  ageRange: Listing['ageRange']
+  costTier: Listing['costTier']
+  kind: NonNullable<Listing['eventKind']>
   registrationUrl?: string
-  overrides?: Event['overrides']
+  overrides?: Listing['overrides']
   /** Set for an Event the library calendar Collector brought in. */
   collected?: { sourceId: string; url: string }
   spanishBy?: SpanishBy
@@ -595,9 +610,10 @@ const spanishOf = ({
   description,
   priceNote,
   schedule,
-}: Pick<SampleResource, 'title' | 'description' | 'priceNote' | 'schedule'>) =>
+  hours,
+}: Pick<SampleResource, 'title' | 'description' | 'priceNote' | 'schedule' | 'hours'>) =>
   Object.fromEntries(
-    Object.entries({ title, description, priceNote, schedule }).flatMap(([field, text]) =>
+    Object.entries({ title, description, priceNote, schedule, hours }).flatMap(([field, text]) =>
       text?.es ? [[field, text.es]] : [],
     ),
   )
@@ -650,10 +666,26 @@ export const seedSample = async (payload: Payload): Promise<void> => {
     payload.find({ collection: 'organizations', pagination: false, depth: 0 }),
     payload.find({ collection: 'locations', pagination: false, depth: 0 }),
   ])
+  const splashPad = await payload.create({
+    collection: 'amenities',
+    data: { name: 'Splash pad', slug: 'splash-pad' },
+  })
+  await payload.update({
+    collection: 'amenities',
+    id: splashPad.id,
+    locale: 'es',
+    data: { name: 'Área de chapoteo' },
+  })
+  const parks = idOf(
+    categories,
+    (c) => c.slug === 'parks-playgrounds',
+    'Sample splash pad needs Parks & Playgrounds',
+  )
+  await payload.update({ collection: 'categories', id: parks, data: { amenities: [splashPad.id] } })
   for (const resource of sampleResources) {
     const title = resource.title.en
     const created = await payload.create({
-      collection: 'resources',
+      collection: 'listings',
       data: {
         title,
         // The slug field would generate the same; the generated types require it.
@@ -661,11 +693,23 @@ export const seedSample = async (payload: Payload): Promise<void> => {
         description: resource.description.en,
         priceNote: resource.priceNote?.en,
         schedule: resource.schedule?.en,
-        category: idOf(
-          categories,
-          ({ slug }) => slug === resource.category,
-          `Sample Resource ${title} needs the Category ${resource.category}`,
-        ),
+        hours: resource.hours?.en,
+        amenities: resource.splashPad
+          ? [
+              {
+                amenity: splashPad.id,
+                season: { startMonth: 5, startDay: 1, endMonth: 9, endDay: 30 },
+              },
+            ]
+          : undefined,
+        kind: resource.kind,
+        categories: [
+          idOf(
+            categories,
+            ({ slug }) => slug === resource.category,
+            `Sample Resource ${title} needs the Category ${resource.category}`,
+          ),
+        ],
         organization: resource.organization
           ? idOf(
               organizations,
@@ -680,7 +724,7 @@ export const seedSample = async (payload: Payload): Promise<void> => {
             `Sample Resource ${title} needs the Location ${location}`,
           ),
         ),
-        ageRange: resource.ageRange,
+        ageRange: fromYears(resource.ageRange),
         costTier: resource.costTier,
         website: resource.website,
         phone: resource.phone,
@@ -694,7 +738,7 @@ export const seedSample = async (payload: Payload): Promise<void> => {
     const spanish = spanishOf(resource)
     if (Object.keys(spanish).length > 0) {
       await payload.update({
-        collection: 'resources',
+        collection: 'listings',
         id: created.id,
         data: spanish,
         locale: 'es',
@@ -711,7 +755,7 @@ export const seedSample = async (payload: Payload): Promise<void> => {
     const title = event.title.en
     const date = daysAfter(today, event.day)
     const startsAt = lasVegasTime(date, event.time)
-    const data: Omit<RequiredDataFromCollectionSlug<'events'>, 'slug'> = {
+    const data: Omit<RequiredDataFromCollectionSlug<'listings'>, 'slug'> = {
       title,
       description: event.description.en,
       priceNote: event.priceNote?.en,
@@ -719,12 +763,14 @@ export const seedSample = async (payload: Payload): Promise<void> => {
       startsAt_tz: lasVegasTimeZone,
       endsAt: new Date(startsAt.getTime() + event.minutes * 60_000).toISOString(),
       endsAt_tz: lasVegasTimeZone,
-      location: event.location
-        ? idOf(
-            locations,
-            (l) => l.name === event.location,
-            `Sample Event ${title} needs the Location ${event.location}`,
-          )
+      locations: event.location
+        ? [
+            idOf(
+              locations,
+              (l) => l.name === event.location,
+              `Sample Event ${title} needs the Location ${event.location}`,
+            ),
+          ]
         : undefined,
       organization: event.organization
         ? idOf(
@@ -733,9 +779,10 @@ export const seedSample = async (payload: Payload): Promise<void> => {
             `Sample Event ${title} needs the Organization ${event.organization}`,
           )
         : undefined,
-      ageRange: event.ageRange,
+      ageRange: fromYears(event.ageRange),
       costTier: event.costTier,
-      kind: event.kind,
+      kind: 'event',
+      eventKind: event.kind,
       registrationUrl: event.registrationUrl,
       overrides: event.overrides,
       source: event.collected
@@ -744,16 +791,16 @@ export const seedSample = async (payload: Payload): Promise<void> => {
       _status: 'published',
     }
     const created = await payload.create({
-      collection: 'events',
+      collection: 'listings',
       // The slug field generates the slug, numbering repeats on the same day.
-      data: data as RequiredDataFromCollectionSlug<'events'>,
+      data: data as RequiredDataFromCollectionSlug<'listings'>,
       locale: 'en',
       context: skipAutomaticTranslationContext,
     })
     const spanish = spanishOf(event)
     if (Object.keys(spanish).length > 0) {
       await payload.update({
-        collection: 'events',
+        collection: 'listings',
         id: created.id,
         data: spanish,
         locale: 'es',

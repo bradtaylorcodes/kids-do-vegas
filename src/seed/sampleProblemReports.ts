@@ -4,7 +4,7 @@ import type { ProblemReport } from '../payload-types'
 
 type SampleProblemReport = Pick<ProblemReport, 'reason' | 'message' | 'status'> & {
   /** The Resource or Event the report is about, by its English title. */
-  listing: { relationTo: 'resources' | 'events'; title: string }
+  listing: { title: string }
   email?: string
 }
 
@@ -14,27 +14,27 @@ type SampleProblemReport = Pick<ProblemReport, 'reason' | 'message' | 'status'> 
  */
 export const sampleProblemReports: SampleProblemReport[] = [
   {
-    listing: { relationTo: 'resources', title: 'Pavilion Center Pool Open Swim' },
+    listing: { title: 'Pavilion Center Pool Open Swim' },
     reason: 'closed',
     message: 'The pool is closed for maintenance until next month.',
     email: 'parent@example.com',
     status: 'open',
   },
   {
-    listing: { relationTo: 'events', title: 'Family Lego Club' },
+    listing: { title: 'Family Lego Club' },
     reason: 'wrong-time',
     message: 'It starts at 4pm now, not 3:30.',
     status: 'open',
   },
   {
-    listing: { relationTo: 'resources', title: 'Discovery Children’s Museum' },
+    listing: { title: 'Discovery Children’s Museum' },
     reason: 'wrong-price',
     message: 'Admission went up to $20 for kids.',
     email: 'museum.fan@example.com',
     status: 'resolved',
   },
   {
-    listing: { relationTo: 'events', title: 'Puppet Show' },
+    listing: { title: 'Puppet Show' },
     reason: 'other',
     message: 'great show!!',
     status: 'dismissed',
@@ -45,7 +45,7 @@ export const sampleProblemReports: SampleProblemReport[] = [
 export const seedSampleProblemReports = async (payload: Payload): Promise<void> => {
   for (const { listing, ...report } of sampleProblemReports) {
     const { docs } = await payload.find({
-      collection: listing.relationTo,
+      collection: 'listings',
       where: { title: { equals: listing.title } },
       locale: 'en',
       depth: 0,
@@ -55,7 +55,7 @@ export const seedSampleProblemReports = async (payload: Payload): Promise<void> 
     if (!doc) throw new Error(`Sample Problem Report needs the Listing ${listing.title}`)
     await payload.create({
       collection: 'problem-reports',
-      data: { ...report, [listing.relationTo === 'resources' ? 'resource' : 'event']: doc.id },
+      data: { ...report, listing: doc.id },
     })
   }
   payload.logger.info(`Seeded ${sampleProblemReports.length} sample Problem Reports`)
