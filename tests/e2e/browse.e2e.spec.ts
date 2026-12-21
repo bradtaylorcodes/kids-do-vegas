@@ -7,7 +7,7 @@ test('a homepage search opens matching resources and a working detail link', asy
   await expect(page).toHaveURL(/\/search\?q=Cornerstone$/)
   await expect(page.getByRole('heading', { name: 'Winter Lights Walk' })).toBeVisible()
   await page.getByRole('heading', { name: 'Cornerstone Park' }).click()
-  await expect(page).toHaveURL(/\/resources\/cornerstone-park$/)
+  await expect(page).toHaveURL(/\/places\/cornerstone-park$/)
 })
 
 test('category tiles combine with filters and keep the selection across languages', async ({

@@ -59,3 +59,38 @@ export const getEvent = cachedRead(
   },
   { expiresHourly: true },
 )
+
+/** Match all Locations in one query so the limit applies across the whole Listing. */
+export const getEventsAtLocations = cachedRead(
+  ['listings', 'locations', 'areas'],
+  async (locationIds: number[], locale: Locale) => {
+    if (!locationIds.length) return []
+    const { docs } = await (
+      await payload()
+    ).find({
+      collection: 'listings',
+      locale,
+      depth: 1,
+      overrideAccess: false,
+      limit: 10,
+      sort: ['startsAt', 'id'],
+      where: {
+        kind: { equals: 'event' },
+        locations: { in: locationIds },
+        endsAt: { greater_than: new Date().toISOString() },
+      },
+    })
+    return docs.map((event) => ({
+      slug: event.slug,
+      title: event.title,
+      translationStatus: translationStatusOf(event.translationStatus),
+      startsAt: event.startsAt!,
+      endsAt: event.endsAt!,
+      location: locationOf(event.locations?.[0])?.name,
+      ageRange: event.ageRange,
+      free: event.costTier === 'free',
+    }))
+  },
+  { expiresHourly: true },
+)
+export type RelatedEvent = Awaited<ReturnType<typeof getEventsAtLocations>>[number]

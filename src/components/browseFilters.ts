@@ -1,4 +1,4 @@
-import type { EventSummary, ResourceSummary } from '@/data/browse'
+import type { EventSummary, DirectoryListing } from '@/data/browse'
 
 export const ageGroups = [
   { key: 'baby', min: 0, max: 1 },
@@ -25,7 +25,7 @@ export function readFilters(query: Query) {
 
 export type Filters = ReturnType<typeof readFilters>
 
-export function matches(listing: ResourceSummary | EventSummary, filters: Filters) {
+export function matches(listing: DirectoryListing | EventSummary, filters: Filters) {
   const { area, free, age, q } = filters
   if (
     'categories' in listing &&

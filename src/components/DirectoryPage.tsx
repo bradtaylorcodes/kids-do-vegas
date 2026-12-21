@@ -1,7 +1,7 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { redirect } from 'next/navigation'
 
-import { getAreas, getCategories, getResourceDirectory } from '@/data/browse'
+import { getAreas, getCategories, getDirectoryListings } from '@/data/browse'
 import { getPathname } from '@/i18n/navigation'
 import { BrowseControls } from './BrowseControls'
 import { AreaLinks, CategoryBand } from './BrowseSections'
@@ -23,10 +23,10 @@ export function directoryPage(path: Directory) {
     setRequestLocale(locale)
     const query = await searchParams
     const filters = readFilters(query)
-    const [areas, categories, resources, t] = await Promise.all([
+    const [areas, categories, directoryListings, t] = await Promise.all([
       getAreas(),
       getCategories(locale),
-      getResourceDirectory(locale),
+      getDirectoryListings(locale),
       getTranslations('Browse'),
     ])
     const category = categories.find((c) => c.slug === filters.category)
@@ -41,7 +41,7 @@ export function directoryPage(path: Directory) {
         }) + '#results',
       )
     }
-    const listings = resources.filter(
+    const listings = directoryListings.filter(
       (r) => inDirectory(r.directories, path) && matches(r, filters),
     )
     return (

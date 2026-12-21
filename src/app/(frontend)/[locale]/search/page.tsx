@@ -10,7 +10,7 @@ import {
   matches,
   readFilters,
 } from '@/components/browseFilters'
-import { upcomingEvents, getResourceDirectory, getAreas } from '@/data/browse'
+import { upcomingEvents, getDirectoryListings, getAreas } from '@/data/browse'
 import { Link } from '@/i18n/navigation'
 
 export const generateMetadata = sectionMetadata('/search')
@@ -18,9 +18,9 @@ export default async function SearchPage({ params, searchParams }: SectionProps)
   const { locale } = await params
   setRequestLocale(locale)
   const filters = readFilters(await searchParams)
-  const [events, resources, areas, t] = await Promise.all([
+  const [events, directoryListings, areas, t] = await Promise.all([
     upcomingEvents(locale),
-    getResourceDirectory(locale),
+    getDirectoryListings(locale),
     getAreas(),
     getTranslations('Browse'),
   ])
@@ -33,8 +33,8 @@ export default async function SearchPage({ params, searchParams }: SectionProps)
     ...directoryPaths.map((path) => ({
       path,
       title: t(directories[path].title),
-      listings: resources.filter(
-        (resource) => inDirectory(resource.directories, path) && matches(resource, filters),
+      listings: directoryListings.filter(
+        (listing) => inDirectory(listing.directories, path) && matches(listing, filters),
       ),
     })),
   ] as const

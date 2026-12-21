@@ -12,7 +12,7 @@ import { findOne } from '../helpers/records'
  * and puts back what it changed.
  */
 test.beforeEach(async ({ page, request }) => {
-  const response = await request.get('/resources/green-valley-library')
+  const response = await request.get('/places/green-valley-library')
   expect(
     response.headers()['x-nextjs-cache'],
     'Listing pages are not being cached, so revalidation can’t be tested. If `pnpm test:e2e` ' +
@@ -39,8 +39,8 @@ const editInAdmin = async (
   await expect(page.getByText('Updated successfully.')).toBeVisible()
 }
 
-/** Puts a field back through the REST API, as the signed-in Editor. */
-const restore = async (
+/** Updates a field through the REST API, as the signed-in Editor. */
+const updateField = async (
   page: Page,
   collection: CollectionSlug,
   id: number,
@@ -48,7 +48,7 @@ const restore = async (
   data: Record<string, string>,
 ) => {
   const response = await page.request.patch(`/api/${collection}/${id}?locale=${locale}`, { data })
-  expect(response.ok(), `restoring ${collection} ${id}`).toBe(true)
+  expect(response.ok(), `updating ${collection} ${id}`).toBe(true)
 }
 
 /** Visits a page and returns its main content. */
@@ -58,13 +58,13 @@ const visit = async (page: Page, path: string) => {
   return page.getByRole('main')
 }
 
-test('editing a Resource’s Spanish refreshes its Spanish page and keeps its English one', async ({
+test('editing a Service’s Spanish refreshes its Spanish page and keeps its English one', async ({
   page,
 }) => {
-  // An Edited Resource, so changing its Spanish leaves its Translation Status as it was.
+  // An Edited Service, so changing its Spanish leaves its Translation Status as it was.
   const { id } = await findOne(page.request, 'listings', 'title', 'Free Grocery Distribution')
-  const spanishPage = '/es/recursos/free-grocery-distribution'
-  const englishPage = '/resources/free-grocery-distribution'
+  const spanishPage = '/es/servicios/free-grocery-distribution'
+  const englishPage = '/services/free-grocery-distribution'
   const original = 'Alimentos gratuitos para familias, sin necesidad de registrarse.'
   const english = 'Free groceries for families, no sign-up needed.'
   const edited = `Alimentos gratuitos para familias, cada mes ${Date.now()}.`
@@ -79,7 +79,7 @@ test('editing a Resource’s Spanish refreshes its Spanish page and keeps its En
     await expect(englishMain).toContainText(english)
     await expect(englishMain).not.toContainText(edited)
   } finally {
-    await restore(page, 'listings', id, 'es', { description: original })
+    await updateField(page, 'listings', id, 'es', { description: original })
   }
   await expect(await visit(page, spanishPage)).toContainText(original)
 })
@@ -96,22 +96,22 @@ test('renaming a Location refreshes an Event at it', async ({ page }) => {
 
     await expect(await visit(page, eventPage)).toContainText(`${renamed}, East`)
   } finally {
-    await restore(page, 'locations', id, 'en', { name: 'Clark County Library' })
+    await updateField(page, 'locations', id, 'en', { name: 'Clark County Library' })
   }
 })
 
-test('renaming a Category refreshes a Resource in it', async ({ page }) => {
+test('renaming a Category refreshes a Place in it', async ({ page }) => {
   const { id } = await findOne(page.request, 'categories', 'slug', 'music-arts')
-  const resourcePage = '/resources/teen-makerspace'
+  const placePage = '/places/teen-makerspace'
   const renamed = `Music, Arts & Crafts ${Date.now()}`
-  await expect(await visit(page, resourcePage)).toContainText('Music & Arts')
+  await expect(await visit(page, placePage)).toContainText('Music & Arts')
 
   try {
     await editInAdmin(page, 'categories', id, 'en', 'name', renamed)
 
-    await expect(await visit(page, resourcePage)).toContainText(renamed)
+    await expect(await visit(page, placePage)).toContainText(renamed)
   } finally {
-    await restore(page, 'categories', id, 'en', { name: 'Music & Arts' })
+    await updateField(page, 'categories', id, 'en', { name: 'Music & Arts' })
   }
 })
 
@@ -131,7 +131,7 @@ test('renaming an Area refreshes an Event through its Location', async ({ page }
       `Discovery Children’s Museum, ${renamed}`,
     )
   } finally {
-    await restore(page, 'areas', id, 'en', { name: 'Downtown/Central' })
+    await updateField(page, 'areas', id, 'en', { name: 'Downtown/Central' })
   }
 })
 
@@ -144,10 +144,34 @@ test('changing a Category moves its Listings between cached Directories', async 
   await check('/things-to-do', 1)
   await check('/resources', 0)
   try {
-    await restore(page, 'categories', id, 'en', { directories: 'family' })
+    await updateField(page, 'categories', id, 'en', { directories: 'family' })
     await check('/things-to-do', 0)
     await check('/resources', 1)
   } finally {
-    await restore(page, 'categories', id, 'en', { directories: 'outings' })
+    await updateField(page, 'categories', id, 'en', { directories: 'outings' })
   }
 })
+
+for (const [collection, field, original, path] of [
+  [
+    'locations',
+    'address',
+    '2797 N Green Valley Pkwy, Henderson, NV 89014',
+    '/places/green-valley-library',
+  ],
+  ['organizations', 'name', 'Henderson Libraries', '/places/green-valley-library'],
+  ['amenities', 'name', 'Splash pad', '/places/cornerstone-park'],
+  ['listings', 'title', 'Toddler Storytime', '/places/boulder-city-library'],
+] as const) {
+  test('editing ' + collection + ' refreshes a cached Place', async ({ page }) => {
+    const { id } = await findOne(page.request, collection, field, original)
+    await expect(await visit(page, path)).toContainText(original)
+    const updated = original + ' ' + Date.now()
+    try {
+      await updateField(page, collection, id, 'en', { [field]: updated })
+      await expect(await visit(page, path)).toContainText(updated)
+    } finally {
+      await updateField(page, collection, id, 'en', { [field]: original })
+    }
+  })
+}
