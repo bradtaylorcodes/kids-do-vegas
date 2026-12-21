@@ -173,8 +173,16 @@ export const directoryPaths = Object.keys(directories) as Directory[]
 export const isDirectory = (path: string): path is Directory => path in directories
 export type BrowsePath = Directory | '/' | '/events' | '/search'
 
+/**
+ * A link to a filtered view. It leaves out `match` when it changes nothing, so the default
+ * and the form's always-checked radio share one URL.
+ */
 export function browseLink(pathname: BrowsePath, filters: Partial<Filters>, page = 1) {
-  const query = Object.fromEntries(Object.entries(filters).filter(([, value]) => value?.length))
+  const { match, ...rest } = filters
+  const matters = match && match !== defaultMatch(pathname) && (filters.age?.length ?? 0) > 1
+  const query = Object.fromEntries(
+    Object.entries(matters ? { ...rest, match } : rest).filter(([, value]) => value?.length),
+  )
   return {
     pathname,
     query: page > 1 ? { ...query, page: String(page) } : query,

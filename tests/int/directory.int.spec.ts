@@ -1,7 +1,12 @@
 import type { Payload } from 'payload'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
-import { readFilters, type Directory, type Query } from '../../src/components/browseFilters'
+import {
+  browseLink,
+  readFilters,
+  type Directory,
+  type Query,
+} from '../../src/components/browseFilters'
 import { directoryPageSize, searchDirectory } from '../../src/data/directory'
 import { fromYears } from '../../src/fields/ages'
 import type { Amenity, Area, Category, Listing, Location } from '../../src/payload-types'
@@ -180,6 +185,21 @@ describe('ages', () => {
     expect(await titles('/resources', 'age=3&age=9&match=all')).toEqual([])
     expect(await titles('/things-to-do', 'age=9')).toEqual(['Outing'])
     expect(await titles('/resources', 'age=3')).toEqual([])
+  })
+})
+
+describe('links to filtered views', () => {
+  it('leave out the age match unless it changes the results', () => {
+    const query = (path: Directory, filters: Query) => browseLink(path, readFilters(filters)).query
+    expect(query('/things-to-do', { category: 'parks', match: 'all' })).toEqual({
+      category: 'parks',
+    })
+    expect(query('/things-to-do', { age: '3', match: 'any' })).toEqual({ age: ['3'] })
+    expect(query('/resources', { age: ['3', '9'], match: 'any' })).toEqual({ age: ['3', '9'] })
+    expect(query('/resources', { age: ['3', '9'], match: 'all' })).toEqual({
+      age: ['3', '9'],
+      match: 'all',
+    })
   })
 })
 

@@ -129,7 +129,7 @@
     "all": "Todas las fechas",
     "allThingsToDo": "Ver todos los lugares",
     "results": "Resultados de búsqueda",
-    "thingsToDoCount": "{count, plural, one {# lugar} other {# lugares}}",
+    "thingsToDoCount": "{count, plural, one {# plan} other {# planes}}",
     "quickFree": "Planes gratis",
     "quickParks": "Parques y juegos",
     "quickLibraries": "Bibliotecas",
