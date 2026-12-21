@@ -28,20 +28,11 @@ export const Locations: CollectionConfig = {
   hooks: {
     ...revalidatePublicPages(),
     beforeDelete: [
-      // Removing a Resource's only Location would quietly make it Valley-wide, so the Editor
-      // decides what each Resource becomes first. Postgres refuses this too.
       refuseDeleteWhileUsed({
-        by: 'resources',
+        by: 'listings',
         field: 'locations',
         message: (count) =>
-          `${countOf(count, 'Resource')} ${count === 1 ? 'is' : 'are'} at this Location. Remove it from ${count === 1 ? 'that Resource' : 'them'} before deleting it.`,
-      }),
-      // Likewise for an Event, which would otherwise quietly become Valley-wide.
-      refuseDeleteWhileUsed({
-        by: 'events',
-        field: 'location',
-        message: (count) =>
-          `${countOf(count, 'Event')} ${count === 1 ? 'is' : 'are'} at this Location. Move ${count === 1 ? 'it' : 'them'} before deleting it.`,
+          `This Location has ${countOf(count, 'Listing')}. Move them before deleting it.`,
       }),
     ],
   },
