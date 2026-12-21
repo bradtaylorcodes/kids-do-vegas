@@ -45,7 +45,7 @@ const restore = async (
   collection: CollectionSlug,
   id: number,
   locale: 'en' | 'es',
-  data: Record<string, string>,
+  data: Record<string, string | number>,
 ) => {
   const response = await page.request.patch(`/api/${collection}/${id}?locale=${locale}`, { data })
   expect(response.ok(), `restoring ${collection} ${id}`).toBe(true)
@@ -149,5 +149,39 @@ test('changing a Category moves its Listings between cached Directories', async 
     await check('/resources', 1)
   } finally {
     await restore(page, 'categories', id, 'en', { directories: 'outings' })
+  }
+})
+
+test('editing a Listing, its Location or its Area refreshes the cached Directory', async ({
+  page,
+}) => {
+  const listing = await findOne(page.request, 'listings', 'title', 'Boulder City Library')
+  const location = await findOne(page.request, 'locations', 'name', 'Boulder City Library')
+  const area = await findOne(page.request, 'areas', 'slug', 'boulder-city')
+  const henderson = await findOne(page.request, 'areas', 'slug', 'henderson')
+  const directory = '/things-to-do?category=libraries'
+  const card = async () =>
+    (await visit(page, directory))
+      .getByRole('article')
+      .filter({ has: page.getByRole('heading', { name: /^Boulder City Library/ }) })
+  await expect(await card()).toContainText('Boulder City')
+  const stamp = Date.now()
+
+  try {
+    await editInAdmin(page, 'listings', listing.id, 'en', 'title', `Boulder City Library ${stamp}`)
+    await expect(await card()).toContainText(`Boulder City Library ${stamp}`)
+
+    await editInAdmin(page, 'areas', area.id, 'en', 'name', `Boulder ${stamp}`)
+    await expect(await card()).toContainText(`Boulder ${stamp}`)
+
+    // Moving the Location to Henderson moves the Listing into that Area's results.
+    const filtered = '/things-to-do?category=libraries&area=henderson'
+    await expect((await visit(page, filtered)).getByRole('article')).toHaveCount(1)
+    await restore(page, 'locations', location.id, 'en', { area: henderson.id })
+    await expect((await visit(page, filtered)).getByRole('article')).toHaveCount(2)
+  } finally {
+    await restore(page, 'locations', location.id, 'en', { area: area.id })
+    await restore(page, 'areas', area.id, 'en', { name: 'Boulder City' })
+    await restore(page, 'listings', listing.id, 'en', { title: 'Boulder City Library' })
   }
 })

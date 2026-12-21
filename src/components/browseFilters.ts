@@ -1,23 +1,59 @@
 import type { EventSummary, ResourceSummary } from '@/data/browse'
+import { dateInLasVegas } from '@/fields/lasVegasTime'
 
+/** Age Groups as ranges of whole months, matched by overlap with a Listing's range. */
 export const ageGroups = [
-  { key: 'baby', min: 0, max: 1 },
-  { key: 'toddler', min: 1, max: 3 },
-  { key: 'preschool', min: 3, max: 5 },
-  { key: 'elementary', min: 5, max: 10 },
-  { key: 'tween', min: 10, max: 13 },
-  { key: 'teen', min: 13, max: 18 },
+  { key: 'baby', min: 0, max: 11 },
+  { key: 'toddler', min: 12, max: 35 },
+  { key: 'preschool', min: 36, max: 59 },
+  { key: 'elementary', min: 60, max: 119 },
+  { key: 'tween', min: 120, max: 155 },
+  { key: 'teen', min: 156, max: 227 },
 ] as const
+
+/** Exact ages a visitor can pick, in years. Each covers the year up to the next birthday. */
+export const exactAges = Array.from({ length: 19 }, (_, years) => String(years))
+
+/** An Age Group key or an exact age, as months. */
+export function ageMonths(age: string) {
+  const group = ageGroups.find(({ key }) => key === age)
+  if (group) return group
+  const years = Number(age)
+  return { min: years * 12, max: years * 12 + 11 }
+}
+
+/** An Age Group, or an exact age in years, as the age filter names it. */
+export const ageLabel = (
+  t: (
+    key: 'underOne' | 'exactAge' | (typeof ageGroups)[number]['key'],
+    values?: { age: number },
+  ) => string,
+  age: string,
+) => {
+  if (!/^\d+$/.test(age)) return t(age as (typeof ageGroups)[number]['key'])
+  return age === '0' ? t('underOne') : t('exactAge', { age: Number(age) })
+}
 
 export type Query = Record<string, string | string[] | undefined>
 
 export function readFilters(query: Query) {
   const first = (key: string) => [query[key]].flat()[0]?.trim() ?? ''
+  const all = (key: string) => [query[key]].flat().flatMap((value) => value?.trim() || [])
+  const ages = all('age')
+  const match = first('match')
+  const date = first('date')
   return {
     q: first('q'),
     category: first('category'),
     area: first('area'),
-    age: ageGroups.filter(({ key }) => [query.age].flat().includes(key)).map(({ key }) => key),
+    // Age Groups first, then exact ages youngest first, each once.
+    age: [
+      ...ageGroups.filter(({ key }) => ages.includes(key)).map(({ key }) => key as string),
+      ...exactAges.filter((years) => ages.includes(years)),
+    ],
+    match: (match === 'all' || match === 'any' ? match : '') as 'all' | 'any' | '',
+    amenity: [...new Set(all('amenity'))],
+    date: /^\d{4}-\d{2}-\d{2}$/.test(date) && !isNaN(Date.parse(date)) ? date : '',
     free: first('free') === '1' ? '1' : '',
     day: first('day'),
   }
@@ -25,12 +61,46 @@ export function readFilters(query: Query) {
 
 export type Filters = ReturnType<typeof readFilters>
 
-export function matches(listing: ResourceSummary | EventSummary, filters: Filters) {
-  const { area, free, age, q } = filters
+/**
+ * Whether several ages must all fit a Listing or any one is enough. Parents planning an
+ * outing need something for every child, while family support may be for one (ADR 0005).
+ */
+export const defaultMatch = (path: BrowsePath): 'all' | 'any' =>
+  path === '/resources' ? 'any' : 'all'
+
+type Season = ResourceSummary['season']
+
+/** Whether a `YYYY-MM-DD` date falls in an annual season. Null is year-round. */
+export function inSeason(season: Season, date: string) {
+  if (!season) return true
+  const day = (month: number, date: number) => month * 100 + date
+  const [, month, date_] = date.split('-').map(Number)
+  const today = day(month, date_)
+  const start = day(season.startMonth, season.startDay)
+  const end = day(season.endMonth, season.endDay)
+  // A season that spans New Year ends before it starts.
+  return start <= end ? today >= start && today <= end : today >= start || today <= end
+}
+
+/** Whether a Listing is open or on, as far as seasons and Event dates tell, on a date. */
+function onDate(listing: Listing, date: string) {
+  if ('startsAt' in listing)
+    return dateInLasVegas(listing.startsAt) <= date && dateInLasVegas(listing.endsAt) >= date
+  return inSeason(listing.season, date)
+}
+
+type Listing = ResourceSummary | EventSummary
+
+export function matches(listing: Listing, filters: Filters, path: BrowsePath = '/search') {
+  const { area, free, age, q, date } = filters
+  // Daily hours are only shown, never matched: they can't promise a place is open.
+  if (date && !onDate(listing, date)) return false
+  // An Amenity out of season on the date doesn't count, but the Listing still can.
+  const amenities = listing.amenities.filter((a) => !date || inSeason(a.season, date))
+  if (filters.amenity.some((slug) => !amenities.some((a) => a.slug === slug))) return false
   if (
-    'categories' in listing &&
     filters.category &&
-    !listing.categories.some((c) => c.slug === filters.category)
+    !listing.categories.some((c) => c.slug === filters.category || c.parent === filters.category)
   )
     return false
   if (q) {
@@ -39,7 +109,8 @@ export function matches(listing: ResourceSummary | EventSummary, filters: Filter
         listing.title,
         listing.description,
         listing.organization,
-        'categories' in listing ? listing.categories.map((c) => c.name).join(' ') : '',
+        ...listing.categories.map((c) => c.name),
+        ...amenities.map((a) => a.name),
         ...listing.locations.flatMap((location) => [location.name, location.area]),
       ].join(' '),
     )
@@ -53,11 +124,12 @@ export function matches(listing: ResourceSummary | EventSummary, filters: Filter
   if (free && !listing.free) return false
   if (area && listing.locations.length && !listing.locations.some((l) => l.areaSlug === area))
     return false
-  const { min, max } = listing.ageRange
-  return (
-    !age.length ||
-    ageGroups.some((group) => age.includes(group.key) && min <= group.max && max >= group.min)
-  )
+  if (!age.length) return true
+  const fits = (selected: string) => {
+    const { min, max } = ageMonths(selected)
+    return listing.ageMonths.min <= max && listing.ageMonths.max >= min
+  }
+  return (filters.match || defaultMatch(path)) === 'all' ? age.every(fits) : age.some(fits)
 }
 
 // Match common activity names even when the Listing uses a different form.
@@ -112,4 +184,11 @@ export function browseLink(pathname: BrowsePath, filters: Partial<Filters>, page
 
 export function inDirectory(value: string | null | undefined, path: Directory) {
   return value === 'both' || value === directories[path].membership
+}
+
+/** One page of results, with the page number kept in range. */
+export function paginate<T>(items: T[], page: number, size: number) {
+  const pages = Math.max(1, Math.ceil(items.length / size))
+  const current = Math.min(pages, Math.max(1, Math.floor(page) || 1))
+  return { items: items.slice((current - 1) * size, current * size), page: current, pages }
 }

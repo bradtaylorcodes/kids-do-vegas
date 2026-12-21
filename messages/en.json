@@ -40,7 +40,8 @@
   },
   "ResourcesPage": {
     "title": "Family Resources",
-    "description": "Find childcare, education, health care and family assistance in Las Vegas."
+    "description": "Find childcare, education, health care and family assistance in Las Vegas.",
+    "titlePage": "Family Resources – Page {page}"
   },
   "EventsPage": {
     "title": "Events",
@@ -121,11 +122,22 @@
     "relatedResources": "More at this location",
     "noResults": "No matches. Try a park, an event or a neighborhood.",
     "allMatches": "View all {count} results",
-    "quickStories": "Storytimes"
+    "quickStories": "Storytimes",
+    "ageGroups": "Age groups",
+    "exactAges": "Exact ages",
+    "underOne": "Under 1",
+    "exactAge": "Age {age}",
+    "matchLegend": "With more than one age",
+    "matchAll": "Fits every child",
+    "matchAny": "Fits any child",
+    "date": "Visiting on",
+    "onDate": "On {date}",
+    "amenities": "Features"
   },
   "ThingsToDoPage": {
     "title": "Things to Do",
-    "description": "Explore parks, libraries, museums and more places to go with kids in Las Vegas."
+    "description": "Explore parks, libraries, museums and more places to go with kids in Las Vegas.",
+    "titlePage": "Things to Do – Page {page}"
   },
   "SearchPage": {
     "title": "Search",

@@ -8,8 +8,6 @@ import type { Query } from './browseFilters'
 export type SectionProps = { params: Promise<{ locale: Locale }>; searchParams: Promise<Query> }
 
 const sections = {
-  '/things-to-do': 'ThingsToDoPage',
-  '/resources': 'ResourcesPage',
   '/search': 'SearchPage',
   '/events': 'EventsPage',
   '/areas': 'AreasPage',

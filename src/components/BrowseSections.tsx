@@ -51,7 +51,12 @@ export async function CategoryBand({
         </div>
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3.5">
           {categories
-            .filter((c) => inDirectory(c.directories, path))
+            .filter(
+              // Parents stand for their children, unless the parent is in the other Directory.
+              (c) =>
+                inDirectory(c.directories, path) &&
+                !categories.some((p) => p.slug === c.parent && inDirectory(p.directories, path)),
+            )
             .map((category) => (
               <Link
                 key={category.slug}

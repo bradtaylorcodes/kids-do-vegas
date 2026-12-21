@@ -1,5 +1,4 @@
-import { directoryPage } from '@/components/DirectoryPage'
-import { sectionMetadata } from '@/components/sectionMetadata'
+import { directoryMetadata, directoryPage } from '@/components/DirectoryPage'
 
-export const generateMetadata = sectionMetadata('/things-to-do')
+export const generateMetadata = directoryMetadata('/things-to-do')
 export default directoryPage('/things-to-do')

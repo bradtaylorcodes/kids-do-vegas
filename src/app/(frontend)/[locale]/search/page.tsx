@@ -28,13 +28,13 @@ export default async function SearchPage({ params, searchParams }: SectionProps)
     {
       path: '/events',
       title: t('events'),
-      listings: events.filter((event) => matches(event, filters)),
+      listings: events.filter((event) => matches(event, filters, '/events')),
     },
     ...directoryPaths.map((path) => ({
       path,
       title: t(directories[path].title),
       listings: resources.filter(
-        (resource) => inDirectory(resource.directories, path) && matches(resource, filters),
+        (resource) => inDirectory(resource.directories, path) && matches(resource, filters, path),
       ),
     })),
   ] as const
@@ -57,7 +57,7 @@ export default async function SearchPage({ params, searchParams }: SectionProps)
                   </Link>
                 )}
               </div>
-              <ListingGrid path={path} listings={listings.slice(0, 4)} filters={filters} page={1} />
+              <ListingGrid path={path} listings={listings.slice(0, 4)} filters={filters} />
             </section>
           ),
       )}

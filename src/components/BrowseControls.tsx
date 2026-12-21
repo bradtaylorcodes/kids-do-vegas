@@ -5,12 +5,25 @@ import { getPathname, Link } from '@/i18n/navigation'
 
 import { AgePicker } from './AgePicker'
 import {
+  ageLabel,
   browseLink,
+  defaultMatch,
   directories,
   isDirectory,
   type BrowsePath,
   type Filters,
 } from './browseFilters'
+
+/** Parents in order, each followed by its children. */
+function nested(categories: CategorySummary[]) {
+  const isTop = (c: CategorySummary) => !categories.some((p) => p.slug === c.parent)
+  return categories
+    .filter(isTop)
+    .flatMap((top) => [
+      { ...top, child: false },
+      ...categories.filter((c) => c.parent === top.slug).map((c) => ({ ...c, child: true })),
+    ])
+}
 
 export async function SearchBox({
   value = '',
@@ -56,18 +69,23 @@ export async function BrowseControls({
   path,
   areas,
   categories,
+  amenities = [],
   filters,
 }: {
   path: BrowsePath
   areas: AreaSummary[]
   categories?: CategorySummary[]
+  amenities?: { slug: string; name: string }[]
   filters: Filters
 }) {
   const t = await getTranslations('Browse')
   const action =
     getPathname({ locale: await getLocale(), href: path }) +
     (path === '/' || path === '/events' ? '#events' : '#results')
-  const options = (key: 'area' | 'category', items: AreaSummary[] | CategorySummary[]) => (
+  const options = (
+    key: 'area' | 'category',
+    items: { slug: string; name: string; child?: boolean }[],
+  ) => (
     <label className="min-w-0 text-label font-heavy">
       {t(key)}
       <select
@@ -78,7 +96,7 @@ export async function BrowseControls({
         <option value="">{key === 'area' ? t('anyArea') : t('anyCategory')}</option>
         {items.map((item) => (
           <option key={item.slug} value={item.slug}>
-            {item.name}
+            {item.child ? `— ${item.name}` : item.name}
           </option>
         ))}
       </select>
@@ -89,9 +107,24 @@ export async function BrowseControls({
     { label: categories?.find((c) => c.slug === filters.category)?.name, change: { category: '' } },
     { label: areas.find((a) => a.slug === filters.area)?.name, change: { area: '' } },
     ...filters.age.map((age) => ({
-      label: t(age),
+      label: ageLabel(t, age),
       change: { age: filters.age.filter((a) => a !== age) },
     })),
+    ...filters.amenity.map((slug) => ({
+      label: amenities.find((a) => a.slug === slug)?.name,
+      change: { amenity: filters.amenity.filter((a) => a !== slug) },
+    })),
+    {
+      label:
+        filters.date &&
+        t('onDate', {
+          date: new Intl.DateTimeFormat(await getLocale(), {
+            dateStyle: 'medium',
+            timeZone: 'UTC',
+          }).format(new Date(filters.date)),
+        }),
+      change: { date: '' },
+    },
     { label: filters.free && t('freeOnly'), change: { free: '' } },
   ].filter((item) => item.label)
   return (
@@ -102,9 +135,13 @@ export async function BrowseControls({
         <div
           className={`grid grid-cols-2 items-end gap-3 ${categories ? 'lg:grid-cols-[1.3fr_1fr_1fr_auto_auto]' : 'md:grid-cols-[1fr_1fr_auto_auto]'}`}
         >
-          {categories && options('category', categories)}
+          {categories && options('category', nested(categories))}
           {options('area', areas)}
-          <AgePicker initial={filters.age} directory={!!categories} />
+          <AgePicker
+            initial={filters.age}
+            match={filters.match || defaultMatch(path)}
+            directory={!!categories}
+          />
           <label className="chip min-h-12 cursor-pointer bg-white px-2 has-checked:bg-ink has-checked:text-paper sm:px-5">
             <input
               type="checkbox"
@@ -121,6 +158,39 @@ export async function BrowseControls({
             {t('apply')}
           </button>
         </div>
+        {categories && (
+          <div className="flex flex-wrap items-end gap-3">
+            <label className="text-label font-heavy">
+              {t('date')}
+              <input
+                type="date"
+                name="date"
+                defaultValue={filters.date}
+                className="mt-1 block min-h-12 rounded-field border-2 border-ink bg-white px-2 text-base"
+              />
+            </label>
+            {amenities.length > 0 && (
+              <fieldset className="flex flex-wrap items-center gap-2">
+                <legend className="mb-1 text-label font-heavy">{t('amenities')}</legend>
+                {amenities.map((amenity) => (
+                  <label
+                    key={amenity.slug}
+                    className="chip min-h-12 cursor-pointer bg-white has-checked:bg-ink has-checked:text-paper"
+                  >
+                    <input
+                      type="checkbox"
+                      name="amenity"
+                      value={amenity.slug}
+                      defaultChecked={filters.amenity.includes(amenity.slug)}
+                      className="size-4 accent-ink"
+                    />
+                    {amenity.name}
+                  </label>
+                ))}
+              </fieldset>
+            )}
+          </div>
+        )}
       </form>
       {active.length > 0 && (
         <div className="mt-4 flex flex-wrap items-center gap-2">

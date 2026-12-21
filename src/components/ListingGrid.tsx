@@ -66,23 +66,24 @@ function CardArt({ listing, locale }: { listing: Listing; locale: string }) {
   )
 }
 
+/** One page of Listings, with links to the other pages when there are several. */
 export async function ListingGrid({
   listings,
   filters,
-  page,
+  page = 1,
+  pages = 1,
   path,
 }: {
   listings: Listing[]
   filters: Filters
-  page: number
+  page?: number
+  pages?: number
   path: BrowsePath
 }) {
   const locale = await getLocale()
   const t = await getTranslations('Browse')
   const details = await getTranslations('ListingPage')
   const time = new Intl.DateTimeFormat(locale, { timeZone: lasVegasTimeZone, timeStyle: 'short' })
-  const pages = Math.ceil(listings.length / 8)
-  const current = Math.min(pages, Math.max(1, Math.floor(page) || 1))
   if (!listings.length)
     return (
       <div className="space-y-4 py-8 text-center">
@@ -96,7 +97,7 @@ export async function ListingGrid({
   return (
     <>
       <div className="mt-5 grid grid-cols-2 gap-x-2.5 gap-y-4.5 sm:gap-x-4.5 sm:gap-y-6 md:grid-cols-3 lg:grid-cols-4">
-        {listings.slice((current - 1) * 8, current * 8).map((listing) => {
+        {listings.map((listing) => {
           const event = 'startsAt' in listing
           const {
             locations,
@@ -166,7 +167,7 @@ export async function ListingGrid({
             <Link
               key={i}
               className="chip w-12 bg-white aria-[current=page]:bg-ink aria-[current=page]:text-paper"
-              aria-current={current === i + 1 ? 'page' : undefined}
+              aria-current={page === i + 1 ? 'page' : undefined}
               href={browseLink(path, filters, i + 1)}
             >
               {i + 1}

@@ -1,5 +1,10 @@
 import { getLocale, getTranslations } from 'next-intl/server'
-import { upcomingEvents, getResourceDirectory } from '@/data/browse'
+import {
+  upcomingEvents,
+  getResourceDirectory,
+  type EventSummary,
+  type ResourceSummary,
+} from '@/data/browse'
 import type { LocationView } from '@/data/relations'
 import { lasVegasTimeRange } from '@/fields/lasVegasTime'
 import { Link } from '@/i18n/navigation'
@@ -15,7 +20,7 @@ export async function AtLocation({
   if (!locations.length) return null
   const locale = await getLocale()
   const t = await getTranslations('Browse')
-  const listings =
+  const listings: (ResourceSummary | EventSummary)[] =
     show === 'events' ? await upcomingEvents(locale) : await getResourceDirectory(locale)
   const related = listings.filter((listing) =>
     listing.locations.some((l) => locations.some((location) => location.id === l.id)),
