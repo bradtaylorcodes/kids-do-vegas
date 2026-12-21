@@ -1,6 +1,6 @@
 import { dateInLasVegas, lasVegasTime } from '@/fields/lasVegasTime'
 import type { Locale } from '@/i18n/routing'
-import type { Event, Location, Resource } from '@/payload-types'
+import type { Listing, Location } from '@/payload-types'
 
 import { cachedRead } from './cachedRead'
 import { categoryOf, organizationNameOf, payload, translationStatusOf } from './relations'
@@ -23,16 +23,19 @@ export const getCategories = cachedRead(['categories'], async (locale: Locale) =
     depth: 0,
     overrideAccess: false,
   })
-  return docs.map(({ slug, name }) => ({ slug, name }))
+  return docs.map(({ slug, name, directories }) => ({ slug, name, directories }))
 })
 
-function summary(listing: Event | Resource, locations: (number | Location)[]) {
+function summary(listing: Listing, locations: (number | Location)[]) {
   return {
     title: listing.title,
     description: listing.description,
     organization: organizationNameOf(listing.organization),
     slug: listing.slug,
-    ageRange: listing.ageRange,
+    ageRange: {
+      min: Math.floor(listing.ageRange.min / 12),
+      max: Math.floor(listing.ageRange.max / 12),
+    },
     free: listing.costTier === 'free',
     priceNote: listing.priceNote,
     translationStatus: translationStatusOf(listing.translationStatus),
@@ -45,15 +48,24 @@ function summary(listing: Event | Resource, locations: (number | Location)[]) {
 }
 
 export const getResourceDirectory = cachedRead(
-  ['resources', 'categories', 'locations', 'areas', 'organizations'],
+  ['listings', 'categories', 'locations', 'areas', 'organizations'],
   async (locale: Locale) => {
     const { docs } = await (
       await payload()
-    ).find({ collection: 'resources', locale, depth: 2, pagination: false, overrideAccess: false })
+    ).find({
+      collection: 'listings',
+      where: { kind: { not_equals: 'event' } },
+      locale,
+      depth: 2,
+      pagination: false,
+      overrideAccess: false,
+    })
     return docs
       .map((resource) => ({
         ...summary(resource, resource.locations ?? []),
-        category: categoryOf(resource.category),
+        directories: resource.directories,
+        categories: (resource.categories ?? []).flatMap((c) => categoryOf(c) ?? []),
+        category: categoryOf(resource.categories?.[0]),
       }))
       .sort((a, b) => a.title.localeCompare(b.title, locale))
   },
@@ -61,26 +73,31 @@ export const getResourceDirectory = cachedRead(
 
 // Cache by the local calendar window, not by the instant someone opened the page.
 export const getEventsBetween = cachedRead(
-  ['events', 'locations', 'areas', 'organizations'],
+  ['listings', 'categories', 'locations', 'areas', 'organizations'],
   async (locale: Locale, start: string, end?: string) => {
     const { docs } = await (
       await payload()
     ).find({
-      collection: 'events',
+      collection: 'listings',
       locale,
       depth: 2,
       pagination: false,
       overrideAccess: false,
       sort: ['startsAt', 'id'],
-      where: { endsAt: { greater_than: start }, ...(end ? { startsAt: { less_than: end } } : {}) },
+      where: {
+        kind: { equals: 'event' },
+        endsAt: { greater_than: start },
+        ...(end ? { startsAt: { less_than: end } } : {}),
+      },
     })
     return docs.map((event) => ({
-      ...summary(event, event.location ? [event.location] : []),
-      startsAt: event.startsAt,
-      endsAt: event.endsAt,
+      ...summary(event, event.locations ?? []),
+      startsAt: event.startsAt!,
+      endsAt: event.endsAt!,
       id: event.id,
     }))
   },
+  true,
 )
 
 export type AreaSummary = Awaited<ReturnType<typeof getAreas>>[number]

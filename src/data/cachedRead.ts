@@ -2,8 +2,8 @@ import { unstable_cache } from 'next/cache'
 
 /** The collections public pages show. Each has the `revalidatePublicPages` hook. */
 export const publicCollections = [
-  'resources',
-  'events',
+  'listings',
+  'amenities',
   'areas',
   'categories',
   'locations',
@@ -40,10 +40,11 @@ const noCacheOutsideRequest = (error: unknown) =>
 export function cachedRead<Args extends unknown[], Result>(
   collections: [PublicCollection, ...PublicCollection[]],
   read: (...args: Args) => Promise<Result>,
+  expiresHourly = false,
 ): (...args: Args) => Promise<Result> {
   const cached = unstable_cache(read, [deploymentId(), ...collections], {
     tags: [...collections],
-    revalidate: collections.includes('events') ? eventSeconds : false,
+    revalidate: expiresHourly ? eventSeconds : false,
   })
 
   return async (...args) => {

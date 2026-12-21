@@ -29,13 +29,13 @@ export interface EventView {
  * drafts and Hidden Events never come back. Ended Events still do.
  */
 export const getEvent = cachedRead(
-  ['events', 'locations', 'areas', 'organizations'],
+  ['listings', 'categories', 'locations', 'areas', 'organizations'],
   async (slug: string, locale: Locale): Promise<EventView | null> => {
     const { docs } = await (
       await payload()
     ).find({
-      collection: 'events',
-      where: { slug: { equals: slug } },
+      collection: 'listings',
+      where: { kind: { equals: 'event' }, slug: { equals: slug } },
       locale,
       depth: 2,
       limit: 1,
@@ -51,10 +51,11 @@ export const getEvent = cachedRead(
       free: event.costTier === 'free',
       priceNote: event.priceNote ?? null,
       translationStatus: translationStatusOf(event.translationStatus),
-      startsAt: event.startsAt,
-      endsAt: event.endsAt,
-      location: locationOf(event.location) ?? null,
+      startsAt: event.startsAt!,
+      endsAt: event.endsAt!,
+      location: locationOf(event.locations?.[0]) ?? null,
       organization: organizationNameOf(event.organization),
     }
   },
+  true,
 )

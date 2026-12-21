@@ -1,10 +1,19 @@
 import { expect, it } from 'vitest'
-
-import { directoryFor } from '@/components/categoryLook'
-
-it('browses parks and libraries in Things to Do and everything else, new Categories too, in Family Resources', () => {
-  expect(directoryFor('libraries')).toBe('/things-to-do')
-  expect(directoryFor('healthcare')).toBe('/resources')
-  expect(directoryFor('new-category')).toBe('/resources')
-  expect(directoryFor(undefined)).toBe('/resources')
+import { inDirectory } from '@/components/browseFilters'
+import { referenceCategories } from '@/seed/reference'
+it('keeps the launch Directory choices and supports both', () => {
+  expect(
+    referenceCategories
+      .filter((c) => inDirectory(c.directories, '/things-to-do'))
+      .map((c) => c.slug),
+  ).toEqual([
+    'parks-playgrounds',
+    'libraries',
+    'museums-attractions',
+    'indoor-play',
+    'sports-swim',
+    'music-arts',
+  ])
+  expect(inDirectory('both', '/resources')).toBe(true)
+  expect(inDirectory('both', '/things-to-do')).toBe(true)
 })

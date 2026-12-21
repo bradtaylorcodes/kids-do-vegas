@@ -7,7 +7,7 @@ import { findOne } from '../helpers/records'
 // The sample seed's Listings (src/seed/sample.ts). Event slugs end in a date relative to
 // the day of the seed, so they are looked up by title.
 const eventSlug = async (page: Page, title: string) =>
-  (await findOne(page.request, 'events', 'title', title)).slug
+  (await findOne(page.request, 'listings', 'title', title)).slug
 
 const heading = (page: Page) => page.getByRole('heading', { level: 1 })
 
@@ -132,7 +132,7 @@ test.describe('Listings visitors cannot see', () => {
   test('a Hidden Event is not found, even by the Editor', async ({ page }) => {
     await login(page, localEditor)
     await expect(page).toHaveURL(/\/admin$/)
-    const { slug } = await findOne(page.request, 'events', 'title', 'Puppet Show')
+    const { slug } = await findOne(page.request, 'listings', 'title', 'Puppet Show')
 
     for (const path of [`/events/${slug}`, `/es/eventos/${slug}`]) {
       expect((await page.goto(path))?.status(), path).toBe(404)
@@ -143,12 +143,12 @@ test.describe('Listings visitors cannot see', () => {
     await login(page, localEditor)
     await expect(page).toHaveURL(/\/admin$/)
     const title = `Draft Park ${Date.now()}`
-    await page.goto('/admin/collections/resources/create?locale=en')
+    await page.goto('/admin/collections/listings/create?locale=en')
     await page.fill('#field-title', title)
     await page.click('#action-save-draft')
     await expect(page.getByText('Status: Draft')).toBeVisible()
-    await expect(page).toHaveURL(/\/admin\/collections\/resources\/\d+/)
-    const id = page.url().match(/\/resources\/(\d+)/)?.[1]
+    await expect(page).toHaveURL(/\/admin\/collections\/listings\/\d+/)
+    const id = page.url().match(/\/listings\/(\d+)/)?.[1]
     const slug = await page.locator('#field-slug').inputValue()
     expect(slug).toMatch(/^draft-park-\d+$/)
 
@@ -157,7 +157,7 @@ test.describe('Listings visitors cannot see', () => {
         expect((await page.goto(path))?.status(), path).toBe(404)
       }
     } finally {
-      await page.request.delete(`/api/resources/${id}`)
+      await page.request.delete(`/api/listings/${id}`)
     }
   })
 })

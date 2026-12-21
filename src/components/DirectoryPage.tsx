@@ -6,8 +6,14 @@ import { getPathname } from '@/i18n/navigation'
 import { BrowseControls } from './BrowseControls'
 import { AreaLinks, CategoryBand } from './BrowseSections'
 import { ListingGrid } from './ListingGrid'
-import { browseLink, directories, matches, readFilters, type Directory } from './browseFilters'
-import { directoryFor } from './categoryLook'
+import {
+  browseLink,
+  inDirectory,
+  directories,
+  matches,
+  readFilters,
+  type Directory,
+} from './browseFilters'
 import type { SectionProps } from './sectionMetadata'
 
 export function directoryPage(path: Directory) {
@@ -23,15 +29,17 @@ export function directoryPage(path: Directory) {
       getTranslations('Browse'),
     ])
     const category = categories.find((c) => c.slug === filters.category)
-    if (category && directoryFor(category.slug) !== path) {
+    if (category && !inDirectory(category.directories, path)) {
       // getPathname drops the hash, so add it back to land on the results.
       redirect(
-        getPathname({ locale, href: browseLink(directoryFor(category.slug), filters) }) +
-          '#results',
+        getPathname({
+          locale,
+          href: browseLink(path === '/resources' ? '/things-to-do' : '/resources', filters),
+        }) + '#results',
       )
     }
     const listings = resources.filter(
-      (r) => directoryFor(r.category?.slug) === path && matches(r, filters),
+      (r) => inDirectory(r.directories, path) && matches(r, filters),
     )
     return (
       <>
@@ -39,7 +47,7 @@ export function directoryPage(path: Directory) {
         <section id="results" className="wrap-site scroll-mt-4 py-5">
           <BrowseControls
             path={path}
-            categories={categories.filter((c) => directoryFor(c.slug) === path)}
+            categories={categories.filter((c) => inDirectory(c.directories, path))}
             areas={areas}
             filters={filters}
           />

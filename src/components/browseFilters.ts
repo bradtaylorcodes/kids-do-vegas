@@ -27,7 +27,11 @@ export type Filters = ReturnType<typeof readFilters>
 
 export function matches(listing: ResourceSummary | EventSummary, filters: Filters) {
   const { area, free, age, q } = filters
-  if ('category' in listing && filters.category && filters.category !== listing.category?.slug)
+  if (
+    'category' in listing &&
+    filters.category &&
+    !listing.categories.some((c) => c.slug === filters.category)
+  )
     return false
   if (q) {
     const text = normalize(
@@ -35,7 +39,7 @@ export function matches(listing: ResourceSummary | EventSummary, filters: Filter
         listing.title,
         listing.description,
         listing.organization,
-        'category' in listing ? listing.category?.name : '',
+        'category' in listing ? listing.categories.map((c) => c.name).join(' ') : '',
         ...listing.locations.flatMap((location) => [location.name, location.area]),
       ].join(' '),
     )
@@ -102,4 +106,8 @@ export function browseLink(pathname: BrowsePath, filters: Partial<Filters>, page
     query: page > 1 ? { ...query, page: String(page) } : query,
     hash: pathname === '/' || pathname === '/events' ? 'events' : 'results',
   }
+}
+
+export function inDirectory(value: string | null | undefined, path: Directory) {
+  return value === 'both' || value === (path === '/resources' ? 'family' : 'outings')
 }
