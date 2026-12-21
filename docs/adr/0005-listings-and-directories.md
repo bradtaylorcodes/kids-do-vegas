@@ -1,0 +1,25 @@
+# Classify Listings by what they are and where parents look for them
+
+Accepted for [#76](https://github.com/bradtaylorcodes/kids-do-vegas/issues/76). Implementation is pending. See the [Glossary](../../GLOSSARY.md) for terms and the [PRD](../PRD.md) for public behaviour.
+
+## Context
+
+The original Resource collection covers parks, dentists and tutoring. Each record has one Category. Events have none. A slug map decides which Directory shows a Category. A new Category can therefore land in the wrong Directory, and a library has to choose between outings and family support.
+
+We chose category-first browsing (option A in the [prototype comparison](https://github.com/bradtaylorcodes/kids-do-vegas/tree/prototype/76-browse-options/docs/prototypes/browse)). They can start with a Category or type a query and refine results using relevant filters.
+
+## Decisions
+
+- **Listing kind.** A Place is a destination, a Service is help or an offering, an Event is something to attend and a Program is an enrolment with a defined run. An Organization can provide several of these. A Location identifies an address. A library branch is a Place, online tutoring is a Service and storytime is an Event. Each can be found independently.
+- **Purpose.** Things to Do focuses on outings. Family Resources covers family needs, including private healthcare, childcare, tutoring and camps. Provider ownership does not determine placement. A Listing can appear in both searches without duplicating the record.
+- **Classification.** Editors manage two levels of Categories. A parent includes results from its children. Each Category belongs to one or both Directories. All Listing kinds, including Events, can have multiple Categories. By default use the union of their Directory memberships. An explicit Listing override replaces that union until cleared. Show the override and allow the Editor to restore inheritance. Recompute inherited placement when Categories change.
+- **Filters.** A Category describes what a Listing is, an Amenity describes what a Place has, and an Attribute describes a characteristic. A splash pad is a filter on parks. The matching result is the park. Category-specific filters keep playground features out of healthcare searches.
+- **Availability.** A Place and each of its Amenities can have separate seasons. For a selected date the Place must be in season, and a requested Amenity must also be in season. A closed splash pad leaves a year-round park discoverable for other outings. Daily hours are informational. This avoids promising that a destination is open when only its season is known.
+- **Calendar.** Special and Regular are editorial judgements about how often families get the opportunity. A monthly workshop can be Special. Important Dates represent actions such as registration opening or closing and may stand alone or link to a Listing or Organization. A deadline should never appear as an outing.
+- **Age.** Keep one recommended range in months. Editors enter months or years. Exact ages and overlapping Age Groups use the same range. Parents planning an outing usually need a match for every child, while family support may be for one child. Both defaults are reversible.
+
+## Implementation consequences
+
+The existing Resource records need a migration plan that preserves links, translations, Locations and published content. Review ambiguous records before assigning Place or Service. Converting whole-year ranges must preserve their intended coverage, including All Ages. Keep Directory results unique when several Categories match. Refresh affected reads when classification changes, following [ADR 0004](0004-public-reads-and-tagged-caching.md).
+
+These are domain distinctions. Payload collection boundaries, URL migration, exact seasonal fields, synonym management and search execution remain implementation decisions. Programs retain their existing post-v1 milestone. Important Dates can be delivered independently of Programs. No school calendar integration is planned here.

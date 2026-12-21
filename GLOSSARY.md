@@ -1,29 +1,42 @@
 # Kids Do Vegas
 
-A public directory of things for kids (ages 0–18) and families to do and use across the Las Vegas Valley: ongoing resources, dated events, registration-based programs, and the organizations and locations behind them.
+A guide for families with children aged 0–18 across the Las Vegas Valley. Things to Do is the primary experience. Family Resources helps families find support.
+
+These terms describe the [agreed model](docs/adr/0005-listings-and-directories.md). The existing Resource collection still stores Places and Services pending migration.
 
 ## Language
 
 ### Listings
 
 **Listing**:
-Any Resource, Event, or Program shown to visitors. Used only when speaking about all three together.
-_Avoid_: Item, post, entry
+A Place, Service, Event or Program shown to visitors.
+_Avoid_: Item, post, entry, Resource as a generic name
 
-**Resource**:
-An ongoing offering for kids or families that is not tied to a date, such as a park, a museum, a pediatric dentist, or free grocery distribution. A recurring service schedule ("2nd Saturday, 9–11am") does not make it an Event. A Resource lists the upcoming Events at its Locations.
-_Avoid_: Place, service, amenity
+**Place**:
+A physical destination families can visit, such as a park, library branch or dentist's office.
+
+**Service**:
+An offering families can use in person, online or at home, such as tutoring or grocery assistance. A routine distribution schedule alone does not make it an Event.
+
+**Amenity**:
+A searchable feature of a Place, such as a splash pad or restroom. Matching it returns the Place. A Place and its Amenities can each have their own seasonal availability.
+
+**Attribute**:
+A characteristic used to filter Listings, such as indoors or wheelchair accessible.
+
+**Important Date**:
+A date families may need to act on, such as a registration deadline. It can stand alone or relate to a Listing or Organization. The Calendar distinguishes these dates from Events families attend.
 
 **Event**:
 A dated occurrence a family would plan an outing around, either one-off or recurring (e.g. weekly storytime). Happens at one Location or is Valley-wide, and may be run by an Organization.
 _Avoid_: Activity, happening
 
 **Recurring Event**:
-An Event defined by a repeating schedule that produces individual dated occurrences on the calendar. v1 has none: a routine offering entered by hand is a Resource with a schedule, and collected Events are stored one occurrence at a time.
+An Event defined by a repeating schedule that produces individual dated occurrences on the calendar. v1 has none: a routine offering entered by hand is a Service with a schedule, and collected Events are stored one occurrence at a time.
 _Avoid_: Series, repeating event
 
 **Special Event**:
-An Event that is one-off or occasional, the reason to check the calendar this weekend. Events are Special unless marked Regular.
+An Event that offers a limited opportunity, such as an annual festival or monthly workshop. Editors can mark a repeating Event as Special. Events are Special unless marked Regular.
 _Avoid_: Featured event, highlight
 
 **Regular**:
@@ -39,12 +52,16 @@ An offering with a defined run that requires registration, such as an 8-week swi
 _Avoid_: Class, camp, course (these are kinds of Program, not separate concepts)
 
 **Category**:
-The kind of Resource, such as Parks, Museums, Healthcare, or Family Assistance, used for browsing.
-_Avoid_: Type, tag
+An Editor-managed classification in a two-level hierarchy, such as Health & Wellness → Pediatric Dentistry. A Listing can have several Categories. Each Category belongs to one or both Directories.
 
 **Directory**:
-One of the two ways visitors browse Resources, set by Category: **Things to Do**, places to take kids such as parks, libraries and museums, and **Family Resources**, support for families such as healthcare, assistance and childcare. Every Category belongs to exactly one Directory.
-_Avoid_: Place (for a Things to Do Resource), section
+One of two separate search and browse experiences. A Listing appears in all Directories assigned by its Categories unless an Editor overrides that placement.
+
+**Things to Do**:
+The primary Directory for outings, including destinations and scheduled activities. The home page searches this Directory.
+
+**Family Resources**:
+The Directory for health, education, development and family support, including private and nonprofit offerings. A Listing such as a summer camp can also appear in Things to Do.
 
 ### Cost
 
@@ -59,17 +76,17 @@ _Avoid_: Price, fee
 ### Who and where
 
 **Organization**:
-The entity that provides Resources, Events, or Programs, such as the library district, Three Square, or a swim school.
+The entity that operates Places or provides Services, Events or Programs, such as the library district, Three Square, or a swim school.
 _Avoid_: Provider, vendor, host, nonprofit
 
 **Location**:
-A physical address within an Area where a Listing happens. A Resource may have zero, one, or many Locations; an Event has at most one.
+A physical address within an Area where a Listing happens. A Service may have zero, one or many Locations; an Event has at most one.
 _Avoid_: Place, venue, address
 
 ### Audience
 
 **Age Range**:
-The minimum and maximum child age a Listing is suitable for, from 0 to 18.
+The recommended minimum and maximum ages for a Listing, from birth through age 18. Enter months or years and store months. Exact ages and Age Groups use this same range. Participation restrictions go in the description.
 _Avoid_: Ages, audience
 
 **Age Group**:
