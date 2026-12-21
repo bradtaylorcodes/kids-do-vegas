@@ -28,11 +28,11 @@
     "description": "Conoce cómo verificamos la información, la traducimos al español y recibimos correcciones de las familias de Las Vegas.",
     "intro": "Kids Do Vegas es una guía gratuita y sin anuncios para las familias del Valle de Las Vegas. Encuentra un parque para una tarde de calor, una hora del cuento cerca de casa o ayuda con el cuidado infantil.",
     "sourcesTitle": "¿De dónde viene la información?",
-    "sources": "Agregamos los lugares y servicios a mano y verificamos los datos con fuentes públicas. La fecha de la última verificación indica cuándo revisamos la información. También recopilamos eventos de los calendarios de las bibliotecas públicas. Los horarios pueden cambiar, así que confirma los detalles con quien organiza la actividad antes de salir.",
+    "sources": "Agregamos los lugares y servicios a mano y verificamos los datos con fuentes públicas. Anotamos la fecha en que verificamos por última vez la información de cada lugar o servicio. También recopilamos eventos de los calendarios de las bibliotecas públicas. Los horarios pueden cambiar, así que confirma los detalles con quien organiza la actividad antes de salir.",
     "translationTitle": "¿Cómo funciona la traducción al español?",
-    "translation": "Traducimos las fichas al español de forma automática. Verás un aviso cuando leas una traducción automática. Si la traducción aún no está lista, verás el texto original en inglés.",
-    "correctionsTitle": "¿Encontraste un error?",
-    "corrections": "Si cambió un horario, cerró un lugar o una traducción no suena natural, escribe al equipo editorial a <email>hello@kidsdovegas.com</email>. Incluye el enlace de la página y cuéntanos qué debemos corregir."
+    "translation": "Traducimos la información al español de forma automática. Verás un aviso cuando leas una traducción automática. Si la traducción aún no está lista, verás el texto original en inglés.",
+    "contactTitle": "¿Tienes preguntas o correcciones?",
+    "contact": "Escribe al equipo editorial a <email>{address}</email> si tienes preguntas o sugerencias. Si encuentras un error, incluye el enlace de la página y cuéntanos qué debemos corregir."
   },
   "HomePage": {
     "tagline": "Descubre lugares, eventos y recursos para familias en Las Vegas.",

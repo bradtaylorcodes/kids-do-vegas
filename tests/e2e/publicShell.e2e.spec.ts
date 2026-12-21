@@ -190,9 +190,9 @@ test.describe('Bilingual public shell', () => {
 })
 
 test('the footer links to the localized About page and offers email contact', async ({ page }) => {
-  for (const [path, about, contact, destination, corrections] of [
-    ['/', 'About', 'Contact', '/about', 'Spot a mistake?'],
-    ['/es', 'Acerca de', 'Contacto', '/es/acerca-de', '¿Encontraste un error?'],
+  for (const [path, about, contact, destination, contactHeading] of [
+    ['/', 'About', 'Contact', '/about', 'Questions or corrections?'],
+    ['/es', 'Acerca de', 'Contacto', '/es/acerca-de', '¿Tienes preguntas o correcciones?'],
   ]) {
     await page.goto(path)
     const footer = page.getByRole('contentinfo')
@@ -205,7 +205,7 @@ test('the footer links to the localized About page and offers email contact', as
     const main = page.getByRole('main')
     await expect(main.getByRole('heading', { level: 1 })).toHaveText(`${about} Kids Do Vegas`)
     await expect(main).toContainText(path === '/' ? 'Las Vegas Valley' : 'Valle de Las Vegas')
-    await expect(main.getByRole('heading', { name: corrections })).toBeVisible()
+    await expect(main.getByRole('heading', { name: contactHeading })).toBeVisible()
     await expect(main.getByRole('link', { name: 'hello@kidsdovegas.com' })).toHaveAttribute(
       'href',
       'mailto:hello@kidsdovegas.com',

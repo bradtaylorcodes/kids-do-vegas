@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl'
 
+import { contactEmail } from '@/contact'
 import { Link } from '@/i18n/navigation'
 
 export function SiteFooter() {
@@ -14,7 +15,7 @@ export function SiteFooter() {
           <Link className="inline-flex min-h-11 items-center" href="/about">
             {t('aboutLink')}
           </Link>
-          <a className="inline-flex min-h-11 items-center" href="mailto:hello@kidsdovegas.com">
+          <a className="inline-flex min-h-11 items-center" href={`mailto:${contactEmail}`}>
             {t('contact')}
           </a>
         </nav>

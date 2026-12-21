@@ -2,6 +2,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 
 import { HeaderBand } from '@/components/HeaderBand'
 import { sectionMetadata, type SectionProps } from '@/components/sectionMetadata'
+import { contactEmail } from '@/contact'
 
 export const generateMetadata = sectionMetadata('/about')
 
@@ -26,10 +27,11 @@ export default async function AboutPage({ params }: SectionProps) {
           <p>{t('translation')}</p>
         </section>
         <section className="space-y-3">
-          <h2>{t('correctionsTitle')}</h2>
+          <h2>{t('contactTitle')}</h2>
           <p>
-            {t.rich('corrections', {
-              email: (address) => <a href="mailto:hello@kidsdovegas.com">{address}</a>,
+            {t.rich('contact', {
+              address: contactEmail,
+              email: (address) => <a href={`mailto:${contactEmail}`}>{address}</a>,
             })}
           </p>
         </section>
