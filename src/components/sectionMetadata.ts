@@ -13,6 +13,7 @@ const sections = {
   '/search': 'SearchPage',
   '/events': 'EventsPage',
   '/areas': 'AreasPage',
+  '/about': 'AboutPage',
 } as const
 
 export function sectionMetadata(path: keyof typeof sections) {

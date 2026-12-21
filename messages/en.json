@@ -17,12 +17,22 @@
     "switchToDescription": "Leer esta página en español"
   },
   "Footer": {
-    "about": "A free directory of things for kids and families to do and use across the Las Vegas Valley.",
     "label": "Footer",
     "aboutLink": "About",
     "contact": "Contact",
-    "close": "Close",
     "notice": "Information is gathered from public sources. Always confirm with the provider."
+  },
+  "AboutPage": {
+    "title": "About",
+    "heading": "About Kids Do Vegas",
+    "description": "Find out how we check listings, translate them into Spanish and handle corrections from Las Vegas families.",
+    "intro": "Kids Do Vegas is a free, ad-free guide for families across the Las Vegas Valley. Find a park for a hot afternoon, a storytime near home or help with childcare.",
+    "sourcesTitle": "Where do listings come from?",
+    "sources": "We add places and services by hand and check the details against public sources. “Last verified” tells you when we last checked a listing. We also collect events from public library calendars. Schedules can change, so check with the organizer before you go.",
+    "translationTitle": "How does Spanish translation work?",
+    "translation": "We translate listings into Spanish automatically. A note tells you when you’re reading an automatic translation. If a translation isn’t ready yet, you’ll see the original English text.",
+    "correctionsTitle": "Spot a mistake?",
+    "corrections": "If a time has changed, a place has closed or a translation sounds off, email the editor at <email>hello@kidsdovegas.com</email>. Include the page link and what needs fixing."
   },
   "HomePage": {
     "tagline": "Discover kid-friendly places, events and family resources across Las Vegas.",
