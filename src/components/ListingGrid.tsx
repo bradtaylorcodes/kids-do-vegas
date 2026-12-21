@@ -24,7 +24,7 @@ function CardArt({ listing, locale }: { listing: Listing; locale: string }) {
   const event = 'startsAt' in listing
   const { icon, color } = event
     ? mascots[listing.id % mascots.length]
-    : categoryArt(listing.category?.slug)
+    : categoryArt(listing.categories[0]?.slug)
   const format = (options: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat(locale, { ...options, timeZone: lasVegasTimeZone }).format(
       new Date(event ? listing.startsAt : 0),
@@ -123,7 +123,7 @@ export async function ListingGrid({
                 <div className="p-3 sm:p-4">
                   {!event && (
                     <small className="text-xs font-meta text-muted sm:text-label">
-                      {listing.category?.name}
+                      {listing.categories[0]?.name}
                     </small>
                   )}
                   <h3 lang={lang} className="mt-1 mb-2 max-sm:text-lg">

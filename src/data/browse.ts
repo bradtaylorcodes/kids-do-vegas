@@ -1,3 +1,4 @@
+import { toYears } from '@/fields/ages'
 import { dateInLasVegas, lasVegasTime } from '@/fields/lasVegasTime'
 import type { Locale } from '@/i18n/routing'
 import type { Listing, Location } from '@/payload-types'
@@ -32,10 +33,7 @@ function summary(listing: Listing, locations: (number | Location)[]) {
     description: listing.description,
     organization: organizationNameOf(listing.organization),
     slug: listing.slug,
-    ageRange: {
-      min: Math.floor(listing.ageRange.min / 12),
-      max: Math.floor(listing.ageRange.max / 12),
-    },
+    ageRange: toYears(listing.ageRange),
     free: listing.costTier === 'free',
     priceNote: listing.priceNote,
     translationStatus: translationStatusOf(listing.translationStatus),
@@ -65,7 +63,6 @@ export const getResourceDirectory = cachedRead(
         ...summary(resource, resource.locations ?? []),
         directories: resource.directories,
         categories: (resource.categories ?? []).flatMap((c) => categoryOf(c) ?? []),
-        category: categoryOf(resource.categories?.[0]),
       }))
       .sort((a, b) => a.title.localeCompare(b.title, locale))
   },
@@ -97,7 +94,7 @@ export const getEventsBetween = cachedRead(
       id: event.id,
     }))
   },
-  true,
+  { expiresHourly: true },
 )
 
 export type AreaSummary = Awaited<ReturnType<typeof getAreas>>[number]

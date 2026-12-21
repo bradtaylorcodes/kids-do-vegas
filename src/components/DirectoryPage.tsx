@@ -10,6 +10,7 @@ import {
   browseLink,
   inDirectory,
   directories,
+  directoryPaths,
   matches,
   readFilters,
   type Directory,
@@ -29,12 +30,14 @@ export function directoryPage(path: Directory) {
       getTranslations('Browse'),
     ])
     const category = categories.find((c) => c.slug === filters.category)
-    if (category && !inDirectory(category.directories, path)) {
+    const target =
+      category && directoryPaths.find((candidate) => inDirectory(category.directories, candidate))
+    if (category && target && !inDirectory(category.directories, path)) {
       // getPathname drops the hash, so add it back to land on the results.
       redirect(
         getPathname({
           locale,
-          href: browseLink(path === '/resources' ? '/things-to-do' : '/resources', filters),
+          href: browseLink(target, filters),
         }) + '#results',
       )
     }

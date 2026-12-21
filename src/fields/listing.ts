@@ -1,5 +1,6 @@
 import type { Field, NumberField, TextFieldSingleValidation } from 'payload'
 
+import { monthsAt } from './ages'
 import { lastVerifiedField } from './lastVerified'
 import { slugField, type GenerateSlug } from './slug'
 import { translationStatusField } from './translationStatus'
@@ -7,7 +8,7 @@ import { isWebsiteUrl } from './website'
 
 /** The youngest and oldest child age a Listing's Age Range can cover. */
 export const youngestAge = 0
-export const oldestAge = 227
+export const oldestAge = monthsAt(18, 'max')
 
 export const costTiers = [
   { label: 'Free', value: 'free' },

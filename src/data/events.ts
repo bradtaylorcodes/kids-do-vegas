@@ -57,5 +57,5 @@ export const getEvent = cachedRead(
       organization: organizationNameOf(event.organization),
     }
   },
-  true,
+  { expiresHourly: true },
 )

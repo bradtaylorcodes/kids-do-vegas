@@ -40,7 +40,7 @@ const noCacheOutsideRequest = (error: unknown) =>
 export function cachedRead<Args extends unknown[], Result>(
   collections: [PublicCollection, ...PublicCollection[]],
   read: (...args: Args) => Promise<Result>,
-  expiresHourly = false,
+  { expiresHourly = false } = {},
 ): (...args: Args) => Promise<Result> {
   const cached = unstable_cache(read, [deploymentId(), ...collections], {
     tags: [...collections],

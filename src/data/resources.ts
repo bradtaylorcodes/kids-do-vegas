@@ -49,7 +49,7 @@ export const getResource = cachedRead(
       description: resource.description ?? null,
       free: resource.costTier === 'free',
       priceNote: resource.priceNote ?? null,
-      schedule: resource.schedule ?? resource.hours ?? null,
+      schedule: resource.kind === 'service' ? (resource.schedule ?? null) : null,
       translationStatus: translationStatusOf(resource.translationStatus),
       category: categoryOf(resource.categories?.[0]),
       locations: (resource.locations ?? []).flatMap((location) => locationOf(location) ?? []),

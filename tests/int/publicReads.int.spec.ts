@@ -181,3 +181,8 @@ describe('getEvent', () => {
     expect(await getEvent('baby-storytime-2026-12-03', 'en')).toBeNull()
   })
 })
+
+it('does not expose Place hours as a Service schedule', async () => {
+  const doc = await resource({ kind: 'place', hours: 'Daily' })
+  expect((await getResource(doc.slug, 'en'))?.schedule).toBeNull()
+})

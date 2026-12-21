@@ -28,7 +28,7 @@ export type Filters = ReturnType<typeof readFilters>
 export function matches(listing: ResourceSummary | EventSummary, filters: Filters) {
   const { area, free, age, q } = filters
   if (
-    'category' in listing &&
+    'categories' in listing &&
     filters.category &&
     !listing.categories.some((c) => c.slug === filters.category)
   )
@@ -39,7 +39,7 @@ export function matches(listing: ResourceSummary | EventSummary, filters: Filter
         listing.title,
         listing.description,
         listing.organization,
-        'category' in listing ? listing.categories.map((c) => c.name).join(' ') : '',
+        'categories' in listing ? listing.categories.map((c) => c.name).join(' ') : '',
         ...listing.locations.flatMap((location) => [location.name, location.area]),
       ].join(' '),
     )
@@ -75,6 +75,7 @@ const normalize = (text: string) =>
 /** What sets each Directory apart: its `Browse` message keys and its Category band. */
 export const directories = {
   '/things-to-do': {
+    membership: 'outings',
     title: 'thingsToDo',
     filteredTitle: 'things',
     count: 'thingsToDoCount',
@@ -84,6 +85,7 @@ export const directories = {
     mascot: { src: '/art/tortoise.svg', height: 68 },
   },
   '/resources': {
+    membership: 'family',
     title: 'familyResources',
     filteredTitle: 'familyResources',
     count: 'count',
@@ -109,5 +111,5 @@ export function browseLink(pathname: BrowsePath, filters: Partial<Filters>, page
 }
 
 export function inDirectory(value: string | null | undefined, path: Directory) {
-  return value === 'both' || value === (path === '/resources' ? 'family' : 'outings')
+  return value === 'both' || value === directories[path].membership
 }
