@@ -17,7 +17,9 @@ for (const locale of ['en', 'es']) {
             '/areas',
             '/about',
             '/events',
-            '/resources/green-valley-library',
+            '/services/library-cards-and-homework-help',
+            '/places/cornerstone-park',
+            '/places/green-valley-library',
             `/events/${slug}`,
           ]
         : [
@@ -28,7 +30,9 @@ for (const locale of ['en', 'es']) {
             '/es/areas',
             '/es/acerca-de',
             '/es/eventos',
-            '/es/recursos/green-valley-library',
+            '/es/servicios/nevada-211',
+            '/es/lugares/cornerstone-park',
+            '/es/lugares/green-valley-library',
             `/es/eventos/${slug}`,
           ]
     const missing = locale === 'en' ? '/unknown/page' : '/es/desconocida'

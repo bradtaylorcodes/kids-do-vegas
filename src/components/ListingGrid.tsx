@@ -1,7 +1,8 @@
+import { detailPaths } from '@/i18n/routing'
 import Image from 'next/image'
 import { getLocale, getTranslations } from 'next-intl/server'
 
-import type { EventSummary, ResourceSummary } from '@/data/browse'
+import type { EventSummary, DirectoryListing } from '@/data/browse'
 import { lasVegasTimeZone } from '@/fields/lasVegasTime'
 import { Link } from '@/i18n/navigation'
 
@@ -18,7 +19,7 @@ const mascots = [
   { icon: 'sun', color: 'bg-tile-orange' },
 ]
 
-type Listing = ResourceSummary | EventSummary
+type Listing = DirectoryListing | EventSummary
 
 function CardArt({ listing, locale }: { listing: Listing; locale: string }) {
   const event = 'startsAt' in listing
@@ -116,7 +117,7 @@ export async function ListingGrid({
               <Link
                 className="block h-full rounded-card no-underline"
                 href={{
-                  pathname: event ? '/events/[slug]' : '/resources/[slug]',
+                  pathname: detailPaths[event ? 'event' : listing.kind],
                   params: { slug: listing.slug },
                 }}
               >

@@ -85,7 +85,7 @@ function summary(listing: Listing, locations: (number | Location)[]) {
   }
 }
 
-export const getResourceDirectory = cachedRead(
+export const getDirectoryListings = cachedRead(
   ['listings', 'categories', 'amenities', 'locations', 'areas', 'organizations'],
   async (locale: Locale) => {
     const { docs } = await (
@@ -135,7 +135,7 @@ export const getEventsBetween = cachedRead(
 
 export type AreaSummary = Awaited<ReturnType<typeof getAreas>>[number]
 export type CategorySummary = Awaited<ReturnType<typeof getCategories>>[number]
-export type ResourceSummary = Awaited<ReturnType<typeof getResourceDirectory>>[number]
+export type DirectoryListing = Awaited<ReturnType<typeof getDirectoryListings>>[number]
 export type EventSummary = Awaited<ReturnType<typeof getEventsBetween>>[number]
 
 // Cache the day's candidates and remove ended Events at request time. `end` stops the window

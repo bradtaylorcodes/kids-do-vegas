@@ -29,6 +29,7 @@ test('publishing a Place shows it automatically translated on its Spanish page',
   await page.fill('#field-title', title)
   await page.fill('#field-description', 'A shady park with a splash pad.')
   await page.fill('#field-ageRange__min', '0')
+  await page.getByLabel('Oldest age unit').selectOption('months')
   await page.fill('#field-ageRange__max', '18')
   await choose(page, page.locator('#field-costTier'), 'free', 'Free')
   await choose(page, page.locator('#field-categories'), 'parks', 'Parks & Playgrounds')
@@ -38,7 +39,7 @@ test('publishing a Place shows it automatically translated on its Spanish page',
   expect(id).toBeDefined()
 
   try {
-    const spanishPage = `/es/recursos/translated-park-${stamp}`
+    const spanishPage = `/es/lugares/translated-park-${stamp}`
     const main = page.getByRole('main')
     await expect(async () => {
       await page.goto(spanishPage)
@@ -49,11 +50,9 @@ test('publishing a Place shows it automatically translated on its Spanish page',
       { timeout: 15_000 },
     )
     await expect(main).toContainText('[es] A shady park with a splash pad.')
+    await expect(main).toContainText('Nacimiento a 18 meses')
     await expect(
-      main
-        .locator('.listing-card')
-        .filter({ has: page.getByRole('heading', { level: 1 }) })
-        .getByText('Traducido automáticamente'),
+      main.getByRole('heading', { level: 1 }).locator('..').getByText('Traducido automáticamente'),
     ).toBeVisible()
 
     await page.goto(`/admin/collections/listings/${id}?locale=en`)

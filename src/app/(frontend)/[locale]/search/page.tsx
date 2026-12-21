@@ -10,7 +10,7 @@ import {
   matches,
   readFilters,
 } from '@/components/browseFilters'
-import { upcomingEvents, getResourceDirectory, getAreas } from '@/data/browse'
+import { upcomingEvents, getDirectoryListings, getAreas } from '@/data/browse'
 import { Link } from '@/i18n/navigation'
 
 export const generateMetadata = sectionMetadata('/search')
@@ -20,7 +20,7 @@ export default async function SearchPage({ params, searchParams }: SectionProps)
   const filters = readFilters(await searchParams)
   const [events, resources, areas, t] = await Promise.all([
     upcomingEvents(locale),
-    getResourceDirectory(locale),
+    getDirectoryListings(locale),
     getAreas(),
     getTranslations('Browse'),
   ])

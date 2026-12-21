@@ -20,7 +20,8 @@ export const routing = defineRouting({
     '/things-to-do': { en: '/things-to-do', es: '/que-hacer' },
     '/search': { en: '/search', es: '/buscar' },
     '/resources': { en: '/resources', es: '/recursos' },
-    '/resources/[slug]': { en: '/resources/[slug]', es: '/recursos/[slug]' },
+    '/places/[slug]': { en: '/places/[slug]', es: '/lugares/[slug]' },
+    '/services/[slug]': { en: '/services/[slug]', es: '/servicios/[slug]' },
     '/events': { en: '/events', es: '/eventos' },
     '/events/[slug]': { en: '/events/[slug]', es: '/eventos/[slug]' },
     '/areas': { en: '/areas', es: '/areas' },
@@ -30,3 +31,9 @@ export const routing = defineRouting({
 
 export type Locale = (typeof routing.locales)[number]
 export type Pathname = keyof typeof routing.pathnames
+
+export const detailPaths = {
+  place: '/places/[slug]',
+  service: '/services/[slug]',
+  event: '/events/[slug]',
+} as const

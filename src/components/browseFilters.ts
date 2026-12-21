@@ -1,4 +1,4 @@
-import type { EventSummary, ResourceSummary } from '@/data/browse'
+import type { EventSummary, DirectoryListing } from '@/data/browse'
 import { dateInLasVegas } from '@/fields/lasVegasTime'
 
 /** Age Groups as ranges of whole months, matched by overlap with a Listing's range. */
@@ -68,7 +68,7 @@ export type Filters = ReturnType<typeof readFilters>
 export const defaultMatch = (path: BrowsePath): 'all' | 'any' =>
   path === '/resources' ? 'any' : 'all'
 
-type Season = ResourceSummary['season']
+type Season = DirectoryListing['season']
 
 /** Whether a `YYYY-MM-DD` date falls in an annual season. Null is year-round. */
 export function inSeason(season: Season, date: string) {
@@ -89,7 +89,7 @@ function onDate(listing: Listing, date: string) {
   return inSeason(listing.season, date)
 }
 
-type Listing = ResourceSummary | EventSummary
+type Listing = DirectoryListing | EventSummary
 
 export function matches(listing: Listing, filters: Filters, path: BrowsePath = '/search') {
   const { area, free, age, q, date } = filters

@@ -64,7 +64,22 @@
     "price": "Precio",
     "when": "Cuándo",
     "organization": "Organización",
-    "free": "Gratis"
+    "free": "Gratis",
+    "birth": "Nacimiento",
+    "months": "{count, plural, one {# mes} other {# meses}}",
+    "years": "{count, plural, one {# año} other {# años}}",
+    "ages": "{from} a {to}",
+    "hours": "Horario",
+    "season": "Temporada",
+    "yearRound": "Todo el año",
+    "amenities": "Instalaciones",
+    "directions": "Cómo llegar",
+    "website": "Sitio web",
+    "call": "Llamar al {phone}",
+    "visit": "Planea tu visita",
+    "about": "Información",
+    "offeredBy": "A cargo de",
+    "verified": "Última revisión el {date}"
   },
   "NotFound": {
     "title": "404 · Perdimos el camino",

@@ -7,7 +7,7 @@ import {
 } from '@/components/browseFilters'
 import type { Locale } from '@/i18n/routing'
 
-import { getCategories, getResourceDirectory, upcomingEvents, type CategorySummary } from './browse'
+import { getCategories, getDirectoryListings, upcomingEvents, type CategorySummary } from './browse'
 
 export const directoryPageSize = 24
 
@@ -23,7 +23,7 @@ export const directoryPageSize = 24
  */
 export async function searchDirectory(locale: Locale, path: Directory, filters: Filters, page = 1) {
   const [resources, events, categories] = await Promise.all([
-    getResourceDirectory(locale),
+    getDirectoryListings(locale),
     upcomingEvents(locale),
     getCategories(locale),
   ])

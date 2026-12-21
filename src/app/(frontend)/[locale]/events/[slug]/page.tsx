@@ -76,7 +76,7 @@ export default async function EventPage({ params }: Props) {
           </>
         )}
       </dl>
-      <AtLocation locations={location ? [location] : []} show="resources" />
+      <AtLocation locations={location ? [location] : []} />
     </article>
   )
 }

@@ -1,9 +1,9 @@
 import type { Payload } from 'payload'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
-import { getEventsBetween, getResourceDirectory } from '../../src/data/browse'
-import { getEvent } from '../../src/data/events'
-import { getResource } from '../../src/data/resources'
+import { getEventsBetween, getDirectoryListings } from '../../src/data/browse'
+import { getEvent, getEventsAtLocations } from '../../src/data/events'
+import { getListingDetail } from '../../src/data/details'
 import type { Category, Listing, Location, Organization } from '../../src/payload-types'
 import { clearCollection, getTestPayload } from '../helpers/payload'
 
@@ -23,7 +23,7 @@ const clearAll = async () => {
   await clearCollection(payload, 'areas')
 }
 
-const resource = (overrides: Partial<Listing> = {}) =>
+const listing = (overrides: Partial<Listing> = {}) =>
   payload.create({
     collection: 'listings',
     data: {
@@ -104,43 +104,43 @@ beforeEach(async () => {
   })
 })
 
-describe('getResource', () => {
-  it('returns a published Resource with its Category and Locations', async () => {
-    await resource({ schedule: 'Daily, 6am to 11pm', priceNote: 'Free entry' })
+describe('getListingDetail', () => {
+  it('returns a published Service with its Category and Locations', async () => {
+    await listing({ schedule: 'Daily, 6am to 11pm', priceNote: 'Free entry' })
 
-    expect(await getResource('cornerstone-park', 'en')).toEqual({
+    expect(await getListingDetail('service', 'cornerstone-park', 'en')).toMatchObject({
       title: 'Cornerstone Park',
       description: 'A big park with a lake.',
       free: true,
       priceNote: 'Free entry',
       schedule: 'Daily, 6am to 11pm',
       translationStatus: 'not-translated',
-      category: { name: 'Parks & Playgrounds', slug: 'parks-playgrounds' },
+      categories: [{ name: 'Parks & Playgrounds', slug: 'parks-playgrounds' }],
       locations: [{ id: library.id, name: 'Green Valley Library', area: 'Henderson' }],
     })
   })
 
-  it('falls back to English in Spanish for a Not translated Resource', async () => {
-    await resource()
+  it('falls back to English in Spanish for a Not translated Service', async () => {
+    await listing()
 
-    expect(await getResource('cornerstone-park', 'es')).toMatchObject({
+    expect(await getListingDetail('service', 'cornerstone-park', 'es')).toMatchObject({
       title: 'Cornerstone Park',
       description: 'A big park with a lake.',
       translationStatus: 'not-translated',
-      category: { name: 'Parques y áreas de juego', slug: 'parks-playgrounds' },
+      categories: [{ name: 'Parques y áreas de juego', slug: 'parks-playgrounds' }],
     })
   })
 
   it('never returns a draft', async () => {
-    await resource({ title: 'Splash Pad', slug: 'splash-pad', _status: 'draft' })
+    await listing({ title: 'Splash Pad', slug: 'splash-pad', _status: 'draft' })
 
-    expect(await getResourceDirectory('en')).toEqual([])
-    expect(await getResource('splash-pad', 'en')).toBeNull()
-    expect(await getResource('splash-pad', 'es')).toBeNull()
+    expect(await getDirectoryListings('en')).toEqual([])
+    expect(await getListingDetail('service', 'splash-pad', 'en')).toBeNull()
+    expect(await getListingDetail('service', 'splash-pad', 'es')).toBeNull()
   })
 
   it('returns null for an unknown slug', async () => {
-    expect(await getResource('nowhere', 'en')).toBeNull()
+    expect(await getListingDetail('service', 'nowhere', 'en')).toBeNull()
   })
 })
 
@@ -183,6 +183,44 @@ describe('getEvent', () => {
 })
 
 it('does not expose Place hours as a Service schedule', async () => {
-  const doc = await resource({ kind: 'place', hours: 'Daily' })
-  expect((await getResource(doc.slug, 'en'))?.schedule).toBeNull()
+  const doc = await listing({ kind: 'place', hours: 'Daily' })
+  expect((await getListingDetail('place', doc.slug, 'en'))?.schedule).toBeNull()
+})
+
+describe('getEventsAtLocations', () => {
+  it('returns the soonest ten visible Events across the selected Locations, including Regular and Special', async () => {
+    const second = await payload.create({
+      collection: 'locations',
+      data: {
+        name: 'Second branch',
+        address: '10 Main St',
+        area: typeof library.area === 'number' ? library.area : library.area.id,
+      },
+    })
+    const time = (hours: number) => new Date(Date.now() + hours * 3600000).toISOString()
+    const occurrence = (hours: number, overrides: Partial<Listing> = {}) =>
+      event({
+        title: 'Session ' + hours,
+        startsAt: time(hours),
+        endsAt: time(hours + 1),
+        ...overrides,
+      })
+    await occurrence(-3)
+    await occurrence(1, { overrides: { hidden: true } })
+    await occurrence(2, { _status: 'draft' })
+    await occurrence(3, { locations: [] })
+    for (let i = 15; i >= 4; i--)
+      await occurrence(i, {
+        locations: [i % 2 ? library.id : second.id],
+        eventKind: i % 2 ? 'regular' : 'special',
+      })
+    const events = await getEventsAtLocations([library.id, second.id], 'en')
+    expect(events.map((e) => e.title)).toEqual(
+      Array.from({ length: 10 }, (_, i) => 'Session ' + (4 + i)),
+    )
+    expect((await getEventsAtLocations([library.id], 'en')).map((e) => e.title)).toEqual(
+      [5, 7, 9, 11, 13, 15].map((i) => 'Session ' + i),
+    )
+    expect(await getEventsAtLocations([], 'en')).toEqual([])
+  })
 })
