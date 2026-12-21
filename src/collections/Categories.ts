@@ -4,17 +4,18 @@ import { directoryOptions, idOf } from '../fields/classification'
 import { slugField } from '../fields/slug'
 import { refuseDeleteWhileUsed } from '../hooks/refuseDeleteWhileUsed'
 import { revalidatePublicPages } from '../hooks/revalidatePublicPages'
-import { refreshPlacement } from '../hooks/refreshPlacement'
+import { checkCategoryChange } from '../hooks/checkCategoryChange'
 
 const revalidate = revalidatePublicPages()
 export const Categories: CollectionConfig = {
   slug: 'categories',
+  // The read-only slug cannot be changed on a duplicate.
   disableDuplicate: true,
   admin: { useAsTitle: 'name', defaultColumns: ['name', 'parent', 'directories'] },
   access: { read: () => true, create: isEditor, update: isEditor, delete: isEditor },
   hooks: {
     ...revalidate,
-    afterChange: [refreshPlacement, ...revalidate.afterChange],
+    afterChange: [checkCategoryChange, ...revalidate.afterChange],
     beforeDelete: [
       refuseDeleteWhileUsed({
         by: 'listings',

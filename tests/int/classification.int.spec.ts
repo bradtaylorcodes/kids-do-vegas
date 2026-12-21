@@ -135,3 +135,109 @@ it('requires exactly one Location per Place and prevents Place features on Servi
   await expect(place({ locations: [] })).rejects.toThrow()
   await expect(place({ kind: 'service', hours: 'Daily' })).rejects.toThrow()
 })
+
+async function allowSplashPad() {
+  const { id } = await payload.create({
+    collection: 'amenities',
+    data: { name: 'Splash pad', slug: 'splash-pad' },
+  })
+  await payload.update({ collection: 'categories', id: parks.id, data: { amenities: [id] } })
+  return id
+}
+
+it('protects inherited Amenities on published Places even with a newer draft', async () => {
+  const amenity = await allowSplashPad()
+  const playgrounds = await child()
+  const { id } = await place({ categories: [playgrounds.id], amenities: [{ amenity }] })
+  await payload.update({
+    collection: 'listings',
+    id,
+    draft: true,
+    data: { amenities: [], _status: 'draft' },
+  })
+  await expect(
+    payload.update({ collection: 'categories', id: parks.id, data: { amenities: [] } }),
+  ).rejects.toMatchObject({ status: 400 })
+  await expect(
+    payload.update({ collection: 'categories', id: playgrounds.id, data: { parent: null } }),
+  ).rejects.toMatchObject({ status: 400 })
+  await payload.update({
+    collection: 'categories',
+    id: playgrounds.id,
+    data: { amenities: [amenity] },
+  })
+  await payload.update({ collection: 'categories', id: parks.id, data: { amenities: [] } })
+  expect(
+    (await payload.findByID({ collection: 'listings', id, depth: 0 })).amenities?.[0].amenity,
+  ).toBe(amenity)
+})
+
+it('protects draft-only Amenities and respects other Categories that still allow them', async () => {
+  const amenity = await allowSplashPad()
+  const other = await child()
+  const { id } = await place()
+  await payload.update({
+    collection: 'listings',
+    id,
+    draft: true,
+    data: { categories: [parks.id, other.id], amenities: [{ amenity }], _status: 'draft' },
+  })
+  await expect(
+    payload.update({ collection: 'categories', id: parks.id, data: { amenities: [] } }),
+  ).rejects.toMatchObject({ status: 400 })
+  await payload.update({ collection: 'categories', id: other.id, data: { amenities: [amenity] } })
+  await payload.update({ collection: 'categories', id: parks.id, data: { amenities: [] } })
+})
+
+it('requires clearing incompatible details before switching kinds', async () => {
+  const { id } = await place({ hours: 'Daily' })
+  const save = (data: Partial<Listing>) => payload.update({ collection: 'listings', id, data })
+  await expect(save({ kind: 'service' })).rejects.toMatchObject({ status: 400 })
+  await save({ kind: 'service', hours: null, schedule: 'Weekdays' })
+  await expect(save({ kind: 'place' })).rejects.toMatchObject({ status: 400 })
+  expect((await save({ kind: 'place', schedule: null })).kind).toBe('place')
+})
+
+it('refreshes inherited placement across multiple Categories and preserves overrides', async () => {
+  const other = await child()
+  const categories = [parks.id, other.id]
+  const { id } = await place({ categories })
+  await payload.update({
+    collection: 'listings',
+    id,
+    draft: true,
+    data: { directoryOverride: 'family', _status: 'draft' },
+  })
+  const read = async (draft: boolean) =>
+    (await payload.findByID({ collection: 'listings', id, draft })).directories
+  expect(await read(false)).toBe('both')
+  for (const [directories, expected] of [
+    ['outings', 'outings'],
+    ['both', 'both'],
+    ['family', 'both'],
+  ] as const) {
+    await payload.update({ collection: 'categories', id: other.id, data: { directories } })
+    expect(await read(false)).toBe(expected)
+    expect(await read(true)).toBe('family')
+  }
+})
+
+it('does not strand translated Place hours when changing kind in English', async () => {
+  const { id } = await place({ hours: 'Daily' })
+  await payload.update({
+    collection: 'listings',
+    id,
+    locale: 'es',
+    data: { title: 'Parque', hours: 'Todos los días' },
+  })
+  const switchKind = () =>
+    payload.update({
+      collection: 'listings',
+      id,
+      locale: 'en',
+      data: { kind: 'service', hours: null },
+    })
+  await expect(switchKind()).rejects.toMatchObject({ status: 400 })
+  await payload.update({ collection: 'listings', id, locale: 'es', data: { hours: null } })
+  expect((await switchKind()).kind).toBe('service')
+})

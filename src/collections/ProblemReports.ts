@@ -15,6 +15,7 @@ export const problemReportStatuses = [
   { label: 'Dismissed', value: 'dismissed' },
 ] as const
 
+// A report cannot outlive its Listing, even when deletion bypasses Payload hooks.
 export const cascadeProblemReportLinks: PostgresSchemaHook = ({ adapter, schema }) => {
   const column = adapter.rawTables.problem_reports?.columns.listing
   if (!column?.reference) throw new Error('Missing Problem Report Listing')

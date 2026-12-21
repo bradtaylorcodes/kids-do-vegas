@@ -1,4 +1,4 @@
-import type { CollectionBeforeChangeHook, Field, PayloadRequest } from 'payload'
+import type { CollectionBeforeChangeHook, Field, FieldHook, PayloadRequest } from 'payload'
 import { ValidationError } from 'payload'
 
 import type { Category, Listing } from '../payload-types'
@@ -24,7 +24,7 @@ const categoriesFor = async (req: PayloadRequest, ids: number[]) => {
   return docs
 }
 
-const eligible = (categories: Category[]) => {
+export const allowedAmenityIds = (categories: Category[]) => {
   const all = categories.flatMap((c) =>
     c.parent && typeof c.parent === 'object' ? [c, c.parent] : [c],
   )
@@ -61,17 +61,17 @@ function validateSeason(season: Season | null | undefined, path: string) {
   }
 }
 
-export const classify: CollectionBeforeChangeHook<Listing> = async ({ data, originalDoc, req }) => {
-  const listing = { ...originalDoc, ...data }
-  const categories = await categoriesFor(req, (listing.categories ?? []).map(idOf))
-  const inherited = new Set(categories.map((c) => c.directories))
-  data.directories =
-    listing.directoryOverride ||
-    (inherited.size > 1 ? 'both' : (categories[0]?.directories ?? null))
-  if (listing.kind !== 'event') data.overrides = { hidden: false, kind: false }
+export function inheritedDirectories(categories: Category[]) {
+  const values = new Set(categories.map((c) => c.directories))
+  return values.size > 1 ? 'both' : (categories[0]?.directories ?? null)
+}
+
+function validateDetails(listing: Partial<Listing>, categories: Category[]) {
+  if (listing.kind !== 'service' && listing.schedule)
+    invalid('schedule', 'Clear the schedule before changing this Service to another kind.')
   if (listing.kind === 'place') {
     validateSeason(listing.season, 'season')
-    const allowed = eligible(categories)
+    const allowed = allowedAmenityIds(categories)
     for (const [i, row] of (listing.amenities ?? []).entries()) {
       validateSeason(row.season, `amenities.${i}.season`)
       if (row.amenity && !allowed.delete(idOf(row.amenity)))
@@ -85,8 +85,39 @@ export const classify: CollectionBeforeChangeHook<Listing> = async ({ data, orig
     listing.hours ||
     Object.values(listing.season ?? {}).some((v) => v != null)
   ) {
-    invalid('kind', 'Only a Place can have Amenities, a season or daily hours.')
+    invalid('kind', 'Clear the Place details before changing kind.')
   }
+}
+
+// Changing kind affects both languages. Preserve translated text until an Editor
+// explicitly clears it in its original locale.
+export const checkTranslatedDetails: FieldHook = ({
+  value,
+  originalDoc,
+  siblingDocWithLocales,
+  req,
+}) => {
+  if (!originalDoc?.kind || originalDoc.kind === value) return value
+  const field =
+    originalDoc.kind === 'place' ? 'hours' : originalDoc.kind === 'service' ? 'schedule' : null
+  if (!field) return value
+  const other = req.locale === 'es' ? 'en' : 'es'
+  const translations = siblingDocWithLocales?.[field] as Record<string, unknown> | undefined
+  if (translations?.[other]) {
+    invalid(
+      'kind',
+      `Clear the ${other === 'es' ? 'Spanish' : 'English'} ${field} before changing kind.`,
+    )
+  }
+  return value
+}
+
+export const classify: CollectionBeforeChangeHook<Listing> = async ({ data, originalDoc, req }) => {
+  const listing = { ...originalDoc, ...data }
+  const categories = await categoriesFor(req, (listing.categories ?? []).map(idOf))
+  validateDetails(listing, categories)
+  data.directories = listing.directoryOverride || inheritedDirectories(categories)
+  if (listing.kind !== 'event') data.overrides = { hidden: false, kind: false }
   return data
 }
 
@@ -152,7 +183,15 @@ export const classificationFields: Field[] = [
   {
     type: 'collapsible',
     label: 'Place details',
-    admin: { condition: (data) => data.kind === 'place' },
+    admin: {
+      condition: (data) =>
+        data.kind === 'place' ||
+        Boolean(
+          data.hours ||
+          data.amenities?.length ||
+          Object.values(data.season ?? {}).some((value) => value != null),
+        ),
+    },
     fields: [
       season(),
       { name: 'hours', type: 'textarea', localized: true, label: 'Daily hours' },
@@ -168,7 +207,9 @@ export const classificationFields: Field[] = [
             required: true,
             filterOptions: async ({ data, req }) => ({
               id: {
-                in: [...eligible(await categoriesFor(req, (data.categories ?? []).map(idOf)))],
+                in: [
+                  ...allowedAmenityIds(await categoriesFor(req, (data.categories ?? []).map(idOf))),
+                ],
               },
             }),
           },

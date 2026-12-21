@@ -5,7 +5,7 @@ import { validations } from 'payload'
 
 import { isEditor, userIsEditor } from '../access/isEditor'
 import type { Listing } from '../payload-types'
-import { classificationFields, classify } from '../fields/classification'
+import { classificationFields, classify, checkTranslatedDetails } from '../fields/classification'
 import { dateInLasVegas, lasVegasTimeZone } from '../fields/lasVegasTime'
 import { markVerifiedEndpoint } from '../fields/lastVerified'
 import { listingFields } from '../fields/listing'
@@ -111,6 +111,7 @@ export const eventConstraints: PostgresSchemaHook = ({ schema, extendTable }) =>
   return schema
 }
 
+/** Prevent Category or Location deletion from silently changing a live Listing's scope. */
 export const restrictListingLinks: PostgresSchemaHook = ({ adapter, schema }) => {
   const keys = adapter.rawTables.listings_rels?.foreignKeys
   if (!keys?.locationsIdFk || !keys.categoriesIdFk) throw new Error('Missing Listing relationships')
@@ -119,12 +120,14 @@ export const restrictListingLinks: PostgresSchemaHook = ({ adapter, schema }) =>
   return schema
 }
 
+/** Visitors can read published Listings unless the Editor hid the Event. */
 const visibleToVisitors: Where = {
   and: [{ _status: { equals: 'published' } }, { 'overrides.hidden': { not_equals: true } }],
 }
 
 export const Listings: CollectionConfig = {
   slug: 'listings',
+  // Published slugs are immutable, so a duplicate could never acquire its own URL.
   disableDuplicate: true,
   versions: { drafts: true },
   admin: {
@@ -143,6 +146,7 @@ export const Listings: CollectionConfig = {
   fields: [
     {
       name: 'kind',
+      hooks: { beforeChange: [checkTranslatedDetails] },
       type: 'select',
       required: true,
       index: true,
@@ -166,7 +170,7 @@ export const Listings: CollectionConfig = {
       name: 'schedule',
       type: 'textarea',
       localized: true,
-      admin: { condition: (data) => data.kind === 'service' },
+      admin: { condition: (data) => data.kind === 'service' || Boolean(data.schedule) },
     },
     websiteField(),
     { name: 'phone', type: 'text' },
