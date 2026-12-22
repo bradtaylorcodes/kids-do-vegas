@@ -234,8 +234,17 @@ test('the bilingual header keeps all four links together without crowding the lo
     await page.goto(path)
     await page.evaluate(() => document.fonts.ready)
     const header = page.getByRole('banner')
-    for (const width of [320, 390, 640, 739, 740, 820, 1024, 1440]) {
+    for (const width of [320, 390, 640, 820, 821, 1001, 1440]) {
       await page.setViewportSize({ width, height: 800 })
+      const menu = header.getByRole('button', { name: /Menu|Menú/ })
+      if (width < 821) {
+        await expect(nav(page)).toBeHidden()
+        await menu.click()
+        await expect(menu).toHaveAttribute('aria-expanded', 'true')
+      } else {
+        await expect(menu).toBeHidden()
+      }
+      await expect(nav(page)).toBeVisible()
       const layout = await header.evaluate((element) => {
         const boxes = Array.from(element.querySelectorAll('a'), (link) =>
           link.getBoundingClientRect(),
@@ -243,9 +252,11 @@ test('the bilingual header keeps all four links together without crowding the lo
         const [logo, ...links] = boxes
         const language = links.pop()!
         const row = links[0]
+        const toggle = element.querySelector('button')!
+        if (toggle.offsetWidth) boxes.push(toggle.getBoundingClientRect())
         return {
           fits:
-            element.scrollWidth <= element.clientWidth &&
+            document.documentElement.scrollWidth <= window.innerWidth &&
             element.getBoundingClientRect().right <= window.innerWidth,
           separated: boxes.every((box, i) =>
             boxes
@@ -259,7 +270,10 @@ test('the bilingual header keeps all four links together without crowding the lo
               ),
           ),
           linksTogether:
-            links.length === 4 && links.every((link) => link.top === row.top && link.height >= 44),
+            links.length === 4 &&
+            links.every(
+              (link) => (link.top === row.top || link.left === row.left) && link.height >= 44,
+            ),
           logoAndLanguageAligned:
             Math.abs(logo.top + logo.height / 2 - language.top - language.height / 2) < 1,
           singleRow: row.top < logo.bottom,
@@ -270,8 +284,32 @@ test('the bilingual header keeps all four links together without crowding the lo
         separated: true,
         linksTogether: true,
         logoAndLanguageAligned: true,
-        singleRow: width >= 740,
+        singleRow: width >= 821,
       })
+      if (width < 821) {
+        await page.keyboard.press('Escape')
+        await expect(menu).toBeFocused()
+        await expect(nav(page)).toBeHidden()
+      }
     }
   }
+})
+
+test('the mobile menu dismisses outside and closes on navigation', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 })
+  await page.goto('/es/recursos')
+  const menu = page.getByRole('button', { name: 'Menú' })
+  await expect(page.getByRole('link', { name: 'English' })).toBeVisible()
+  await menu.click()
+  await page.mouse.click(100, 500)
+  await expect(menu).toHaveAttribute('aria-expanded', 'false')
+  await menu.click()
+  await nav(page).getByRole('link', { name: 'Eventos' }).click()
+  await expect(page).toHaveURL(/\/es\/eventos$/)
+  await expect(nav(page)).toBeHidden()
+  await menu.click()
+  await expect(nav(page).getByRole('link', { name: 'Eventos' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
 })

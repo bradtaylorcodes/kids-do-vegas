@@ -4,6 +4,7 @@
     "description": "Things to do with kids across the Las Vegas Valley."
   },
   "Navigation": {
+    "menu": "Menu",
     "label": "Main",
     "home": "Kids Do Vegas home",
     "resources": "Family Resources",
