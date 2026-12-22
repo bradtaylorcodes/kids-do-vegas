@@ -34,6 +34,12 @@ export async function CategoryBand({
 }) {
   const t = await getTranslations('Browse')
   const { title, filteredTitle, all, band, mascot } = directories[path]
+  const visibleCategories = categories.filter(
+    // Parents stand for their children, unless the parent is in the other Directory.
+    (c) =>
+      inDirectory(c.directories, path) &&
+      !categories.some((p) => p.slug === c.parent && inDirectory(p.directories, path)),
+  )
   const Heading = filters ? 'h1' : 'h2'
   return (
     <section className={`relative py-16 ${band}`}>
@@ -49,24 +55,19 @@ export async function CategoryBand({
           />
           <Heading>{t(filters ? filteredTitle : title)}</Heading>
         </div>
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3.5">
-          {categories
-            .filter(
-              // Parents stand for their children, unless the parent is in the other Directory.
-              (c) =>
-                inDirectory(c.directories, path) &&
-                !categories.some((p) => p.slug === c.parent && inDirectory(p.directories, path)),
-            )
-            .map((category) => (
-              <Link
-                key={category.slug}
-                href={browseLink(path, { ...filters, category: category.slug })}
-                aria-current={filters?.category === category.slug ? 'true' : undefined}
-                className="rounded-card no-underline hover:shadow-press aria-current:ring-4 aria-current:ring-ink aria-current:ring-offset-2 max-sm:last:odd:col-span-full [&>span]:w-full max-lg:[&>span]:flex-col max-lg:[&>span]:gap-1 max-lg:[&>span]:text-center max-sm:[&>span]:px-1"
-              >
-                <CategoryTile {...category} />
-              </Link>
-            ))}
+        <div
+          className={`grid grid-cols-2 gap-2.5 sm:gap-3.5 ${visibleCategories.length === 4 ? 'xl:grid-cols-4' : 'sm:grid-cols-3'}`}
+        >
+          {visibleCategories.map((category) => (
+            <Link
+              key={category.slug}
+              href={browseLink(path, { ...filters, category: category.slug })}
+              aria-current={filters?.category === category.slug ? 'true' : undefined}
+              className="rounded-card no-underline hover:shadow-press aria-current:ring-4 aria-current:ring-ink aria-current:ring-offset-2 max-sm:last:odd:col-span-full [&>span]:w-full max-lg:[&>span]:flex-col max-lg:[&>span]:gap-1 max-lg:[&>span]:text-center max-sm:[&>span]:px-1"
+            >
+              <CategoryTile {...category} />
+            </Link>
+          ))}
         </div>
         {!filters && (
           <div className="mt-6 text-center">
@@ -97,23 +98,33 @@ function Wave({ top = false }: { top?: boolean }) {
 export async function AreaLinks({ areas }: { areas: AreaSummary[] }) {
   const t = await getTranslations('Browse')
   return (
-    <section className="wrap-site py-8 sm:py-10">
-      <div className="mb-5 flex items-center justify-center gap-3">
-        <Image src="/art/jackrabbit.svg" width={64} height={69} alt="" className="w-12 sm:w-16" />
-        <h2>{t('explore')}</h2>
+    <section className="pt-8 sm:pt-10">
+      <div className="wrap-site">
+        <div className="mb-5 flex items-center justify-center gap-3">
+          <Image src="/art/jackrabbit.svg" width={64} height={69} alt="" className="w-12 sm:w-16" />
+          <h2>{t('explore')}</h2>
+        </div>
+        <div className="flex flex-wrap justify-center gap-3">
+          {areas.map((area) => (
+            <Link
+              key={area.slug}
+              className="chip bg-gold"
+              href={{ pathname: '/search', query: { area: area.slug } }}
+            >
+              <Pin />
+              {area.name}
+            </Link>
+          ))}
+        </div>
       </div>
-      <div className="flex flex-wrap justify-center gap-3">
-        {areas.map((area) => (
-          <Link
-            key={area.slug}
-            className="chip bg-gold"
-            href={{ pathname: '/search', query: { area: area.slug } }}
-          >
-            <Pin />
-            {area.name}
-          </Link>
-        ))}
-      </div>
+      <Image
+        src="/art/area-skyline.webp"
+        width={2172}
+        height={724}
+        sizes="100vw"
+        alt=""
+        className="mx-auto mt-6 h-auto w-full max-w-[2172px] [mask-image:linear-gradient(transparent,black_5%,black_95%,transparent)]"
+      />
     </section>
   )
 }

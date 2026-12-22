@@ -10,7 +10,8 @@ const categoryLook = new Map<string, Look>([
   ['music-arts', { icon: 'arts', color: 'bg-gold' }],
   ['healthcare', { icon: 'health', color: 'bg-tile-pink' }],
   ['family-assistance', { icon: 'assistance', color: 'bg-tile-green' }],
-  ['childcare-education', { icon: 'education', color: 'bg-gold' }],
+  ['childcare', { icon: 'childcare', color: 'bg-tile-blue' }],
+  ['education', { icon: 'education', color: 'bg-gold' }],
 ])
 
 // A Category added in the admin gets the fallback tile.

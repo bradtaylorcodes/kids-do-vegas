@@ -109,8 +109,8 @@ interface SampleResource {
   hours?: Translated
   splashPad?: boolean
   schedule?: Translated
-  /** A Category slug. */
-  category: string
+  /** Category slugs. */
+  categories: string[]
   /** An Organization name. */
   organization?: string
   /** Location names. None makes the Resource Valley-wide. */
@@ -137,7 +137,7 @@ export const sampleResources: SampleResource[] = [
       es: 'Tarjetas de biblioteca gratuitas para niños de cualquier edad, con ayuda con tareas después de clases.',
     },
     kind: 'service',
-    category: 'libraries',
+    categories: ['libraries'],
     organization: 'Las Vegas-Clark County Library District',
     locations: ['Clark County Library', 'Summerlin Library'],
     ageRange: { min: 0, max: 18 },
@@ -149,7 +149,7 @@ export const sampleResources: SampleResource[] = [
     title: { en: 'Green Valley Library' },
     description: { en: 'A Henderson library with a big children’s room.' },
     kind: 'place',
-    category: 'libraries',
+    categories: ['libraries'],
     organization: 'Henderson Libraries',
     locations: ['Green Valley Library'],
     ageRange: { min: 0, max: 18 },
@@ -160,7 +160,7 @@ export const sampleResources: SampleResource[] = [
     title: { en: 'Boulder City Library' },
     description: { en: 'The public library in Boulder City.' },
     kind: 'place',
-    category: 'libraries',
+    categories: ['libraries'],
     locations: ['Boulder City Library'],
     ageRange: { min: 0, max: 18 },
     costTier: 'free',
@@ -173,7 +173,7 @@ export const sampleResources: SampleResource[] = [
     },
     schedule: { en: '2nd Saturday, 9–11am', es: 'Segundo sábado, de 9 a 11am' },
     kind: 'service',
-    category: 'family-assistance',
+    categories: ['family-assistance'],
     organization: 'Three Square Food Bank',
     locations: ['Three Square Food Bank'],
     ageRange: { min: 0, max: 18 },
@@ -189,7 +189,7 @@ export const sampleResources: SampleResource[] = [
     },
     schedule: { en: 'Every day, 24 hours', es: 'Todos los días, las 24 horas' },
     kind: 'service',
-    category: 'family-assistance',
+    categories: ['family-assistance', 'childcare'],
     ageRange: { min: 0, max: 18 },
     costTier: 'free',
     website: 'https://www.nevada211.org',
@@ -199,7 +199,7 @@ export const sampleResources: SampleResource[] = [
     title: { en: 'Online Tutoring' },
     description: { en: 'Free live tutoring online with a library card, for grades K–12.' },
     kind: 'service',
-    category: 'childcare-education',
+    categories: ['education'],
     organization: 'Las Vegas-Clark County Library District',
     ageRange: { min: 5, max: 18 },
     costTier: 'free',
@@ -216,7 +216,7 @@ export const sampleResources: SampleResource[] = [
       es: '$19.95 por persona, menores de 1 año gratis',
     },
     kind: 'place',
-    category: 'museums-attractions',
+    categories: ['museums-attractions'],
     organization: 'Discovery Children’s Museum',
     locations: ['Discovery Children’s Museum'],
     ageRange: { min: 0, max: 12 },
@@ -234,7 +234,7 @@ export const sampleResources: SampleResource[] = [
     splashPad: true,
     hours: { en: 'Daily, 6am to 11pm', es: 'Todos los días, de 6am a 11pm' },
     kind: 'place',
-    category: 'parks-playgrounds',
+    categories: ['parks-playgrounds'],
     locations: ['Cornerstone Park'],
     ageRange: { min: 0, max: 18 },
     costTier: 'free',
@@ -244,7 +244,7 @@ export const sampleResources: SampleResource[] = [
     description: { en: 'An indoor pool with open swim for families.' },
     priceNote: { en: '$2 per child, $3 per adult' },
     kind: 'place',
-    category: 'sports-swim',
+    categories: ['sports-swim'],
     locations: ['Pavilion Center Pool'],
     ageRange: { min: 0, max: 18 },
     costTier: 'paid',
@@ -258,7 +258,7 @@ export const sampleResources: SampleResource[] = [
     },
     priceNote: { en: 'Small fee for 3D printing', es: 'Pequeño costo por impresión 3D' },
     kind: 'place',
-    category: 'music-arts',
+    categories: ['music-arts'],
     organization: 'Las Vegas-Clark County Library District',
     locations: ['Clark County Library'],
     ageRange: { min: 13, max: 18 },
@@ -703,13 +703,13 @@ export const seedSample = async (payload: Payload): Promise<void> => {
             ]
           : undefined,
         kind: resource.kind,
-        categories: [
+        categories: resource.categories.map((category) =>
           idOf(
             categories,
-            ({ slug }) => slug === resource.category,
-            `Sample Resource ${title} needs the Category ${resource.category}`,
+            ({ slug }) => slug === category,
+            `Sample Resource ${title} needs the Category ${category}`,
           ),
-        ],
+        ),
         organization: resource.organization
           ? idOf(
               organizations,
