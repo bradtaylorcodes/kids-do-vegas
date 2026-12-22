@@ -4,6 +4,7 @@
     "description": "Actividades para niños en todo el Valle de Las Vegas."
   },
   "Navigation": {
+    "menu": "Menú",
     "label": "Principal",
     "home": "Inicio de Kids Do Vegas",
     "resources": "Recursos familiares",
