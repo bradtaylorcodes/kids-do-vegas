@@ -1,7 +1,7 @@
 import { toYears } from '@/fields/ages'
 import { dateInLasVegas, lasVegasTime } from '@/fields/lasVegasTime'
 import type { Locale } from '@/i18n/routing'
-import type { Listing, Location } from '@/payload-types'
+import type { Amenity, Category, Listing, Location } from '@/payload-types'
 
 import { cachedRead } from './cachedRead'
 import { categoryOf, organizationNameOf, payload, translationStatusOf } from './relations'
@@ -13,7 +13,11 @@ export const getAreas = cachedRead(['areas'], async () => {
   return docs.map(({ slug, name }) => ({ slug, name }))
 })
 
-export const getCategories = cachedRead(['categories'], async (locale: Locale) => {
+const amenityOf = (value: number | Amenity) =>
+  typeof value === 'object' ? [{ slug: value.slug, name: value.name }] : []
+
+/** Every Category, with its parent's slug and the Amenities its Places can have. */
+export const getCategories = cachedRead(['categories', 'amenities'], async (locale: Locale) => {
   const { docs } = await (
     await payload()
   ).find({
@@ -21,11 +25,39 @@ export const getCategories = cachedRead(['categories'], async (locale: Locale) =
     locale,
     sort: 'id',
     pagination: false,
-    depth: 0,
+    depth: 1,
     overrideAccess: false,
   })
-  return docs.map(({ slug, name, directories }) => ({ slug, name, directories }))
+  return docs.map(({ slug, name, directories, parent, amenities }) => ({
+    slug,
+    name,
+    directories,
+    parent: typeof parent === 'object' ? (parent?.slug ?? null) : null,
+    amenities: (amenities ?? []).flatMap(amenityOf),
+  }))
 })
+
+type Season = NonNullable<Listing['season']>
+/** A season as stored, or null for year-round. */
+const seasonOf = (season: Season | null | undefined) =>
+  season?.startMonth && season.startDay && season.endMonth && season.endDay
+    ? {
+        startMonth: season.startMonth,
+        startDay: season.startDay,
+        endMonth: season.endMonth,
+        endDay: season.endDay,
+      }
+    : null
+
+const categoryWithParent = (value: number | Category) =>
+  typeof value === 'object'
+    ? [
+        {
+          ...categoryOf(value)!,
+          parent: typeof value.parent === 'object' ? (value.parent?.slug ?? null) : null,
+        },
+      ]
+    : []
 
 function summary(listing: Listing, locations: (number | Location)[]) {
   return {
@@ -33,7 +65,15 @@ function summary(listing: Listing, locations: (number | Location)[]) {
     description: listing.description,
     organization: organizationNameOf(listing.organization),
     slug: listing.slug,
+    kind: listing.kind,
     ageRange: toYears(listing.ageRange),
+    ageMonths: { min: listing.ageRange.min, max: listing.ageRange.max },
+    directories: listing.directories ?? null,
+    categories: (listing.categories ?? []).flatMap(categoryWithParent),
+    season: seasonOf(listing.season),
+    amenities: (listing.amenities ?? []).flatMap(({ amenity, season }) =>
+      amenityOf(amenity).map((a) => ({ ...a, season: seasonOf(season) })),
+    ),
     free: listing.costTier === 'free',
     priceNote: listing.priceNote,
     translationStatus: translationStatusOf(listing.translationStatus),
@@ -46,7 +86,7 @@ function summary(listing: Listing, locations: (number | Location)[]) {
 }
 
 export const getDirectoryListings = cachedRead(
-  ['listings', 'categories', 'locations', 'areas', 'organizations'],
+  ['listings', 'categories', 'amenities', 'locations', 'areas', 'organizations'],
   async (locale: Locale) => {
     const { docs } = await (
       await payload()
@@ -59,19 +99,14 @@ export const getDirectoryListings = cachedRead(
       overrideAccess: false,
     })
     return docs
-      .map((listing) => ({
-        kind: listing.kind,
-        ...summary(listing, listing.locations ?? []),
-        directories: listing.directories,
-        categories: (listing.categories ?? []).flatMap((c) => categoryOf(c) ?? []),
-      }))
+      .map((resource) => summary(resource, resource.locations ?? []))
       .sort((a, b) => a.title.localeCompare(b.title, locale))
   },
 )
 
 // Cache by the local calendar window, not by the instant someone opened the page.
 export const getEventsBetween = cachedRead(
-  ['listings', 'categories', 'locations', 'areas', 'organizations'],
+  ['listings', 'categories', 'amenities', 'locations', 'areas', 'organizations'],
   async (locale: Locale, start: string, end?: string) => {
     const { docs } = await (
       await payload()

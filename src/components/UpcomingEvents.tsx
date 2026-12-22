@@ -7,7 +7,7 @@ import { Link } from '@/i18n/navigation'
 
 import { BrowseControls } from './BrowseControls'
 import { ListingGrid } from './ListingGrid'
-import { browseLink, matches, readFilters, type Query } from './browseFilters'
+import { browseLink, matches, paginate, readFilters, type Query } from './browseFilters'
 
 export async function UpcomingEvents({
   query,
@@ -51,8 +51,9 @@ export async function UpcomingEvents({
   const listings = events.filter(
     (event) =>
       (activeDay === 'all' || selected.includes(dateInLasVegas(event.startsAt))) &&
-      matches(event, filters),
+      matches(event, filters, path),
   )
+  const shown = paginate(listings, full ? Number(query.page) : 1, full ? 8 : 4)
   const label = new Intl.DateTimeFormat(locale, {
     timeZone: 'UTC',
     weekday: 'short',
@@ -85,9 +86,10 @@ export async function UpcomingEvents({
       {full && <h2 className="mt-6">{t('events')}</h2>}
       <ListingGrid
         path={path}
-        listings={full ? listings : listings.slice(0, 4)}
+        listings={shown.items}
         filters={filters}
-        page={Number(query.page)}
+        page={shown.page}
+        pages={full ? shown.pages : 1}
       />
       {!full && (
         <div className="mt-6 text-center">

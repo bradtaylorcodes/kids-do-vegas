@@ -40,7 +40,8 @@
   },
   "ResourcesPage": {
     "title": "Recursos familiares",
-    "description": "Encuentra cuidado infantil, educación, atención médica y ayuda para familias en Las Vegas."
+    "description": "Encuentra cuidado infantil, educación, atención médica y ayuda para familias en Las Vegas.",
+    "titlePage": "Recursos familiares – Página {page}"
   },
   "EventsPage": {
     "title": "Eventos",
@@ -128,7 +129,7 @@
     "all": "Todas las fechas",
     "allThingsToDo": "Ver todos los lugares",
     "results": "Resultados de búsqueda",
-    "thingsToDoCount": "{count, plural, one {# lugar} other {# lugares}}",
+    "thingsToDoCount": "{count, plural, one {# plan} other {# planes}}",
     "quickFree": "Planes gratis",
     "quickParks": "Parques y juegos",
     "quickLibraries": "Bibliotecas",
@@ -136,11 +137,22 @@
     "relatedResources": "Más en este lugar",
     "noResults": "Sin resultados. Busca un parque, un evento o un barrio.",
     "allMatches": "Ver los {count} resultados",
-    "quickStories": "Cuentacuentos"
+    "quickStories": "Cuentacuentos",
+    "ageGroups": "Grupos de edad",
+    "exactAges": "Edades exactas",
+    "underOne": "Menos de 1 año",
+    "exactAge": "{age} años",
+    "matchLegend": "Con más de una edad",
+    "matchAll": "Para todos los niños",
+    "matchAny": "Para cualquier niño",
+    "date": "Fecha de visita",
+    "onDate": "El {date}",
+    "amenities": "Instalaciones"
   },
   "ThingsToDoPage": {
     "title": "Qué hacer",
-    "description": "Explora parques, bibliotecas, museos y otros lugares para ir con niños en Las Vegas."
+    "description": "Explora parques, bibliotecas, museos y otros lugares para ir con niños en Las Vegas.",
+    "titlePage": "Qué hacer – Página {page}"
   },
   "SearchPage": {
     "title": "Buscar",

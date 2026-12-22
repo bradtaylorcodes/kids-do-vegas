@@ -1,8 +1,12 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { redirect } from 'next/navigation'
+import { cache } from 'react'
 
-import { getAreas, getCategories, getDirectoryListings } from '@/data/browse'
+import type { Locale } from '@/i18n/routing'
+import { getAreas } from '@/data/browse'
+import { searchDirectory } from '@/data/directory'
 import { getPathname } from '@/i18n/navigation'
+import { localeAlternates } from '@/i18n/metadata'
 import { BrowseControls } from './BrowseControls'
 import { AreaLinks, CategoryBand } from './BrowseSections'
 import { ListingGrid } from './ListingGrid'
@@ -11,24 +15,55 @@ import {
   inDirectory,
   directories,
   directoryPaths,
-  matches,
   readFilters,
   type Directory,
+  type Query,
 } from './browseFilters'
 import type { SectionProps } from './sectionMetadata'
+
+const pageNumber = (value: string | string[] | undefined) =>
+  Math.max(1, Math.floor(Number([value].flat()[0])) || 1)
+
+// Metadata and the page can receive different objects for the same query.
+// Give React a value key so both use the same filtered and sorted results.
+const directoryResults = cache((locale: Locale, path: Directory, key: string) => {
+  const query: Query = JSON.parse(key)
+  return searchDirectory(locale, path, readFilters(query), pageNumber(query.page))
+})
+
+/**
+ * Page 1 of a Directory, filtered or not, points to the Directory itself. #62 and #63 will
+ * point views filtered only by Category or only by Area to their landing pages. Later pages
+ * keep their own URL, filters included, so their Listings can be found.
+ */
+export function directoryMetadata(path: Directory) {
+  const namespace = path === '/things-to-do' ? 'ThingsToDoPage' : 'ResourcesPage'
+  return async function generateMetadata({ params, searchParams }: SectionProps) {
+    const { locale } = await params
+    const query = await searchParams
+    // A page past the end shows the last one.
+    const { page, filters } = await directoryResults(locale, path, JSON.stringify(query))
+    const t = await getTranslations({ locale, namespace })
+    const { query: canonical } = browseLink(path, filters, page)
+    return {
+      title: page > 1 ? t('titlePage', { page }) : t('title'),
+      description: t('description'),
+      alternates: localeAlternates(locale, page > 1 ? { pathname: path, query: canonical } : path),
+    }
+  }
+}
 
 export function directoryPage(path: Directory) {
   return async function DirectoryPage({ params, searchParams }: SectionProps) {
     const { locale } = await params
     setRequestLocale(locale)
     const query = await searchParams
-    const filters = readFilters(query)
-    const [areas, categories, directoryListings, t] = await Promise.all([
+    const [areas, results, t] = await Promise.all([
       getAreas(),
-      getCategories(locale),
-      getDirectoryListings(locale),
+      directoryResults(locale, path, JSON.stringify(query)),
       getTranslations('Browse'),
     ])
+    const { categories, filters } = results
     const category = categories.find((c) => c.slug === filters.category)
     const target =
       category && directoryPaths.find((candidate) => inDirectory(category.directories, candidate))
@@ -41,9 +76,9 @@ export function directoryPage(path: Directory) {
         }) + '#results',
       )
     }
-    const listings = directoryListings.filter(
-      (r) => inDirectory(r.directories, path) && matches(r, filters),
-    )
+    if (results.removedAmenities) {
+      redirect(getPathname({ locale, href: browseLink(path, filters, results.page) }) + '#results')
+    }
     return (
       <>
         <CategoryBand path={path} categories={categories} filters={filters} />
@@ -51,15 +86,17 @@ export function directoryPage(path: Directory) {
           <BrowseControls
             path={path}
             categories={categories.filter((c) => inDirectory(c.directories, path))}
+            amenities={results.amenities}
             areas={areas}
             filters={filters}
           />
-          <h2 className="mt-8">{t(directories[path].count, { count: listings.length })}</h2>
+          <h2 className="mt-8">{t(directories[path].count, { count: results.total })}</h2>
           <ListingGrid
             path={path}
-            listings={listings}
+            listings={results.items}
             filters={filters}
-            page={Number(query.page)}
+            page={results.page}
+            pages={results.pages}
           />
         </section>
         <AreaLinks areas={areas} />

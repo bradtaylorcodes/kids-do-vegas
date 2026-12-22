@@ -37,3 +37,11 @@ Store indexed effective Directory placement for search. Recompute it on Listing 
 Store inclusive whole months 0–227. A whole-year maximum includes the last month before the next birthday. The admin can enter either unit.
 
 The initial deployment starts with an empty database. No legacy Resource conversion is required.
+
+## Directory filtering for #58
+
+Directory search and filters run in memory over the cached Directory reads, not in the database query. Each language's Places and Services are one cached read, and upcoming Events are another. Every save refreshes them by tag (ADR 0004), so a filter or page costs no query. SQL would make the filters harder, not faster, at this size. An Amenity's season must be checked on the same row as the Amenity. Keyword search folds accents and matches synonyms such as swimming and pool. Sorting by title follows each language's collation.
+
+Revisit this when a cached read nears Next's 2 MB cache entry limit, roughly a few thousand Listings. Then move the filters into the query, with each filter combination cached on its own.
+
+Several ages match "all" by default in Things to Do and "any" in Family Resources. Visitors can switch with the `match` parameter. Age Groups and exact ages both match the stored range in months by overlap. A page filtered only by Category or only by Area is canonical to its Directory until #62 and #63 add landing pages. Page 2 and later keep their own canonical URL, with filters included.

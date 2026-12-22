@@ -18,7 +18,7 @@ export default async function SearchPage({ params, searchParams }: SectionProps)
   const { locale } = await params
   setRequestLocale(locale)
   const filters = readFilters(await searchParams)
-  const [events, directoryListings, areas, t] = await Promise.all([
+  const [events, resources, areas, t] = await Promise.all([
     upcomingEvents(locale),
     getDirectoryListings(locale),
     getAreas(),
@@ -28,13 +28,13 @@ export default async function SearchPage({ params, searchParams }: SectionProps)
     {
       path: '/events',
       title: t('events'),
-      listings: events.filter((event) => matches(event, filters)),
+      listings: events.filter((event) => matches(event, filters, '/events')),
     },
     ...directoryPaths.map((path) => ({
       path,
       title: t(directories[path].title),
-      listings: directoryListings.filter(
-        (listing) => inDirectory(listing.directories, path) && matches(listing, filters),
+      listings: resources.filter(
+        (resource) => inDirectory(resource.directories, path) && matches(resource, filters, path),
       ),
     })),
   ] as const
@@ -57,7 +57,7 @@ export default async function SearchPage({ params, searchParams }: SectionProps)
                   </Link>
                 )}
               </div>
-              <ListingGrid path={path} listings={listings.slice(0, 4)} filters={filters} page={1} />
+              <ListingGrid path={path} listings={listings.slice(0, 4)} filters={filters} />
             </section>
           ),
       )}
