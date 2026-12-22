@@ -12,15 +12,15 @@ export const ageGroups = [
 ] as const
 
 /** Exact ages a visitor can pick, in years. Each covers the year up to the next birthday. */
-export const exactAges = Array.from({ length: 19 }, (_, years) => String(years))
+export const exactAges = Array.from({ length: 19 }, (_, years) => ({
+  key: String(years),
+  years,
+  min: years * 12,
+  max: years * 12 + 11,
+}))
 
-/** An Age Group key or an exact age, as months. */
-export function ageMonths(age: string) {
-  const group = ageGroups.find(({ key }) => key === age)
-  if (group) return group
-  const years = Number(age)
-  return { min: years * 12, max: years * 12 + 11 }
-}
+const ageChoices = [...ageGroups, ...exactAges]
+export type AgeChoice = (typeof ageChoices)[number]
 
 /** An Age Group, or an exact age in years, as the age filter names it. */
 export const ageLabel = (
@@ -28,10 +28,10 @@ export const ageLabel = (
     key: 'underOne' | 'exactAge' | (typeof ageGroups)[number]['key'],
     values?: { age: number },
   ) => string,
-  age: string,
+  age: AgeChoice,
 ) => {
-  if (!/^\d+$/.test(age)) return t(age as (typeof ageGroups)[number]['key'])
-  return age === '0' ? t('underOne') : t('exactAge', { age: Number(age) })
+  if (!('years' in age)) return t(age.key)
+  return age.years === 0 ? t('underOne') : t('exactAge', { age: age.years })
 }
 
 export type Query = Record<string, string | string[] | undefined>
@@ -47,10 +47,7 @@ export function readFilters(query: Query) {
     category: first('category'),
     area: first('area'),
     // Age Groups first, then exact ages youngest first, each once.
-    age: [
-      ...ageGroups.filter(({ key }) => ages.includes(key)).map(({ key }) => key as string),
-      ...exactAges.filter((years) => ages.includes(years)),
-    ],
+    age: ageChoices.filter(({ key }) => ages.includes(key)),
     match: (match === 'all' || match === 'any' ? match : '') as 'all' | 'any' | '',
     amenity: [...new Set(all('amenity'))],
     date: /^\d{4}-\d{2}-\d{2}$/.test(date) && !isNaN(Date.parse(date)) ? date : '',
@@ -104,7 +101,7 @@ export function matches(listing: Listing, filters: Filters, path: BrowsePath = '
   )
     return false
   if (q) {
-    const text = normalize(
+    let text = normalize(
       [
         listing.title,
         listing.description,
@@ -114,6 +111,12 @@ export function matches(listing: Listing, filters: Filters, path: BrowsePath = '
         ...listing.locations.flatMap((location) => [location.name, location.area]),
       ].join(' '),
     )
+    // A park may advertise its seasonal features in its description, too.
+    if (date) {
+      for (const amenity of listing.amenities) {
+        if (!inSeason(amenity.season, date)) text = text.replaceAll(normalize(amenity.name), ' ')
+      }
+    }
     if (
       !normalize(q)
         .split(/\s+/)
@@ -125,10 +128,8 @@ export function matches(listing: Listing, filters: Filters, path: BrowsePath = '
   if (area && listing.locations.length && !listing.locations.some((l) => l.areaSlug === area))
     return false
   if (!age.length) return true
-  const fits = (selected: string) => {
-    const { min, max } = ageMonths(selected)
-    return listing.ageMonths.min <= max && listing.ageMonths.max >= min
-  }
+  const fits = ({ min, max }: AgeChoice) =>
+    listing.ageMonths.min <= max && listing.ageMonths.max >= min
   return (filters.match || defaultMatch(path)) === 'all' ? age.every(fits) : age.some(fits)
 }
 
@@ -178,7 +179,8 @@ export type BrowsePath = Directory | '/' | '/events' | '/search'
  * and the form's always-checked radio share one URL.
  */
 export function browseLink(pathname: BrowsePath, filters: Partial<Filters>, page = 1) {
-  const { match, ...rest } = filters
+  const { match, age, ...other } = filters
+  const rest = { ...other, age: age?.map(({ key }) => key) }
   const matters = match && match !== defaultMatch(pathname) && (filters.age?.length ?? 0) > 1
   const query = Object.fromEntries(
     Object.entries(matters ? { ...rest, match } : rest).filter(([, value]) => value?.length),

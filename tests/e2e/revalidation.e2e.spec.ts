@@ -45,7 +45,7 @@ const updateField = async (
   collection: CollectionSlug,
   id: number,
   locale: 'en' | 'es',
-  data: Record<string, string | number>,
+  data: Record<string, string | number | null>,
 ) => {
   const response = await page.request.patch(`/api/${collection}/${id}?locale=${locale}`, { data })
   expect(response.ok(), `updating ${collection} ${id}`).toBe(true)
@@ -150,6 +150,33 @@ test('changing a Category moves its Listings between cached Directories', async 
   } finally {
     await updateField(page, 'categories', id, 'en', { directories: 'outings' })
   }
+})
+
+test('setting and clearing a Listing override refreshes both cached Directories', async ({
+  page,
+}) => {
+  const { id } = await findOne(page.request, 'listings', 'title', 'Cornerstone Park')
+  const check = async (family: boolean) => {
+    for (const [path, visible] of [
+      ['/things-to-do', !family],
+      ['/resources', family],
+      ['/es/que-hacer', !family],
+      ['/es/recursos', family],
+    ] as const) {
+      const main = await visit(page, path + '?q=cornerstone')
+      await expect(main.locator('article a[href$="/cornerstone-park"]')).toHaveCount(
+        visible ? 1 : 0,
+      )
+    }
+  }
+  await check(false)
+  try {
+    await updateField(page, 'listings', id, 'en', { directoryOverride: 'family' })
+    await check(true)
+  } finally {
+    await updateField(page, 'listings', id, 'en', { directoryOverride: null })
+  }
+  await check(false)
 })
 
 test('editing a Listing, its Location or its Area refreshes the cached Directory', async ({

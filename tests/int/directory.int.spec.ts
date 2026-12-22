@@ -209,6 +209,7 @@ describe('Amenities and seasons', () => {
   beforeEach(async () => {
     await listing({
       title: 'Sunset Park',
+      description: 'A lake and a splash pad for kids.',
       amenities: [{ amenity: splashPad.id, season: summer }],
     })
   })
@@ -224,6 +225,8 @@ describe('Amenities and seasons', () => {
       'Sunset Park',
     ])
     expect(await titles('/things-to-do', 'amenity=splash-pad&date=2026-12-24')).toEqual([])
+    expect(await titles('/things-to-do', 'q=splash+pad&date=2026-12-24')).toEqual([])
+    expect(await titles('/things-to-do', 'q=lake&date=2026-12-24')).toEqual(['Sunset Park'])
     expect(await titles('/things-to-do', 'q=splash&date=2026-12-24')).toEqual([])
     expect(await titles('/things-to-do', 'date=2026-12-24')).toEqual(['Sunset Park'])
   })

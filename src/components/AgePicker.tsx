@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
-import { ageGroups, ageLabel, exactAges, type Filters } from './browseFilters'
+import { ageGroups, ageLabel, exactAges, type AgeChoice, type Filters } from './browseFilters'
 
 const chip = 'chip cursor-pointer has-checked:bg-ink has-checked:text-paper'
 
@@ -18,15 +18,17 @@ export function AgePicker({
 }) {
   const t = useTranslations('Browse')
   const [selected, setSelected] = useState(initial)
-  const checkbox = (age: string) => (
+  const checkbox = (age: AgeChoice) => (
     <input
       type="checkbox"
       name="age"
-      value={age}
-      checked={selected.includes(age)}
+      value={age.key}
+      checked={selected.some((a) => a.key === age.key)}
       className="size-4 accent-ink"
       onChange={(event) =>
-        setSelected(event.target.checked ? [...selected, age] : selected.filter((a) => a !== age))
+        setSelected(
+          event.target.checked ? [...selected, age] : selected.filter((a) => a.key !== age.key),
+        )
       }
     />
   )
@@ -56,19 +58,19 @@ export function AgePicker({
       >
         <fieldset className="grid gap-2 sm:grid-cols-2">
           <legend className="mb-1 text-label font-heavy">{t('ageGroups')}</legend>
-          {ageGroups.map(({ key }) => (
-            <label key={key} className={chip}>
-              {checkbox(key)}
-              {t(key)}
+          {ageGroups.map((age) => (
+            <label key={age.key} className={chip}>
+              {checkbox(age)}
+              {ageLabel(t, age)}
             </label>
           ))}
         </fieldset>
         <fieldset className="flex flex-wrap gap-1.5">
           <legend className="mb-1 text-label font-heavy">{t('exactAges')}</legend>
           {exactAges.map((age) => (
-            <label key={age} className={`${chip} px-2.5`}>
+            <label key={age.key} className={`${chip} px-2.5`}>
               {checkbox(age)}
-              <span aria-hidden="true">{age === '0' ? '<1' : age}</span>
+              <span aria-hidden="true">{age.years === 0 ? '<1' : age.years}</span>
               <span className="sr-only">{ageLabel(t, age)}</span>
             </label>
           ))}

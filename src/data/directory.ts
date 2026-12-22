@@ -27,13 +27,18 @@ export async function searchDirectory(locale: Locale, path: Directory, filters: 
     upcomingEvents(locale),
     getCategories(locale),
   ])
+  const amenities = amenityChoices(categories, path, filters.category, locale)
+  const active = relevantFilters(filters, amenities)
   const matching = [...resources, ...events]
-    .filter((listing) => inDirectory(listing.directories, path) && matches(listing, filters, path))
+    .filter((listing) => inDirectory(listing.directories, path) && matches(listing, active, path))
     .sort((a, b) => a.title.localeCompare(b.title, locale) || a.slug.localeCompare(b.slug))
   return {
     ...paginate(matching, page, directoryPageSize),
     total: matching.length,
-    amenities: amenityChoices(categories, path, filters.category, locale),
+    amenities,
+    filters: active,
+    removedAmenities: active.amenity.length !== filters.amenity.length,
+    categories,
   }
 }
 
@@ -56,4 +61,10 @@ function amenityChoices(
     : categories.filter((c) => inDirectory(c.directories, path))
   const amenities = new Map(scope.flatMap((c) => c.amenities).map((a) => [a.slug, a]))
   return [...amenities.values()].sort((a, b) => a.name.localeCompare(b.name, locale))
+}
+
+/** A GET form can submit the previous Category's checkboxes with a new Category. */
+function relevantFilters(filters: Filters, choices: CategorySummary['amenities']) {
+  const amenity = filters.amenity.filter((slug) => choices.some((choice) => choice.slug === slug))
+  return { ...filters, amenity }
 }

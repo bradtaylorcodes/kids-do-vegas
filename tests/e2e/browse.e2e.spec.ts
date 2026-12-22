@@ -113,6 +113,23 @@ test('family assistance is in Family Resources and area searches retain Valley-w
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
 
+  test('changing Category clears incompatible Amenities from tiles and GET forms', async ({
+    page,
+  }) => {
+    for (const via of ['tile', 'form']) {
+      await page.goto('/things-to-do?amenity=splash-pad')
+      if (via === 'tile') {
+        await page.getByRole('link', { name: 'Libraries', exact: true }).click()
+      } else {
+        await page.getByLabel('Category').selectOption('libraries')
+        await page.getByRole('button', { name: 'Apply filters' }).click()
+      }
+      await expect(page).toHaveURL(/category=libraries#results$/)
+      await expect(page.getByRole('article')).toHaveCount(3)
+      expect(new URL(page.url()).searchParams.has('amenity')).toBe(false)
+    }
+  })
+
   test('the Directory filters work, Amenity seasons included', async ({ page }) => {
     await page.goto('/things-to-do')
     await page.getByLabel('Category').selectOption('parks-playgrounds')
@@ -144,4 +161,21 @@ test('a view filtered only by Category points search engines to the Directory', 
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', /\/es\/que-hacer$/)
   await expect(page.locator('link[hreflang=en]')).toHaveAttribute('href', /\/things-to-do$/)
   await expect(page).toHaveTitle(/^Qué hacer/)
+})
+
+test('seasonal keywords in park descriptions respect the date in both languages', async ({
+  page,
+}) => {
+  for (const [path, query] of [
+    ['/things-to-do', 'splash+pad'],
+    ['/es/que-hacer', 'area+de+chapoteo'],
+  ] as const) {
+    const park = page.locator('article a[href$="/cornerstone-park"]')
+    await page.goto(path + '?q=' + query + '&date=2026-07-04')
+    await expect(park).toBeVisible()
+    await page.goto(path + '?q=' + query + '&date=2026-12-24')
+    await expect(park).toHaveCount(0)
+    await page.goto(path + '?q=cornerstone&date=2026-12-24')
+    await expect(park).toBeVisible()
+  }
 })

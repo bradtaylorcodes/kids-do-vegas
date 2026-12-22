@@ -1,7 +1,9 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { redirect } from 'next/navigation'
+import { cache } from 'react'
 
-import { getAreas, getCategories } from '@/data/browse'
+import type { Locale } from '@/i18n/routing'
+import { getAreas } from '@/data/browse'
 import { searchDirectory } from '@/data/directory'
 import { getPathname } from '@/i18n/navigation'
 import { localeAlternates } from '@/i18n/metadata'
@@ -15,11 +17,19 @@ import {
   directoryPaths,
   readFilters,
   type Directory,
+  type Query,
 } from './browseFilters'
 import type { SectionProps } from './sectionMetadata'
 
 const pageNumber = (value: string | string[] | undefined) =>
   Math.max(1, Math.floor(Number([value].flat()[0])) || 1)
+
+// Metadata and the page can receive different objects for the same query.
+// Give React a value key so both use the same filtered and sorted results.
+const directoryResults = cache((locale: Locale, path: Directory, key: string) => {
+  const query: Query = JSON.parse(key)
+  return searchDirectory(locale, path, readFilters(query), pageNumber(query.page))
+})
 
 /**
  * Page 1 of a Directory, filtered or not, points to the Directory itself. #62 and #63 will
@@ -31,9 +41,8 @@ export function directoryMetadata(path: Directory) {
   return async function generateMetadata({ params, searchParams }: SectionProps) {
     const { locale } = await params
     const query = await searchParams
-    const filters = readFilters(query)
     // A page past the end shows the last one.
-    const { page } = await searchDirectory(locale, path, filters, pageNumber(query.page))
+    const { page, filters } = await directoryResults(locale, path, JSON.stringify(query))
     const t = await getTranslations({ locale, namespace })
     const { query: canonical } = browseLink(path, filters, page)
     return {
@@ -49,13 +58,12 @@ export function directoryPage(path: Directory) {
     const { locale } = await params
     setRequestLocale(locale)
     const query = await searchParams
-    const filters = readFilters(query)
-    const [areas, categories, results, t] = await Promise.all([
+    const [areas, results, t] = await Promise.all([
       getAreas(),
-      getCategories(locale),
-      searchDirectory(locale, path, filters, pageNumber(query.page)),
+      directoryResults(locale, path, JSON.stringify(query)),
       getTranslations('Browse'),
     ])
+    const { categories, filters } = results
     const category = categories.find((c) => c.slug === filters.category)
     const target =
       category && directoryPaths.find((candidate) => inDirectory(category.directories, candidate))
@@ -67,6 +75,9 @@ export function directoryPage(path: Directory) {
           href: browseLink(target, filters),
         }) + '#results',
       )
+    }
+    if (results.removedAmenities) {
+      redirect(getPathname({ locale, href: browseLink(path, filters, results.page) }) + '#results')
     }
     return (
       <>
