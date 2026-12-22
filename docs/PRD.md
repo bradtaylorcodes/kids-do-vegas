@@ -242,7 +242,7 @@ One Next.js app with Payload CMS v3 inside it (TypeScript, Postgres). See [ADR 0
 
 ## 10. Launch criteria
 
-- [ ] About **40 published Places and Services** spread across every Area and every launch Category: Parks & Playgrounds, Libraries, Museums & Attractions, Indoor Play, Sports & Swim, Music & Arts, Healthcare, Family Assistance, Childcare & Education.
+- [ ] About **40 published Places and Services** spread across every Area and every launch Category: Parks & Playgrounds, Libraries, Museums & Attractions, Indoor Play, Sports & Swim, Music & Arts, Healthcare, Family Assistance, Childcare and Education.
 - [ ] The library Collector has run successfully for **7 days in a row**, and the calendar shows at least 2 weeks of Events.
 - [ ] Every published Listing has a **Spanish translation**.
 - [ ] Each Directory returns scoped search results in both languages.

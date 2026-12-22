@@ -53,8 +53,13 @@ export const referenceCategories = [
   },
   {
     directories: 'family' as const,
-    slug: 'childcare-education',
-    name: { en: 'Childcare & Education', es: 'Cuidado infantil y educación' },
+    slug: 'childcare',
+    name: { en: 'Childcare', es: 'Cuidado infantil' },
+  },
+  {
+    directories: 'family' as const,
+    slug: 'education',
+    name: { en: 'Education', es: 'Educación' },
   },
 ]
 

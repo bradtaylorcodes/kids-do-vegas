@@ -40,8 +40,8 @@ export default async function HomePage({
   const browse = await getTranslations('Browse')
   return (
     <>
-      <div className="relative isolate bg-turquoise pt-5 text-center md:pt-[clamp(26px,3vw,56px)] md:pb-36">
-        <div className="wrap-site space-y-3 md:max-w-[min(52%,720px)]">
+      <div className="relative isolate flex min-h-[78svh] flex-col justify-center bg-turquoise pt-5 text-center md:min-h-[68svh] md:pt-[4svh] md:pb-[max(9rem,19svh)]">
+        <div className="wrap-site my-auto space-y-3 md:max-w-[min(52%,720px)]">
           <h1 className="max-xs:text-[32px] md:max-xl:text-[clamp(32px,4vw,40px)]">
             {t('heading')}
           </h1>
@@ -51,7 +51,7 @@ export default async function HomePage({
           </form>
         </div>
         <div
-          className="relative -z-1 h-[clamp(144px,40vw,250px)] bg-[url(/art/red-rock.svg)] bg-[length:100%_100%] md:absolute md:inset-0 md:h-auto"
+          className="relative -z-1 h-[clamp(max(200px,45vw),44svh,96vw)] bg-[url(/art/red-rock.svg)] bg-[length:100%_100%] md:absolute md:inset-x-0 md:bottom-0 md:h-full md:max-h-[48vw]"
           aria-hidden="true"
         >
           <svg
@@ -73,21 +73,21 @@ export default async function HomePage({
             alt=""
             width={222}
             height={240}
-            className="absolute bottom-[16%] left-[6%] h-auto w-[25%] md:left-[5%] md:w-[11%]"
+            className="absolute bottom-[19%] left-[1%] h-auto w-[32%] md:bottom-[16%] md:left-[5%] md:w-[11%]"
           />
           <Image
             src="/art/tortoise.svg"
             alt=""
             width={300}
             height={218}
-            className="absolute bottom-[11%] left-[32%] h-auto w-[26%] md:left-[16%] md:w-[11%]"
+            className="absolute bottom-[9%] left-[29%] h-auto w-[34%] md:bottom-[11%] md:left-[16%] md:w-[11%]"
           />
           <Image
             src="/art/roadrunner.svg"
             alt=""
             width={279}
             height={200}
-            className="absolute right-[6%] bottom-[16%] h-auto w-[34%] -scale-x-100 md:w-[17%]"
+            className="absolute right-[1%] bottom-[19%] h-auto w-[41%] -scale-x-100 md:right-[6%] md:bottom-[16%] md:w-[17%]"
           />
         </div>
       </div>

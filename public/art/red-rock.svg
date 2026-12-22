@@ -1,4 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 420" preserveAspectRatio="none">
+  <!-- The phone hero is nearly square. Compensate for the narrower viewBox scale. -->
+  <style>
+    @media (max-aspect-ratio: 2/1) {
+      .vegetation { transform: scale(1.8, .72); }
+      .sky-cloud { transform: scale(2, .65); }
+    }
+  </style>
   <defs>
     <!-- Sunlit fins and their shaded eastern faces. -->
     <g id="fin">
@@ -18,7 +25,7 @@
       <path fill="#3c9166" d="M0 2L-36-11-15-10-27-31-5-12-8-41 5-15 12-42 13-14 31-31 21-7 41-12 5 5 12 19Z"/>
       <path fill="#bad65f" d="M1 0L-9-33 3-15 12-42 8-10 30-29 14-4 34-10 8 4Z"/>
     </g>
-    <g id="joshua">
+    <g id="joshua"><g class="vegetation">
       <path stroke="#673744" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-width="19" d="M0 2L19-84 18-135 42-173 34-212M19-121L-18-154-26-179M41-170L78-196 86-219M16-70L56-109 111-124 134-153M84-118L83-146"/>
       <path stroke="#a95537" stroke-linecap="round" fill="none" stroke-width="7" d="M5-7L24-81 23-133 45-165M35-94L57-114 106-127M-12-154L8-136M59-189L78-202"/>
       <use href="#crown" transform="translate(-26 -178) scale(.9)"/>
@@ -26,22 +33,22 @@
       <use href="#crown" transform="translate(94 -220) scale(.9)"/>
       <use href="#crown" transform="translate(83 -151) scale(.52)"/>
       <use href="#crown" transform="translate(134 -156) scale(.94)"/>
-    </g>
-    <g id="scrub">
+    </g></g>
+    <g id="scrub"><g class="vegetation">
       <path fill="#216660" d="M-39 0Q-40-19-25-16Q-27-34-9-25Q-3-43 12-35Q22-32 19-21Q41-24 39 0Z"/>
       <path fill="#65ab62" d="M-36 0Q-45-18-24-17Q-18-34-3-23Q10-22 8-11Q23-10 24 0Z"/>
-    </g>
-    <g id="bloom">
+    </g></g>
+    <g id="bloom"><g class="vegetation">
       <path fill="#267861" d="M0 0Q-46-19-49-46L-12-15Q-33-56-22-73L1-21Q-3-70 19-80L11-21Q25-51 46-50L18-8 49-17 34 0Z"/>
       <path stroke="#225e55" stroke-width="4" fill="none" d="M0 0L-6-65M3-3L38-54M2-4L-37-44"/>
       <g fill="#ffcb45">
         <circle cx="-36" cy="-44" r="10"/><circle cx="-25" cy="-50" r="8"/><circle cx="-29" cy="-37" r="8"/>
         <circle cx="37" cy="-52" r="11"/><circle cx="46" cy="-46" r="8"/><circle cx="36" cy="-41" r="8"/>
-      </g>
+      </g></g>
       <path fill="#a78bdf" d="M-6-81Q5-70-6-60Q-18-68-6-81M-6-49Q-19-50-19-62Q-8-62-6-49Q-5-63 7-63Q6-52-6-49M-4-32Q-18-35-18-46Q-7-45-4-32Q-2-48 10-48Q8-37-4-32"/>
       <circle fill="#f37735" cx="-32" cy="-44" r="5"/><circle fill="#f37735" cx="40" cy="-48" r="5"/>
     </g>
-    <path id="cloud" fill="#fff5d7" d="M0 0Q1-10 35-10Q49-34 76-27Q115-73 145-18Q169-19 177-6L211 0Z"/>
+    <g id="cloud"><path class="sky-cloud" fill="#fff5d7" d="M0 0Q1-10 35-10Q49-34 76-27Q115-73 145-18Q169-19 177-6L211 0Z"/></g>
   </defs>
   <use href="#cloud" transform="translate(199 59) scale(.51)"/>
   <use href="#cloud" transform="translate(989 48) scale(.61)"/>
