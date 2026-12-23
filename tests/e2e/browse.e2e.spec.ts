@@ -60,6 +60,22 @@ test('home category icons fit inside the circles up to the desktop breakpoint', 
   }
 })
 
+test('Spanish family categories switch to four desktop columns above 1150px', async ({ page }) => {
+  await page.goto('/es')
+  await page.evaluate(() => document.fonts.ready)
+  const tiles = page.locator(
+    'main a[href="/es/categorias/healthcare"], main a[href="/es/categorias/education"]',
+  )
+  await expect(tiles).toHaveCount(2)
+  for (const width of [1061, 1150, 1151]) {
+    await page.setViewportSize({ width, height: 800 })
+    const [first, last] = await tiles.evaluateAll((links) =>
+      links.map((link) => link.getBoundingClientRect().top),
+    )
+    expect(first === last, String(width)).toBe(width > 1150)
+  }
+})
+
 test.describe('home without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
   for (const [home, directory] of [
@@ -116,11 +132,12 @@ test('category tiles combine with filters and keep the selection across language
   await expect(page).toHaveURL(/page=2/)
 })
 
-test('home previews three days of events and links to the full calendar', async ({ page }) => {
+test('home previews Special Events and links to the full calendar', async ({ page }) => {
   await page.goto('/')
   const events = page.locator('#events')
-  const dates = await events.locator('time').allTextContents()
-  expect(new Set(dates).size).toBe(3)
+  await expect(events.getByRole('article')).toHaveCount(3)
+  await expect(events).toContainText('Sensory-Friendly Morning')
+  await expect(events).not.toContainText('Baby Storytime')
   await events.getByRole('article').first().getByRole('link').click()
   await expect(page).toHaveURL(/\/events\//)
   await page.goto('/')

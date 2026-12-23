@@ -1,7 +1,7 @@
 import type { Payload } from 'payload'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
-import { getEventsBetween, getDirectoryListings } from '../../src/data/browse'
+import { getEventsBetween, getDirectoryListings, getHomeEvents } from '../../src/data/browse'
 import { getEvent, getEventsAtLocations } from '../../src/data/events'
 import { getListingDetail } from '../../src/data/details'
 import type { Category, Listing, Location, Organization } from '../../src/payload-types'
@@ -186,6 +186,30 @@ describe('getEvent', () => {
 it('does not expose Place hours as a Service schedule', async () => {
   const doc = await listing({ kind: 'place', hours: 'Daily' })
   expect((await getListingDetail('place', doc.slug, 'en'))?.schedule).toBeNull()
+})
+
+describe('getHomeEvents', () => {
+  it('keeps only live or upcoming Specials starting on the seven Las Vegas dates', async () => {
+    // December 3 at 10am in Las Vegas. Midnight here is 08:00 UTC.
+    const now = new Date('2026-12-03T18:00:00Z')
+    const add = (
+      title: string,
+      startsAt: string,
+      endsAt: string,
+      eventKind: Listing['eventKind'] = 'special',
+    ) => event({ title, startsAt, endsAt, eventKind })
+    await add('Overnight', '2026-12-03T07:59:00Z', '2026-12-03T19:00:00Z')
+    await add('Ended', '2026-12-03T12:00:00Z', now.toISOString())
+    await add('Storytime', '2026-12-03T17:00:00Z', '2026-12-03T19:00:00Z', 'regular')
+    await add('Opening day', '2026-12-03T08:00:00Z', '2026-12-03T20:00:00Z')
+    await add('Concert', '2026-12-03T21:00:00Z', '2026-12-03T22:00:00Z')
+    await add('Night sky', '2026-12-10T07:59:00Z', '2026-12-10T09:00:00Z')
+    await add('Next week', '2026-12-10T08:00:00Z', '2026-12-10T10:00:00Z')
+    const picks = async (limit: number) =>
+      (await getHomeEvents('en', limit, now)).map((event) => event.title)
+    expect(await picks(2)).toEqual(['Opening day', 'Night sky'])
+    expect(await picks(4)).toEqual(['Opening day', 'Concert', 'Night sky'])
+  })
 })
 
 describe('getEventsAtLocations', () => {

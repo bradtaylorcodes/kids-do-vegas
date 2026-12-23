@@ -5,10 +5,11 @@ import { hasLocale } from 'next-intl'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import React from 'react'
 
+import { browseUrl } from '@/components/browseUrl'
 import { SearchBox } from '@/components/BrowseControls'
 import { HomeCategories, ThisWeek } from '@/components/HomeSections'
 import { getAreas, getCategories } from '@/data/browse'
-import { getPathname, Link } from '@/i18n/navigation'
+import { Link } from '@/i18n/navigation'
 import { localeAlternates } from '@/i18n/metadata'
 import { routing } from '@/i18n/routing'
 
@@ -41,7 +42,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             {t('heading')}
           </h1>
           <p className="mx-auto max-w-[40ch] text-lead">{t('tagline')}</p>
-          <form role="search" action={getPathname({ locale, href: '/things-to-do' }) + '#results'}>
+          <form role="search" action={browseUrl(locale, '/things-to-do')}>
             <SearchBox path="/things-to-do" />
           </form>
         </div>

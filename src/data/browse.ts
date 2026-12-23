@@ -1,5 +1,5 @@
 import { toYears } from '@/fields/ages'
-import { dateInLasVegas, lasVegasTime } from '@/fields/lasVegasTime'
+import { dateInLasVegas, daysAfter, lasVegasTime } from '@/fields/lasVegasTime'
 import type { Locale } from '@/i18n/routing'
 import type { Amenity, Category, Listing, Location } from '@/payload-types'
 
@@ -150,6 +150,35 @@ export async function upcomingEvents(locale: Locale, end?: string) {
     end,
   )
   return events.filter((event) => new Date(event.endsAt) > now)
+}
+
+// Like the calendar's All week view, only include starts on the seven local dates from today.
+export async function getHomeEvents(locale: Locale, limit: number, now = new Date()) {
+  const today = dateInLasVegas(now)
+  const start = lasVegasTime(today, '00:00')
+  const end = lasVegasTime(daysAfter(today, 7), '00:00')
+  const candidates = await getEventsBetween(locale, start.toISOString(), end.toISOString())
+  const specials = candidates.filter(
+    (event) =>
+      event.eventKind === 'special' &&
+      new Date(event.startsAt) >= start &&
+      new Date(event.endsAt) > now,
+  )
+
+  // Prefer distinct dates, then fill spare slots without changing chronological order.
+  const picks = new Set<EventSummary>()
+  let lastDate
+  for (const event of specials) {
+    if (picks.size === limit) break
+    const date = dateInLasVegas(event.startsAt)
+    if (date !== lastDate) picks.add(event)
+    lastDate = date
+  }
+  for (const event of specials) {
+    if (picks.size === limit) break
+    picks.add(event)
+  }
+  return specials.filter((event) => picks.has(event))
 }
 
 // A missing Spanish introduction uses the Spanish template, never the English copy.

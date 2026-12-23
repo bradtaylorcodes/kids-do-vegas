@@ -1,7 +1,7 @@
 import { getLocale, getTranslations } from 'next-intl/server'
 
 import type { AreaSummary, CategorySummary } from '@/data/browse'
-import { getPathname, Link } from '@/i18n/navigation'
+import { Link } from '@/i18n/navigation'
 
 import { AgePicker } from './AgePicker'
 import {
@@ -14,6 +14,7 @@ import {
   type BrowsePath,
   type Filters,
 } from './browseFilters'
+import { browseUrl } from './browseUrl'
 
 /** Parents in order, each followed by its children. */
 function nested(categories: CategorySummary[]) {
@@ -86,9 +87,7 @@ export async function BrowseControls({
   if (areaPage) columns = 'sm:grid-cols-[minmax(12rem,22rem)_auto_auto] sm:justify-start'
   else if (categories) columns = 'lg:grid-cols-[1.3fr_1fr_1fr_11rem_auto_auto]'
   else if (categoryPath) columns = 'lg:grid-cols-[1fr_1fr_11rem_auto_auto]'
-  const action =
-    getPathname({ locale: await getLocale(), href: browseLink(path, {}) }) +
-    (path === '/events' ? '#events' : '#results')
+  const action = browseUrl(await getLocale(), path)
   const options = (
     key: 'area' | 'category',
     items: { slug: string; name: string; child?: boolean }[],

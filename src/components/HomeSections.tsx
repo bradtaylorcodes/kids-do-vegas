@@ -2,8 +2,8 @@ import Image from 'next/image'
 import { connection } from 'next/server'
 import { getTranslations } from 'next-intl/server'
 
-import { upcomingEvents, type CategorySummary } from '@/data/browse'
-import { dateInLasVegas, daysAfter, lasVegasTime, lasVegasTimeZone } from '@/fields/lasVegasTime'
+import { getHomeEvents, type CategorySummary } from '@/data/browse'
+import { lasVegasTimeZone } from '@/fields/lasVegasTime'
 import { Link } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
 
@@ -28,7 +28,7 @@ export async function HomeCategories({
     : 'bg-family-light md:bg-family'
   const columns = outings
     ? 'grid-cols-3'
-    : 'grid-cols-2 min-[560px]:grid-cols-4 md:grid-cols-2 xl:grid-cols-4'
+    : 'grid-cols-2 min-[560px]:grid-cols-4 md:grid-cols-2 min-[1151px]:grid-cols-4'
   return (
     <section className={`py-9 md:py-12 ${band}`}>
       <div className="wrap-site">
@@ -77,22 +77,7 @@ const badgeColors = ['bg-gold', 'bg-tile-pink', 'bg-tile-green']
 export async function ThisWeek({ locale }: { locale: Locale }) {
   // Recheck the clock on each visit so ended events disappear between cache refreshes.
   await connection()
-  const today = dateInLasVegas(new Date())
-  const end = lasVegasTime(daysAfter(today, 7), '00:00')
-  const week = await upcomingEvents(locale, end.toISOString())
-  // Prefer different dates, then fill any open slots in chronological order.
-  const firstOfDay = week
-    .filter(
-      (event, index) =>
-        index === 0 || dateInLasVegas(event.startsAt) !== dateInLasVegas(week[index - 1].startsAt),
-    )
-    .slice(0, 3)
-  const picks = new Set(firstOfDay)
-  for (const event of week) {
-    if (picks.size === 3) break
-    picks.add(event)
-  }
-  const events = week.filter((event) => picks.has(event))
+  const events = await getHomeEvents(locale, badgeColors.length)
   if (!events.length) return null
   const t = await getTranslations('HomePage')
   const format = (options: Intl.DateTimeFormatOptions) =>
