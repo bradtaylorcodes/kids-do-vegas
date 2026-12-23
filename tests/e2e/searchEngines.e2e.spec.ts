@@ -38,26 +38,32 @@ const sitemapUrls = async (request: APIRequestContext) => {
 }
 
 test('a Place is a LocalBusiness at its Location, in the page’s language', async ({ page }) => {
-  for (const [path, name, hours] of [
-    ['/places/cornerstone-park', 'Cornerstone Park', 'Daily, 6am to 11pm'],
-    ['/es/lugares/cornerstone-park', 'Parque Cornerstone', 'Todos los días, de 6am a 11pm'],
+  // No name here: listingStatus.e2e.spec.ts renames this Place in Spanish.
+  for (const [path, hours] of [
+    ['/places/cornerstone-park', 'Daily, 6am to 11pm'],
+    ['/es/lugares/cornerstone-park', 'Todos los días, de 6am a 11pm'],
   ]) {
     const nodes = await structuredData(page, path)
     expect(nodes.map((node) => node['@type'])).toEqual(['LocalBusiness', 'BreadcrumbList'])
     expect(nodes[0]).toMatchObject({
-      name,
       address: '1600 Wigwam Pkwy, Henderson, NV 89074',
       description: hours,
       url: expect.stringMatching(new RegExp(`^https?://[^/]+${path}$`)),
     })
   }
 
-  const [museum] = await structuredData(page, '/places/discovery-childrens-museum')
-  expect(museum).toMatchObject({
-    telephone: '702-555-0104',
-    url: 'https://discoverykidslv.org',
-    parentOrganization: { '@type': 'Organization', name: 'Discovery Children’s Museum' },
-  })
+  for (const [path, name] of [
+    ['/places/discovery-childrens-museum', 'Discovery Children’s Museum'],
+    ['/es/lugares/discovery-childrens-museum', 'Museo Infantil Discovery'],
+  ]) {
+    const [museum] = await structuredData(page, path)
+    expect(museum).toMatchObject({
+      name,
+      telephone: '702-555-0104',
+      url: 'https://discoverykidslv.org',
+      parentOrganization: { '@type': 'Organization', name: 'Discovery Children’s Museum' },
+    })
+  }
 })
 
 test('a Service is offered at each of its Locations', async ({ page }) => {
