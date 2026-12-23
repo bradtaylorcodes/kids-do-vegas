@@ -3,7 +3,7 @@ import type { CollectionSlug } from 'payload'
 
 import { localEditor } from '../../src/seed/localEditor'
 import { login } from '../helpers/login'
-import { findOne } from '../helpers/records'
+import { deleteListings, findOne } from '../helpers/records'
 
 /**
  * Saving in the admin refreshes the public pages that show what changed (ADR 0004). Only a
@@ -321,6 +321,6 @@ test('publishing a Listing adds it to the cached sitemap, and unpublishing remov
     await updateField(page, 'listings', id, 'en', { _status: 'draft' })
     await check(false)
   } finally {
-    await page.request.delete(`/api/listings/${id}`)
+    await deleteListings(page.request, [id])
   }
 })

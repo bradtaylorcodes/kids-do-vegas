@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!event) notFound()
   // Many Events share a title and description, such as a weekly storytime at each branch.
   const start = lasVegasDateTime(event.startsAt, locale)
-  const where = event.location?.name
+  const where = event.location?.name ?? event.organization
   const when = lasVegasTimeRange(event.startsAt, event.endsAt, locale)
 
   return {

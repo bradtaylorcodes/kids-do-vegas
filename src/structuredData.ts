@@ -63,10 +63,11 @@ export function listingData(
     // A Service's Location has its own name, such as the library branch it's offered at.
     name: place ? title : location.name,
     address: location.address,
-    // A Service's phone and website may not be its Location's, so only a Place lists them.
+    // A Service's description, phone and website may not suit its Location, such as a tutor's
+    // at a library, so only a Place lists them.
     telephone: place ? listing.phone || undefined : undefined,
     url: place ? listing.website || url : undefined,
-    description: listing.hours || listing.schedule || description,
+    description: listing.hours || listing.schedule || (place ? description : undefined),
     // A Service may use someone else's building, so only a Place belongs to the Organization.
     parentOrganization: place ? provider : undefined,
   }))

@@ -3,7 +3,7 @@ import { expect, test, type APIRequestContext, type Page } from '@playwright/tes
 import { localEditor } from '../../src/seed/localEditor'
 import { referenceAreas, referenceCategories } from '../../src/seed/reference'
 import { login } from '../helpers/login'
-import { findOne } from '../helpers/records'
+import { deleteListings, findOne } from '../helpers/records'
 
 type Node = { '@type': string; [property: string]: unknown }
 
@@ -24,9 +24,11 @@ const breadcrumbs = (nodes: Node[]) => {
   return items.map(({ name, item }) => [name, new URL(item).pathname])
 }
 
-/** A page's title and meta description. */
+/** A page's title and meta description. Fails if the page doesn't load. */
 const metadata = async (request: APIRequestContext, path: string) => {
-  const html = await (await request.get(path)).text()
+  const response = await request.get(path)
+  expect(response.status(), path).toBe(path.endsWith('/no-such-page') ? 404 : 200)
+  const html = await response.text()
   return {
     title: html.match(/<title>(.*?)<\/title>/)?.[1]?.trim() ?? '',
     description: html.match(/<meta name="description" content="(.*?)"/)?.[1]?.trim() ?? '',
@@ -134,8 +136,9 @@ test('a Service is offered at each of its Locations', async ({ page }) => {
     })),
   )
   expect(locations.map(({ name }) => name)).toEqual(['Clark County Library', 'Summerlin Library'])
-  // The Service has a phone and website, but they aren't the branches' own.
+  // The Service has a description, phone and website, but they aren't the branches' own.
   for (const location of locations) {
+    expect(location).not.toHaveProperty('description')
     expect(location).not.toHaveProperty('telephone')
     expect(location).not.toHaveProperty('url')
   }
@@ -289,7 +292,7 @@ const withListings = async (
     }
     await check(slugs)
   } finally {
-    for (const id of ids) await page.request.delete(`/api/listings/${id}`)
+    await deleteListings(page.request, ids)
   }
 }
 
@@ -332,21 +335,36 @@ test('later pages have their own title and description', async ({ page }) => {
 test('Events at the same time without descriptions have their own metadata', async ({ page }) => {
   await login(page, localEditor)
   await expect(page).toHaveURL(/\/admin$/)
-  const category = await findOne(page.request, 'categories', 'slug', 'libraries')
-  const events = ['Metadata Test One', 'Metadata Test Two'].map((title) => ({
+  const [category, ...organizations] = await Promise.all([
+    findOne(page.request, 'categories', 'slug', 'libraries'),
+    findOne(page.request, 'organizations', 'name', 'Henderson Libraries'),
+    findOne(page.request, 'organizations', 'name', 'Three Square Food Bank'),
+  ])
+  const [henderson, threeSquare] = organizations
+  // The last two differ only by Organization.
+  const events = [
+    { title: 'Metadata Test One' },
+    { title: 'Metadata Test Two', organization: henderson.id },
+    { title: 'Metadata Test Two', organization: threeSquare.id },
+  ]
+  const shared = {
     kind: 'event',
-    title,
     categories: [category.id],
     startsAt: '2027-06-01T17:00:00.000Z',
     startsAt_tz: 'America/Los_Angeles',
     endsAt: '2027-06-01T18:00:00.000Z',
     endsAt_tz: 'America/Los_Angeles',
-  }))
-  await withListings(page, events, async (slugs) => {
-    for (const prefix of ['/events/', '/es/eventos/'])
-      await expectUniqueMetadata(
-        page.request,
-        slugs.map((slug) => prefix + slug),
-      )
-  })
+  }
+  await withListings(
+    page,
+    events.map((event) => ({ ...shared, ...event })),
+    async (slugs) => {
+      for (const prefix of ['/events/', '/es/eventos/']) {
+        const paths = slugs.map((slug) => prefix + slug)
+        for (const [i, path] of paths.entries())
+          expect((await metadata(page.request, path)).description, path).toContain(events[i].title)
+        await expectUniqueMetadata(page.request, paths)
+      }
+    },
+  )
 })
