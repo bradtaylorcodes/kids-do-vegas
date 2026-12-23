@@ -7,7 +7,7 @@ import { BrowseControls } from '@/components/BrowseControls'
 import { ListingGrid } from '@/components/ListingGrid'
 import { browseLink, paginate, readFilters, type Query } from '@/components/browseFilters'
 import { categoryArt } from '@/components/categoryLook'
-import { getAreas, getCategories, getCategoryDescriptions } from '@/data/browse'
+import { getAreas, getCategories, getCategoryDescription } from '@/data/browse'
 import { directoryPageSize, searchCategory } from '@/data/directory'
 import { localeAlternates } from '@/i18n/metadata'
 import { Link } from '@/i18n/navigation'
@@ -20,15 +20,14 @@ const categoryPage = cache(async (locale: Locale, slug: string, queryJson: strin
   const category = categories.find((c) => c.slug === slug)
   if (!category) notFound()
   const query: Query = JSON.parse(queryJson)
-  const [t, descriptions, results] = await Promise.all([
+  const [t, intro, results] = await Promise.all([
     getTranslations({ locale, namespace: 'CategoryPage' }),
-    getCategoryDescriptions(locale),
+    getCategoryDescription(locale, slug),
     searchCategory(locale, slug, readFilters({ ...query, category: undefined, day: undefined })),
   ])
   const selected = results.groups.find((g) => g.tab === query.tab)
   const listingPage = selected && paginate(selected.listings, Number(query.page), directoryPageSize)
-  const description =
-    descriptions.find((c) => c.slug === slug)?.description || t('intro', { name: category.name })
+  const description = intro || t('intro', { name: category.name })
   const path = { slug, tab: selected?.tab }
   return { category, categories, description, selected, listingPage, path, t, ...results }
 })

@@ -88,7 +88,7 @@ export async function BrowseControls({
   else if (categoryPath) columns = 'lg:grid-cols-[1fr_1fr_11rem_auto_auto]'
   const action =
     getPathname({ locale: await getLocale(), href: browseLink(path, {}) }) +
-    (path === '/' || path === '/events' ? '#events' : '#results')
+    (path === '/events' ? '#events' : '#results')
   const options = (
     key: 'area' | 'category',
     items: { slug: string; name: string; child?: boolean }[],
@@ -133,7 +133,7 @@ export async function BrowseControls({
   return (
     <>
       <form key={JSON.stringify(filters)} action={action} method="get" className="space-y-5">
-        {!areaPage && path !== '/' && <SearchBox path={path} value={filters.q} />}
+        {!areaPage && <SearchBox path={path} value={filters.q} />}
         {categoryPath?.tab && <input type="hidden" name="tab" value={categoryPath.tab} />}
         {filters.day && <input type="hidden" name="day" value={filters.day} />}
         <div className={`grid grid-cols-2 items-end gap-3 ${columns}`}>

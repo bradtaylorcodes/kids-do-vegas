@@ -18,11 +18,10 @@ for (const locale of ['en', 'es'] as const) {
     }
     for (const { slug, name } of referenceCategories) {
       const path = prefix + '/' + slug
-      const shortcut = slug === 'libraries' || slug === 'parks-playgrounds'
       expect(
         links.filter((href) => href === path),
         path,
-      ).toHaveLength(shortcut ? 2 : 1)
+      ).toHaveLength(1)
       const response = await page.goto(path + '?free=1')
       expect(response?.status(), path).toBe(200)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(name[locale])
@@ -31,28 +30,49 @@ for (const locale of ['en', 'es'] as const) {
   })
 }
 
+test('home category icons fit inside the circles up to the desktop breakpoint', async ({
+  page,
+}) => {
+  await page.goto('/es')
+  await page.evaluate(() => document.fonts.ready)
+  const icons = page.locator('main a[href^="/es/categorias/"] img')
+  // The admin tests can add Categories alongside the launch set.
+  expect(await icons.count()).toBeGreaterThanOrEqual(referenceCategories.length)
+  for (const width of [320, 390, 768, 820, 821, 1440]) {
+    await page.setViewportSize({ width, height: 800 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    )
+    const fits = await icons.evaluateAll(
+      (images, mobile) =>
+        images.every((image) => {
+          const icon = image.getBoundingClientRect()
+          const background = image.parentElement!.getBoundingClientRect()
+          if (!icon.width || !icon.height) return false
+          // A centered square fits in a circle if its diagonal fits the diameter.
+          return mobile
+            ? Math.hypot(icon.width, icon.height) <= background.width
+            : icon.width === background.width
+        }),
+      width < 821,
+    )
+    expect(fits, String(width)).toBe(true)
+  }
+})
+
 test.describe('home without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
   for (const [home, directory] of [
     ['/', '/things-to-do'],
     ['/es', '/es/que-hacer'],
   ]) {
-    test('outing filters and age links from ' + home, async ({ page }) => {
+    test('search Things to Do from ' + home, async ({ page }) => {
       await page.goto(home)
-      for (const age of ['baby', 'toddler', 'preschool', 'elementary', 'tween', 'teen']) {
-        await expect(
-          page.locator('main a[href="' + directory + '?age=' + age + '#results"]'),
-        ).toHaveCount(1)
-      }
+      await expect(page.getByRole('main').getByRole('combobox')).toHaveCount(0)
       const form = page.getByRole('search')
       await form.getByRole('searchbox').fill('Cornerstone')
-      await form.locator('[name=age]').selectOption('elementary')
-      await form.locator('[name=area]').selectOption('henderson')
-      await form.getByRole('checkbox').check()
       await form.getByRole('button').click()
-      await expect(page).toHaveURL(
-        directory + '?q=Cornerstone&age=elementary&area=henderson&free=1#results',
-      )
+      await expect(page).toHaveURL(directory + '?q=Cornerstone#results')
       await expect(
         page.getByRole('article').filter({ hasText: 'Cornerstone' }).first(),
       ).toBeVisible()
@@ -64,7 +84,7 @@ test('a homepage search opens Things to Do and a working place link', async ({ p
   await page.goto('/')
   await page.getByRole('searchbox').fill('Cornerstone')
   await page.getByRole('search').getByRole('button').click()
-  await expect(page).toHaveURL('/things-to-do?q=Cornerstone&age=&area=#results')
+  await expect(page).toHaveURL('/things-to-do?q=Cornerstone#results')
   await expect(page.getByRole('heading', { name: 'Things to Do', level: 1 })).toBeVisible()
   await page.getByRole('heading', { name: 'Cornerstone Park' }).click()
   await expect(page).toHaveURL(/\/places\/cornerstone-park$/)
@@ -96,10 +116,17 @@ test('category tiles combine with filters and keep the selection across language
   await expect(page).toHaveURL(/page=2/)
 })
 
-test('the week shows upcoming events with links and supports free-only filtering', async ({
-  page,
-}) => {
-  await page.goto('/?day=week')
+test('home previews three days of events and links to the full calendar', async ({ page }) => {
+  await page.goto('/')
+  const events = page.locator('#events')
+  const dates = await events.locator('time').allTextContents()
+  expect(new Set(dates).size).toBe(3)
+  await events.getByRole('article').first().getByRole('link').click()
+  await expect(page).toHaveURL(/\/events\//)
+  await page.goto('/')
+  await events.getByRole('link', { name: 'All events' }).click()
+  await expect(page).toHaveURL('/events')
+  await page.getByRole('link', { name: 'All week', exact: true }).click()
   await page.locator('#events').getByRole('checkbox', { name: 'Free only' }).check()
   await page.getByRole('button', { name: 'Apply filters' }).click()
   await expect(page).toHaveURL(/free=1/)

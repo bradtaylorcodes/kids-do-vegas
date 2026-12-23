@@ -2,25 +2,17 @@ import Image from 'next/image'
 import { getLocale, getTranslations } from 'next-intl/server'
 
 import { upcomingEvents, type AreaSummary } from '@/data/browse'
-import { dateInLasVegas, daysAfter, lasVegasTime } from '@/fields/lasVegasTime'
+import { dateInLasVegas, daysAfter } from '@/fields/lasVegasTime'
 import { Link } from '@/i18n/navigation'
 
 import { BrowseControls } from './BrowseControls'
 import { ListingGrid } from './ListingGrid'
 import { browseLink, matches, paginate, readFilters, type Query } from './browseFilters'
 
-export async function UpcomingEvents({
-  query,
-  areas,
-  full = false,
-}: {
-  query: Query
-  areas: AreaSummary[]
-  full?: boolean
-}) {
+export async function UpcomingEvents({ query, areas }: { query: Query; areas: AreaSummary[] }) {
   const locale = await getLocale()
   const t = await getTranslations('Browse')
-  const path = full ? '/events' : '/'
+  const path = '/events'
   const now = new Date()
   const today = dateInLasVegas(now)
   const days = Array.from({ length: 7 }, (_, i) => daysAfter(today, i))
@@ -28,26 +20,17 @@ export async function UpcomingEvents({
     new Date(today).getUTCDay() === 0
       ? [today]
       : days.filter((day) => [0, 6].includes(new Date(day).getUTCDay()))
-  const events = await upcomingEvents(
-    locale,
-    full ? undefined : lasVegasTime(daysAfter(today, 7), '00:00').toISOString(),
-  )
+  const events = await upcomingEvents(locale)
   const filters = readFilters(query)
-  const defaultDay = full
-    ? 'all'
-    : events.filter((event) => weekend.includes(dateInLasVegas(event.startsAt))).length >= 4
-      ? 'weekend'
-      : 'week'
-  const choices = full ? ['all', 'weekend', 'week', ...days] : ['weekend', 'week', ...days]
-  // Links carry `day` only once a visitor picks one, so the default is chosen afresh each visit.
-  const activeDay = choices.includes(filters.day) ? filters.day : defaultDay
+  const choices = ['all', 'weekend', 'week', ...days]
+  const activeDay = choices.includes(filters.day) ? filters.day : 'all'
   const selected = activeDay === 'weekend' ? weekend : activeDay === 'week' ? days : [activeDay]
   const listings = events.filter(
     (event) =>
       (activeDay === 'all' || selected.includes(dateInLasVegas(event.startsAt))) &&
       matches(event, filters, path),
   )
-  const shown = paginate(listings, full ? Number(query.page) : 1, full ? 8 : 4)
+  const shown = paginate(listings, Number(query.page), 8)
   const label = new Intl.DateTimeFormat(locale, {
     timeZone: 'UTC',
     weekday: 'short',
@@ -56,11 +39,7 @@ export async function UpcomingEvents({
     <section id="events" className="wrap-site scroll-mt-4 pt-4 pb-10">
       <div className="mb-5 flex items-center gap-3">
         <Image src="/art/roadrunner.svg" width={94} height={67} alt="" className="w-18 sm:w-23.5" />
-        {full ? (
-          <h1>{(await getTranslations('EventsPage'))('title')}</h1>
-        ) : (
-          <h2>{t('weekTitle')}</h2>
-        )}
+        <h1>{(await getTranslations('EventsPage'))('title')}</h1>
       </div>
       <div className="mb-4 flex flex-wrap gap-2">
         {choices.map((day) => (
@@ -77,21 +56,14 @@ export async function UpcomingEvents({
         ))}
       </div>
       <BrowseControls path={path} areas={areas} filters={filters} />
-      {full && <h2 className="mt-6">{t('events')}</h2>}
+      <h2 className="mt-6">{t('events')}</h2>
       <ListingGrid
         path={path}
         listings={shown.items}
         filters={filters}
         page={shown.page}
-        pages={full ? shown.pages : 1}
+        pages={shown.pages}
       />
-      {!full && (
-        <div className="mt-6 text-center">
-          <Link href="/events" className="chip bg-white">
-            {t('allEvents')} →
-          </Link>
-        </div>
-      )}
     </section>
   )
 }
