@@ -1,6 +1,6 @@
 import type { Locale } from '@/i18n/routing'
 import { cachedRead } from './cachedRead'
-import { locationOf, payload, translationStatusOf } from './relations'
+import { categoryOf, locationOf, payload, translationStatusOf } from './relations'
 
 export type DetailKind = 'place' | 'service'
 
@@ -40,7 +40,16 @@ export const getListingDetail = cachedRead(
       translationStatus: translationStatusOf(listing.translationStatus),
       directories: listing.directories,
       categories: (listing.categories ?? []).flatMap((c) =>
-        typeof c === 'number' ? [] : [{ name: c.name, slug: c.slug, directories: c.directories }],
+        typeof c === 'number'
+          ? []
+          : [
+              {
+                name: c.name,
+                slug: c.slug,
+                directories: c.directories,
+                parent: categoryOf(c.parent),
+              },
+            ],
       ),
       locations: (listing.locations ?? []).flatMap((l) =>
         typeof l === 'number'

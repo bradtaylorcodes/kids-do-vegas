@@ -4,14 +4,22 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { cache } from 'react'
 
 import { BrowseControls } from '@/components/BrowseControls'
+import { JsonLd } from '@/components/JsonLd'
 import { ListingGrid } from '@/components/ListingGrid'
-import { browseLink, paginate, readFilters, type Query } from '@/components/browseFilters'
+import {
+  browseLink,
+  directories,
+  paginate,
+  readFilters,
+  type Query,
+} from '@/components/browseFilters'
 import { categoryArt } from '@/components/categoryLook'
 import { getAreas, getCategories, getCategoryDescription } from '@/data/browse'
 import { directoryPageSize, searchCategory } from '@/data/directory'
 import { localeAlternates } from '@/i18n/metadata'
 import { Link } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
+import { breadcrumbList, categoryCrumbs, directoryOfCategory } from '@/structuredData'
 
 type Props = { params: Promise<{ locale: Locale; slug: string }>; searchParams: Promise<Query> }
 
@@ -43,9 +51,11 @@ export async function generateMetadata({ params, searchParams }: Props) {
   const browse = await getTranslations({ locale, namespace: 'Browse' })
   const title = path.tab ? t('tabTitle', { name: category.name, tab: t(path.tab) }) : category.name
   const { query } = browseLink(path, page > 1 ? filters : {}, page)
+  const fullTitle = page > 1 ? browse('page', { title, page }) : title
   return {
-    title: page > 1 ? browse('page', { title, page }) : title,
-    description,
+    title: fullTitle,
+    // Tabs and later pages have their own URLs, so tell their descriptions apart.
+    description: fullTitle === category.name ? description : `${fullTitle}. ${description}`,
     alternates: localeAlternates(locale, {
       pathname: '/categories/[slug]',
       params: { slug },
@@ -79,12 +89,20 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   const parent = categories.find((c) => c.slug === category.parent)
   const children = categories.filter((c) => c.parent === slug)
   const { icon, color } = categoryArt(slug)
+  const directory = directoryOfCategory(category.directories)
+  const [site, browse] = await Promise.all([getTranslations('Site'), getTranslations('Browse')])
+  const breadcrumbs = breadcrumbList(locale, [
+    { name: site('name'), href: '/' },
+    ...(directory ? [{ name: browse(directories[directory].filteredTitle), href: directory }] : []),
+    ...categoryCrumbs(category, parent),
+  ])
   const tabs = [
     { tab: undefined, count: total },
     ...groups.map((g) => ({ tab: g.tab, count: g.listings.length })),
   ]
   return (
     <>
+      <JsonLd data={[breadcrumbs]} />
       <div className={color}>
         <div className="wrap-site flex items-center justify-between gap-4 py-8 sm:py-12">
           <div className="min-w-0 max-w-2xl wrap-anywhere">

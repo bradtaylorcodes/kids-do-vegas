@@ -5,13 +5,15 @@ import { getListingDetail, type DetailKind, type ListingDetail } from '@/data/de
 import { getEventsAtLocations } from '@/data/events'
 import { locationLabel } from '@/data/relations'
 import { lasVegasTimeZone } from '@/fields/lasVegasTime'
-import { localeAlternates } from '@/i18n/metadata'
+import { absoluteUrl, localeAlternates } from '@/i18n/metadata'
 import { Link } from '@/i18n/navigation'
 import { detailPaths, type Locale } from '@/i18n/routing'
-import type { Directory } from './browseFilters'
+import { breadcrumbList, categoryCrumbs, listingData } from '@/structuredData'
+import { inDirectory, type Directory } from './browseFilters'
 import { categoryArt } from './categoryLook'
 import { EventCard } from './EventCard'
 import { FreeTag } from './FreeTag'
+import { JsonLd } from './JsonLd'
 import { RecommendedAges } from './RecommendedAges'
 import { ReportProblem } from './ReportProblem'
 import { listingLang, TranslationNote } from './TranslationNote'
@@ -22,10 +24,11 @@ export function detailMetadata(kind: DetailKind) {
   return async ({ params }: DetailProps) => {
     const { locale, slug } = await params
     const listing = await getListingDetail(kind, slug, locale)
-    if (!listing) return {}
+    if (!listing) notFound()
+    const t = await getTranslations({ locale, namespace: 'ListingPage' })
     return {
       title: listing.title,
-      description: listing.description ?? undefined,
+      description: listing.description?.trim() || t('summary', { title: listing.title }),
       alternates: localeAlternates(locale, { pathname: detailPaths[kind], params: { slug } }),
     }
   }
@@ -99,13 +102,14 @@ export async function DetailPage({ params, kind }: DetailProps & { kind: DetailK
   if (!listing) notFound()
   const { locations, categories, translationStatus, organization, lastVerified, website, phone } =
     listing
-  const [events, t, browse] = await Promise.all([
+  const [events, t, browse, site] = await Promise.all([
     getEventsAtLocations(
       locations.map((l) => l.id),
       locale,
     ),
     getTranslations('ListingPage'),
     getTranslations('Browse'),
+    getTranslations('Site'),
   ])
   const place = kind === 'place'
   const lang = listingLang(locale, translationStatus)
@@ -114,6 +118,19 @@ export async function DetailPage({ params, kind }: DetailProps & { kind: DetailK
     listing.directories === 'family' || (!place && listing.directories === 'both')
       ? '/resources'
       : '/things-to-do'
+  const directoryName = browse(directory === '/resources' ? 'familyResources' : 'things')
+  const page = { pathname: detailPaths[kind], params: { slug } }
+  // An overridden Listing may have no Category in its Directory.
+  const category = categories.find((c) => inDirectory(c.directories, directory))
+  const structuredData = [
+    ...listingData(listing, { url: absoluteUrl(locale, page), valley: t('valley') }),
+    breadcrumbList(locale, [
+      { name: site('name'), href: '/' },
+      { name: directoryName, href: directory },
+      ...(category ? categoryCrumbs(category, category.parent) : []),
+      { name: listing.title, href: page },
+    ]),
+  ]
   const art = (
     <Image src={'/art/' + icon + '.svg'} alt="" width={180} height={180} className="w-full" />
   )
@@ -188,8 +205,9 @@ export async function DetailPage({ params, kind }: DetailProps & { kind: DetailK
   )
   return (
     <article className="wrap-site space-y-7 py-7 [overflow-wrap:anywhere]">
+      <JsonLd data={structuredData} />
       <Link className="inline-block text-label" href={directory}>
-        ← {browse(directory === '/resources' ? 'familyResources' : 'things')}
+        ← {directoryName}
       </Link>
       {place ? (
         <>

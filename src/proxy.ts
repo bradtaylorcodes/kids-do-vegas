@@ -33,5 +33,7 @@ function homeInRememberedLanguage(request: NextRequest) {
 export const config = {
   // Reserve whole route segments and static assets. Public URLs like /apiary and
   // /missing.html still need a locale so they reach the site's 404 page.
-  matcher: ['/((?!(?:admin|api|ingest|_next|_vercel|art)(?:/|$)|.*\\.ico$).*)'],
+  matcher: [
+    '/((?!(?:admin|api|ingest|_next|_vercel|art|robots\\.txt|sitemap\\.xml)(?:/|$)|.*\\.ico$).*)',
+  ],
 }

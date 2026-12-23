@@ -105,6 +105,22 @@ export const getDirectoryListings = cachedRead(
   },
 )
 
+/** Where to find every published Place and Service, for the sitemap. */
+export const getListingLinks = cachedRead(['listings'], async () => {
+  const { docs } = await (
+    await payload()
+  ).find({
+    collection: 'listings',
+    where: { kind: { not_equals: 'event' } },
+    select: { kind: true, slug: true },
+    sort: 'slug',
+    pagination: false,
+    depth: 0,
+    overrideAccess: false,
+  })
+  return docs.flatMap(({ kind, slug }) => (kind === 'event' ? [] : [{ kind, slug }]))
+})
+
 // Cache by the local calendar window, not by the instant someone opened the page.
 export const getEventsBetween = cachedRead(
   ['listings', 'categories', 'amenities', 'locations', 'areas', 'organizations'],

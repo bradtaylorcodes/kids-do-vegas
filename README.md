@@ -54,7 +54,7 @@ Preview databases, scheduled jobs and other operations: [docs/operations.md](doc
 | `DATABASE_URL` | Everywhere; set by Vercel's Neon integration | none |
 | `PAYLOAD_SECRET` | Everywhere | none |
 | `CRON_SECRET` | Everywhere; the job runner refuses requests without it | none |
-| `SITE_URL` | Off Vercel, for absolute hreflang links | Vercel's deployment URL |
+| `SITE_URL` | Off Vercel, for absolute URLs in hreflang links, structured data, `sitemap.xml` and `robots.txt` | Vercel's deployment URL |
 | `RESEND_API_KEY` | In production and previews, to send email | none |
 | `EMAIL_FROM_ADDRESS` | No; must be on the domain verified in Resend | `noreply@kidsdovegas.com` |
 | `EMAIL_FROM_NAME` | No | `Kids Do Vegas` |
@@ -91,4 +91,4 @@ It loads only on Vercel's production deployment (`VERCEL_ENV=production`) with `
 
 English is at the root and Spanish under `/es`. The browser's language is never used. The language switch sets a one-year `language` cookie, the only cookie on public pages, and a visitor who arrives at `/` with `language=es` is sent to `/es` (`src/proxy.ts`).
 
-Every response is sent with `X-Robots-Tag: noindex` until launch (`next.config.ts`).
+Every response is sent with `X-Robots-Tag: noindex` until launch (`next.config.ts`). `/sitemap.xml` (`src/app/sitemap.ts`) lists the pages to index, and `/robots.txt` points to it and blocks nothing, because a crawler has to fetch a page to see its `noindex`. A new public page needs an entry in the sitemap, and its own title and description.
