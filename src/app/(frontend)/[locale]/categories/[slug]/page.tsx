@@ -100,6 +100,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
           </div>
           <Image
             src={'/art/' + icon + '.svg'}
+            loading="eager"
             width={180}
             height={180}
             alt=""

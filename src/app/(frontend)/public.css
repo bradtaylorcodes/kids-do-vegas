@@ -153,6 +153,20 @@
 }
 
 @layer components {
+  .filter-field {
+    @apply mt-1 h-12 w-full min-w-0 rounded-field border-2 border-ink bg-white px-3 text-base font-meta text-ink;
+  }
+
+  .filter-dropdown {
+    @apply appearance-none bg-no-repeat pr-9;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%23252d49' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-position: right 0.75rem center;
+  }
+
+  details[open] > summary .filter-field {
+    @apply shadow-search;
+  }
+
   .chip {
     @apply inline-flex min-h-11.5 items-center justify-center gap-1.75 rounded-pill border-2 border-ink bg-sand px-4.5 py-2 text-base leading-[1.2] font-heavy no-underline hover:shadow-press aria-pressed:bg-ink aria-pressed:text-paper;
   }
