@@ -7,8 +7,14 @@ import {
   type Directory,
   type Query,
 } from '../../src/components/browseFilters'
-import { directoryPageSize, searchDirectory, searchCategory } from '../../src/data/directory'
+import {
+  directoryPageSize,
+  searchArea,
+  searchCategory,
+  searchDirectory,
+} from '../../src/data/directory'
 import { fromYears } from '../../src/fields/ages'
+import { dateInLasVegas, daysAfter, lasVegasTime } from '../../src/fields/lasVegasTime'
 import type { Amenity, Area, Category, Listing, Location } from '../../src/payload-types'
 import { clearCollection, getTestPayload } from '../helpers/payload'
 
@@ -340,4 +346,92 @@ it('previews three verified Places ahead of unverified ones without changing tab
   const { groups } = await searchCategory('en', 'parks', readFilters({}))
   expect(groups[0].preview.map((l) => l.title)).toEqual(['B', 'C', 'D'])
   expect(groups[0].listings.map((l) => l.title)).toEqual(['A', 'B', 'C', 'D'])
+})
+
+describe('an Area page', () => {
+  const area = (query: Query = {}, page = 1, locale: 'en' | 'es' = 'en') =>
+    searchArea(locale, 'henderson', readFilters(query), page)
+  const names = (listings: { title: string }[]) => listings.map((l) => l.title)
+
+  /** A Special Event in Henderson, starting this many days from now, for an hour. */
+  const event = (title: string, days: number, data: Data = {}) => {
+    const start = Date.now() + days * 86_400_000
+    return listing({
+      title,
+      kind: 'event',
+      startsAt: new Date(start).toISOString(),
+      endsAt: new Date(start + 3_600_000).toISOString(),
+      ...data,
+    })
+  }
+
+  it('lists its own Places and Services from both Directories, and Valley-wide ones apart', async () => {
+    await listing({ title: 'Park' })
+    await service({
+      title: 'Clinic',
+      categories: [healthcare.id],
+      locations: [inEast.id, inHenderson.id],
+    })
+    await listing({ title: 'East Park', locations: [inEast.id] })
+    await service({ title: 'Hotline', categories: [healthcare.id] })
+    await service({ title: 'Draft', _status: 'draft' })
+
+    const result = await area()
+    expect(names(result.items)).toEqual(['Clinic', 'Park'])
+    expect(names(result.valleyWide)).toEqual(['Hotline'])
+  })
+
+  it('shows only visible, upcoming Special Events there', async () => {
+    await event('Festival', 2)
+    await event('On now', -0.01)
+    await event('Regular', 1, { eventKind: 'regular' })
+    await event('Hidden', 1, { overrides: { hidden: true } })
+    await event('Draft', 1, { _status: 'draft' })
+    await event('Past', -2)
+    await event('Too far off', 15)
+    await event('Elsewhere', 1, { locations: [inEast.id] })
+    await event('Online', 1, { locations: [] })
+
+    expect(names((await area()).events)).toEqual(['On now', 'Festival'])
+  })
+
+  it('stops at the six soonest Events, and at 14 calendar days', async () => {
+    const day = (offset: number, time: string) =>
+      lasVegasTime(daysAfter(dateInLasVegas(new Date()), offset), time).toISOString()
+    const at = (title: string, offset: number, time: string) =>
+      event(title, 1, { startsAt: day(offset, time), endsAt: day(offset + 1, time) })
+    await at('Day 14', 14, '00:00')
+    await at('Day 13', 13, '23:30')
+    expect(names((await area()).events)).toEqual(['Day 13'])
+
+    for (const i of [7, 6, 5, 4, 3, 2]) await event(`Event ${i}`, i)
+    expect(names((await area()).events)).toEqual([2, 3, 4, 5, 6, 7].map((i) => `Event ${i}`))
+  })
+
+  it('applies the Age Group and Free filters to every section', async () => {
+    const teens = { ages: { min: 13, max: 17 } }
+    const free = { costTier: 'free' as const }
+    await listing({ title: 'Free teen spot', ...teens, ...free })
+    await listing({ title: 'Paid teen spot', ...teens })
+    await service({ title: 'Free teen line', ...teens, ...free })
+    await service({ title: 'Kids line', ages: { min: 5, max: 9 }, ...free })
+    await event('Free teen night', 1, { ...teens, ...free })
+    await event('Paid teen night', 2, teens)
+
+    const result = await area({ age: 'teen', free: '1' })
+    expect(names(result.items)).toEqual(['Free teen spot'])
+    expect(names(result.valleyWide)).toEqual(['Free teen line'])
+    expect(names(result.events)).toEqual(['Free teen night'])
+
+    const none = await area({ age: 'baby' })
+    expect(none).toMatchObject({ items: [], hasListings: true })
+  })
+
+  it('pages the Listings there, and tells an empty Area from an unmatched filter', async () => {
+    expect(await area()).toMatchObject({ items: [], hasListings: false, page: 1, pages: 1 })
+    for (let i = 1; i <= directoryPageSize + 1; i++)
+      await listing({ title: `Park ${String(i).padStart(2, '0')}` })
+    expect((await area()).items).toHaveLength(directoryPageSize)
+    expect(await area({}, 2)).toMatchObject({ items: [{ title: 'Park 25' }], page: 2, pages: 2 })
+  })
 })

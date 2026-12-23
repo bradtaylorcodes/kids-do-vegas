@@ -17,6 +17,19 @@
       "events": "See all events"
     }
   },
+  "AreaPage": {
+    "title": "Kids activities in {name}",
+    "intro": "Things to do and family resources in {name}.",
+    "dayTripsTitle": "Day trips with kids from Las Vegas",
+    "dayTripsIntro": "Family outings beyond the Las Vegas Valley, close enough to be home the same day.",
+    "page": "{title} · Page {page}",
+    "allAreas": "All areas",
+    "listings": "Places and services",
+    "empty": "No places or services listed here yet.",
+    "valleyWide": "Serves the whole valley",
+    "events": "Upcoming special events",
+    "allEvents": "See all events"
+  },
   "ReportProblem": {
     "title": "Report a problem",
     "reason": "Reason",

@@ -129,6 +129,7 @@ export const getEventsBetween = cachedRead(
       startsAt: event.startsAt!,
       endsAt: event.endsAt!,
       id: event.id,
+      special: event.eventKind !== 'regular',
     }))
   },
   { expiresHourly: true },

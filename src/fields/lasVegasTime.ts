@@ -12,6 +12,13 @@ const dateFormat = new Intl.DateTimeFormat('en-CA', {
 export const dateInLasVegas = (instant: Date | string): string =>
   dateFormat.format(new Date(instant))
 
+/** The date some days after a calendar date: ("2026-12-30", 3) → "2027-01-02". */
+export const daysAfter = (date: string, days: number): string => {
+  const noon = new Date(`${date}T12:00:00.000Z`)
+  noon.setUTCDate(noon.getUTCDate() + days)
+  return noon.toISOString().slice(0, 10)
+}
+
 const offsetFormat = new Intl.DateTimeFormat('en-US', {
   timeZone: lasVegasTimeZone,
   timeZoneName: 'longOffset',

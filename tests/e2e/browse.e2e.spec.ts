@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { referenceCategories } from '../../src/seed/reference'
+import { referenceAreas, referenceCategories } from '../../src/seed/reference'
 
 for (const locale of ['en', 'es'] as const) {
   test(`home links to every launch Category in ${locale}`, async ({ page }) => {
@@ -126,6 +126,7 @@ test('family assistance is in Family Resources and area searches retain Valley-w
   await expect(page.getByRole('main')).not.toContainText('Cornerstone Park')
   await page.goto('/areas')
   await page.getByRole('link', { name: 'Henderson', exact: true }).click()
+  await expect(page).toHaveURL(/\/areas\/henderson$/)
   await expect(page.getByRole('main')).toContainText('Cornerstone Park')
   await expect(page.getByRole('main')).toContainText('Nevada 211')
 })
@@ -333,4 +334,128 @@ test('the floating age menu stays inside narrow screens without moving the form 
     await page.mouse.click(2, 350)
     await expect(menu).toBeHidden()
   }
+})
+
+for (const prefix of ['', '/es']) {
+  test(`${prefix || '/'} lists every Area and each opens its page`, async ({ page }) => {
+    await page.goto(prefix + '/areas')
+    const links = page.locator(`main a[href^="${prefix}/areas/"]`)
+    // The admin tests add Areas of their own.
+    expect(await links.allTextContents()).toEqual(
+      expect.arrayContaining(referenceAreas.map((a) => a.name)),
+    )
+    for (const { slug, name } of referenceAreas) {
+      const response = await page.goto(`${prefix}/areas/${slug}`)
+      expect(response?.status(), slug).toBe(200)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(name)
+    }
+  })
+}
+
+test('an Area page separates its Listings, Valley-wide ones and Special Events', async ({
+  page,
+}) => {
+  await page.goto('/areas/henderson')
+  const section = (name: string) =>
+    page.locator('section').filter({ has: page.getByRole('heading', { level: 2, name }) })
+  const titles = (name: string) => section(name).getByRole('heading', { level: 3 })
+  await expect(titles('Places and services')).toHaveText([
+    'Cornerstone Park',
+    'Green Valley Library',
+  ])
+  await expect(titles('Serves the whole valley')).toHaveText(['Nevada 211', 'Online Tutoring'])
+  await expect(titles('Upcoming special events')).toHaveText([
+    'Winter Lights Walk',
+    'Gingerbread House Workshop',
+  ])
+  await section('Upcoming special events').getByRole('link', { name: 'See all events' }).click()
+  await expect(page).toHaveURL(/\/events\?area=henderson#events$/)
+})
+
+test('Area and Day Trips pages have their own wording and pair their languages', async ({
+  page,
+}) => {
+  for (const [path, title, description] of [
+    [
+      '/areas/henderson',
+      /^Kids activities in Henderson/,
+      'Things to do and family resources in Henderson.',
+    ],
+    [
+      '/es/areas/henderson',
+      /^Actividades para niños en Henderson/,
+      'Actividades y recursos para familias en Henderson.',
+    ],
+    ['/areas/day-trips', /^Day trips with kids/, /Family outings beyond the Las Vegas Valley/],
+    ['/es/areas/day-trips', /^Excursiones de un día/, /Paseos en familia fuera del valle/],
+  ] as const) {
+    await page.goto(path + '?free=1')
+    await expect(page).toHaveTitle(title)
+    await expect(page.locator('meta[name=description]')).toHaveAttribute('content', description)
+    await expect(page.getByRole('main')).toContainText(description)
+    const en = path.replace('/es', '')
+    for (const [selector, href] of [
+      ['link[rel=canonical]', path],
+      ['link[hreflang=en]', en],
+      ['link[hreflang=es]', '/es' + en],
+    ])
+      await expect(page.locator(selector)).toHaveAttribute(
+        'href',
+        new RegExp(`^https?://[^/]+${href}$`),
+      )
+  }
+})
+
+test('a Directory filtered only by Area points search engines to the Area', async ({ page }) => {
+  for (const [path, canonical] of [
+    ['/resources?area=henderson', /\/areas\/henderson$/],
+    ['/things-to-do?area=henderson', /\/areas\/henderson$/],
+    ['/es/recursos?area=henderson', /\/es\/areas\/henderson$/],
+    ['/resources?area=henderson&free=1', /\/resources$/],
+    ['/resources?area=nowhere', /\/resources$/],
+  ] as const) {
+    await page.goto(path)
+    await expect(page.locator('link[rel=canonical]'), path).toHaveAttribute('href', canonical)
+  }
+})
+
+test('unknown Area slugs return 404', async ({ request }) => {
+  for (const prefix of ['/areas', '/es/areas'])
+    expect((await request.get(prefix + '/nowhere')).status()).toBe(404)
+})
+
+test('Area pages and their age menu fit narrow phones', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 750 })
+  for (const path of ['/areas/southwest-enterprise', '/es/areas/henderson']) {
+    await page.goto(path)
+    await page.evaluate(() => document.fonts.ready)
+    await page.locator('summary.age-trigger').click()
+    const menu = (await page.locator('summary.age-trigger + div').boundingBox())!
+    expect(menu.x).toBeGreaterThanOrEqual(0)
+    expect(menu.x + menu.width).toBeLessThanOrEqual(320)
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      path,
+    ).toBeLessThanOrEqual(320)
+  }
+})
+
+test.describe('Area filters without JavaScript', () => {
+  test.use({ javaScriptEnabled: false })
+
+  test('narrow every section and can be cleared', async ({ page }) => {
+    await page.goto('/areas/summerlin')
+    await expect(page.getByRole('main')).toContainText('Pavilion Center Pool Open Swim')
+    await page.getByRole('checkbox', { name: 'Free only' }).check()
+    await page.locator('summary.age-trigger').click()
+    await page.getByRole('checkbox', { name: 'Baby' }).check()
+    await page.getByRole('button', { name: 'Apply filters' }).click()
+    await expect(page).toHaveURL(/\/areas\/summerlin\?.*free=1/)
+    await expect(page.getByRole('article').getByRole('heading')).toHaveText([
+      'Library Cards and Homework Help',
+      'Nevada 211',
+    ])
+    await page.getByRole('main').getByRole('link', { name: 'Clear all' }).click()
+    await expect(page.getByRole('main')).toContainText('Pavilion Center Pool Open Swim')
+  })
 })

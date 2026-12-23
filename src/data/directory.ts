@@ -7,9 +7,16 @@ import {
   type Directory,
   type Filters,
 } from '@/components/browseFilters'
+import { dateInLasVegas, daysAfter, lasVegasTime } from '@/fields/lasVegasTime'
 import type { Locale } from '@/i18n/routing'
 
-import { getCategories, getDirectoryListings, upcomingEvents, type CategorySummary } from './browse'
+import {
+  getCategories,
+  getDirectoryListings,
+  upcomingEvents,
+  type CategorySummary,
+  type DirectoryListing,
+} from './browse'
 
 export const directoryPageSize = 24
 
@@ -103,5 +110,39 @@ export async function searchCategory(locale: Locale, slug: string, filters: Filt
     amenities,
     filters: active,
     total: groups.reduce((sum, g) => sum + g.listings.length, 0),
+  }
+}
+
+const areaEventDays = 14
+const areaEventLimit = 6
+
+/**
+ * What an Area page shows, from both Directories: one page of the Places and Services with a
+ * Location there, every Valley-wide one apart from them, and the next Special Events there
+ * within 14 Las Vegas calendar days, today included.
+ */
+export async function searchArea(locale: Locale, slug: string, filters: Filters, page = 1) {
+  const end = lasVegasTime(daysAfter(dateInLasVegas(new Date()), areaEventDays), '00:00')
+  const [placesAndServices, events] = await Promise.all([
+    getDirectoryListings(locale),
+    upcomingEvents(locale, end.toISOString()),
+  ])
+  const isLocal = ({ locations }: Pick<DirectoryListing, 'locations'>) =>
+    locations.some(({ areaSlug }) => areaSlug === slug)
+  const local = placesAndServices.filter(isLocal)
+  return {
+    ...paginate(
+      local.filter((listing) => matches(listing, filters)),
+      page,
+      directoryPageSize,
+    ),
+    /** False when the Area has none at all, rather than none that match the filters. */
+    hasListings: local.length > 0,
+    valleyWide: placesAndServices.filter(
+      (listing) => !listing.locations.length && matches(listing, filters),
+    ),
+    events: events
+      .filter((event) => event.special && isLocal(event) && matches(event, filters))
+      .slice(0, areaEventLimit),
   }
 }

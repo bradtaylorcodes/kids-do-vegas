@@ -1,6 +1,6 @@
 import type { Payload, RequiredDataFromCollectionSlug } from 'payload'
 
-import { dateInLasVegas, lasVegasTime, lasVegasTimeZone } from '../fields/lasVegasTime'
+import { dateInLasVegas, daysAfter, lasVegasTime, lasVegasTimeZone } from '../fields/lasVegasTime'
 import { slugify } from '../fields/slug'
 import {
   automaticTranslationContext,
@@ -599,13 +599,6 @@ export const sampleEvents: SampleEvent[] = [
     collected: libraryEvent(1005),
   },
 ]
-
-/** The date some days after a Las Vegas date: ("2026-12-30", 3) → "2027-01-02". */
-const daysAfter = (date: string, days: number): string => {
-  const noon = new Date(`${date}T12:00:00.000Z`)
-  noon.setUTCDate(noon.getUTCDate() + days)
-  return noon.toISOString().slice(0, 10)
-}
 
 /** The Spanish text of a sample Listing, leaving out what has no translation. */
 const spanishOf = ({

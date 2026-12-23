@@ -17,6 +17,19 @@
       "events": "Ver todos los eventos"
     }
   },
+  "AreaPage": {
+    "title": "Actividades para niños en {name}",
+    "intro": "Actividades y recursos para familias en {name}.",
+    "dayTripsTitle": "Excursiones de un día con niños desde Las Vegas",
+    "dayTripsIntro": "Paseos en familia fuera del valle de Las Vegas, para ir y volver el mismo día.",
+    "page": "{title} · Página {page}",
+    "allAreas": "Todas las áreas",
+    "listings": "Lugares y servicios",
+    "empty": "Aún no hay lugares ni servicios en esta área.",
+    "valleyWide": "Para todo el valle",
+    "events": "Próximos eventos especiales",
+    "allEvents": "Ver todos los eventos"
+  },
   "ReportProblem": {
     "title": "Informar de un problema",
     "reason": "Motivo",

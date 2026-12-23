@@ -8,6 +8,7 @@ import {
   browseLink,
   defaultMatch,
   directories,
+  isAreaPath,
   isCategoryPath,
   isDirectory,
   type BrowsePath,
@@ -65,6 +66,7 @@ export async function SearchBox({
   )
 }
 
+/** The filters a page offers. An Area page leaves out `areas`, and has only ages and Free. */
 export async function BrowseControls({
   path,
   areas,
@@ -73,13 +75,27 @@ export async function BrowseControls({
   filters,
 }: {
   path: BrowsePath
-  areas: AreaSummary[]
+  areas?: AreaSummary[]
   categories?: CategorySummary[]
   amenities?: { slug: string; name: string }[]
   filters: Filters
 }) {
   const t = await getTranslations('Browse')
   const categoryPath = isCategoryPath(path) ? path : null
+  const areaPath = isAreaPath(path)
+  const columns = areaPath
+    ? 'lg:grid-cols-[18rem_auto_auto] lg:justify-start'
+    : categories
+      ? 'lg:grid-cols-[1.3fr_1fr_1fr_11rem_auto_auto]'
+      : categoryPath
+        ? 'lg:grid-cols-[1fr_1fr_11rem_auto_auto]'
+        : 'lg:grid-cols-[1fr_1fr_auto_auto]'
+  // The menu is wider than its trigger, so it opens towards the middle of the page.
+  const menuSide = areaPath
+    ? 'left-0'
+    : categories
+      ? 'max-lg:left-0 lg:right-0'
+      : 'max-lg:right-0 lg:left-0'
   const action =
     getPathname({ locale: await getLocale(), href: browseLink(path, {}) }) +
     (path === '/' || path === '/events' ? '#events' : '#results')
@@ -102,7 +118,7 @@ export async function BrowseControls({
   const active = [
     { label: filters.q, change: { q: '' } },
     { label: categories?.find((c) => c.slug === filters.category)?.name, change: { category: '' } },
-    { label: areas.find((a) => a.slug === filters.area)?.name, change: { area: '' } },
+    { label: areas?.find((a) => a.slug === filters.area)?.name, change: { area: '' } },
     ...filters.age.map((age) => ({
       label: t(age.key),
       change: { age: filters.age.filter((a) => a !== age) },
@@ -127,18 +143,16 @@ export async function BrowseControls({
   return (
     <>
       <form key={JSON.stringify(filters)} action={action} method="get" className="space-y-5">
-        {path !== '/' && <SearchBox path={path} value={filters.q} />}
+        {path !== '/' && !areaPath && <SearchBox path={path} value={filters.q} />}
         {categoryPath?.tab && <input type="hidden" name="tab" value={categoryPath.tab} />}
         {filters.day && <input type="hidden" name="day" value={filters.day} />}
-        <div
-          className={`grid grid-cols-2 items-end gap-3 ${categories ? 'lg:grid-cols-[1.3fr_1fr_1fr_11rem_auto_auto]' : categoryPath ? 'lg:grid-cols-[1fr_1fr_11rem_auto_auto]' : 'lg:grid-cols-[1fr_1fr_auto_auto]'}`}
-        >
+        <div className={`grid grid-cols-2 items-end gap-3 ${columns}`}>
           {categories && options('category', nested(categories))}
-          {options('area', areas)}
+          {areas && options('area', areas)}
           <AgePicker
             initial={filters.age}
             match={filters.match || defaultMatch(path)}
-            directory={!!categories}
+            menuSide={menuSide}
           />
           {(categories || categoryPath) && (
             <label
@@ -163,7 +177,9 @@ export async function BrowseControls({
             />
             {t('freeOnly')}
           </label>
-          <button className="h-12 rounded-field border-2 border-ink bg-ink px-2 text-paper hover:shadow-press sm:px-4">
+          <button
+            className={`h-12 rounded-field border-2 border-ink bg-ink px-2 text-paper hover:shadow-press sm:px-4 ${areaPath ? 'max-lg:col-span-full' : ''}`}
+          >
             {t('apply')}
           </button>
         </div>

@@ -8,11 +8,12 @@ import { ageGroups, type AgeGroup, type Filters } from './browseFilters'
 export function AgePicker({
   initial,
   match,
-  directory,
+  menuSide,
 }: {
   initial: Filters['age']
   match: 'all' | 'any'
-  directory: boolean
+  /** The edge of the trigger the menu lines up with, as `left-*` and `right-*` classes. */
+  menuSide: string
 }) {
   const t = useTranslations('Browse')
   const [selected, setSelected] = useState(initial)
@@ -90,7 +91,7 @@ export function AgePicker({
       </summary>
       <div
         ref={menu}
-        className={`absolute top-full z-10 my-2 max-h-[90dvh] w-[min(25rem,calc(200%+0.75rem))] space-y-3 overflow-y-auto overscroll-contain rounded-field border-2 border-ink bg-white p-3 shadow-menu sm:p-4 lg:w-[25rem] ${directory ? 'max-lg:left-0 lg:right-0' : 'max-lg:right-0 lg:left-0'}`}
+        className={`absolute top-full z-10 my-2 max-h-[90dvh] w-[min(25rem,calc(200%+0.75rem))] space-y-3 overflow-y-auto overscroll-contain rounded-field border-2 border-ink bg-white p-3 shadow-menu sm:p-4 lg:w-[25rem] ${menuSide}`}
       >
         <fieldset className="grid grid-cols-2 gap-1.5">
           <legend className="mb-2 text-label font-heavy">{t('ageGroups')}</legend>

@@ -282,3 +282,33 @@ test('the localized Category introduction and metadata refresh together', async 
     await updateField(page, 'categories', id, 'en', { description })
   }
 })
+
+test('Area, Location and Event edits refresh the Area page in both languages', async ({ page }) => {
+  const area = await findOne(page.request, 'areas', 'slug', 'henderson')
+  const east = await findOne(page.request, 'areas', 'slug', 'east')
+  const location = await findOne(page.request, 'locations', 'name', 'Cornerstone Park')
+  const event = await findOne(page.request, 'listings', 'title', 'Winter Lights Walk')
+  const paths = ['/areas/henderson', '/es/areas/henderson']
+  const expectLinks = async (href: string, count: number) => {
+    for (const path of paths)
+      await expect((await visit(page, path)).locator(`a[href$="${href}"]`)).toHaveCount(count)
+  }
+  const parkLink = '/cornerstone-park'
+  const eventLink = `/${event.slug}`
+  await expectLinks(parkLink, 1)
+  await expectLinks(eventLink, 1)
+  try {
+    await updateField(page, 'listings', event.id, 'en', { eventKind: 'regular' })
+    await expectLinks(eventLink, 0)
+    await updateField(page, 'locations', location.id, 'en', { area: east.id })
+    await expectLinks(parkLink, 0)
+    const name = `Henderson ${Date.now()}`
+    await updateField(page, 'areas', area.id, 'en', { name })
+    for (const path of paths)
+      await expect((await visit(page, path)).getByRole('heading', { level: 1 })).toHaveText(name)
+  } finally {
+    await updateField(page, 'areas', area.id, 'en', { name: 'Henderson' })
+    await updateField(page, 'locations', location.id, 'en', { area: area.id })
+    await updateField(page, 'listings', event.id, 'en', { eventKind: 'special' })
+  }
+})

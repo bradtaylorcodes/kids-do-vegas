@@ -100,7 +100,7 @@ export function SiteHeader() {
               aria-current={
                 pathname === href
                   ? 'page'
-                  : section === 'events' && pathname.startsWith(href + '/')
+                  : pathname.startsWith(href + '/')
                     ? 'location'
                     : undefined
               }
