@@ -86,7 +86,7 @@ _Avoid_: Place, venue, address
 ### Audience
 
 **Age Range**:
-The recommended minimum and maximum ages for a Listing, from birth through age 18. Enter months or years and store months. Exact ages and Age Groups use this same range. Participation restrictions go in the description.
+The recommended minimum and maximum ages for a Listing, from birth through age 18. Enter months or years and store months. Participation restrictions go in the description.
 _Avoid_: Ages, audience
 
 **Age Group**:

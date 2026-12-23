@@ -267,6 +267,7 @@ export const sampleResources: SampleResource[] = [
 ]
 
 interface SampleEvent {
+  category?: string
   title: Translated
   description: Translated
   priceNote?: Translated
@@ -422,6 +423,7 @@ export const sampleEvents: SampleEvent[] = [
   },
   {
     title: { en: 'Family Swim Night' },
+    category: 'sports-swim',
     description: { en: 'Open swim with games and floats for the whole family.' },
     priceNote: { en: '$2 per child, $3 per adult' },
     day: 4,
@@ -436,6 +438,7 @@ export const sampleEvents: SampleEvent[] = [
   },
   {
     title: { en: 'Family Swim Night' },
+    category: 'sports-swim',
     description: { en: 'Open swim with games and floats for the whole family.' },
     priceNote: { en: '$2 per child, $3 per adult' },
     day: 11,
@@ -666,6 +669,59 @@ export const seedSample = async (payload: Payload): Promise<void> => {
     payload.find({ collection: 'organizations', pagination: false, depth: 0 }),
     payload.find({ collection: 'locations', pagination: false, depth: 0 }),
   ])
+  const descriptions: Record<string, [string, string]> = {
+    'parks-playgrounds': [
+      'Find playgrounds, shaded picnic spots and splash pads around the valley.',
+      'Encuentra áreas de juego, mesas a la sombra y zonas de chapoteo en el valle.',
+    ],
+    libraries: [
+      'Find a nearby library, get a library card or look for homework help.',
+      'Encuentra una biblioteca cercana, saca una tarjeta o busca ayuda con las tareas.',
+    ],
+    'museums-attractions': [
+      'Plan a family visit to a museum or explore a local attraction.',
+      'Planea una visita familiar a un museo o descubre una atracción local.',
+    ],
+    'indoor-play': [
+      'Find indoor play spaces for hot days in Las Vegas.',
+      'Encuentra espacios de juego bajo techo para los días de calor en Las Vegas.',
+    ],
+    'sports-swim': [
+      'Find pools, sports facilities and lessons for kids.',
+      'Encuentra piscinas, instalaciones deportivas y clases para niños.',
+    ],
+    'music-arts': [
+      'Explore music lessons, art workshops and family performances.',
+      'Explora clases de música, talleres de arte y espectáculos familiares.',
+    ],
+    healthcare: [
+      'Find medical and dental care for children in the Las Vegas Valley.',
+      'Encuentra atención médica y dental para niños en el valle de Las Vegas.',
+    ],
+    'family-assistance': [
+      'Look for groceries, housing support and other help for your family.',
+      'Busca alimentos, apoyo para la vivienda y otra ayuda para tu familia.',
+    ],
+    childcare: [
+      'Explore child care options near home or work.',
+      'Explora opciones de cuidado infantil cerca de casa o del trabajo.',
+    ],
+    education: [
+      'Find tutoring, school resources and learning opportunities for kids.',
+      'Encuentra tutorías, recursos escolares y oportunidades de aprendizaje para niños.',
+    ],
+  }
+  for (const { slug, id } of categories) {
+    const copy = descriptions[slug]
+    if (!copy) continue
+    for (const locale of ['en', 'es'] as const)
+      await payload.update({
+        collection: 'categories',
+        id,
+        locale,
+        data: { description: copy[locale === 'en' ? 0 : 1] },
+      })
+  }
   const splashPad = await payload.create({
     collection: 'amenities',
     data: { name: 'Splash pad', slug: 'splash-pad' },
@@ -783,6 +839,15 @@ export const seedSample = async (payload: Payload): Promise<void> => {
       costTier: event.costTier,
       kind: 'event',
       eventKind: event.kind,
+      categories: event.category
+        ? [
+            idOf(
+              categories,
+              (c) => c.slug === event.category,
+              `Sample Event ${title} needs the Category ${event.category}`,
+            ),
+          ]
+        : undefined,
       registrationUrl: event.registrationUrl,
       overrides: event.overrides,
       source: event.collected

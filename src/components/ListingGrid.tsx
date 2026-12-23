@@ -21,7 +21,15 @@ const mascots = [
 
 type Listing = DirectoryListing | EventSummary
 
-function CardArt({ listing, locale }: { listing: Listing; locale: string }) {
+function CardArt({
+  listing,
+  locale,
+  preview,
+}: {
+  listing: Listing
+  locale: string
+  preview: boolean
+}) {
   const event = 'startsAt' in listing
   const { icon, color } = event
     ? mascots[listing.id % mascots.length]
@@ -32,7 +40,7 @@ function CardArt({ listing, locale }: { listing: Listing; locale: string }) {
     )
   return (
     <div
-      className={`relative isolate grid aspect-[1.12] place-items-center overflow-hidden rounded-t-card sm:aspect-[1.55] ${color}`}
+      className={`relative isolate grid place-items-center overflow-hidden sm:aspect-[1.55] sm:rounded-t-card ${preview ? 'max-sm:rounded-l-card' : 'aspect-[1.12] rounded-t-card'} ${color}`}
     >
       <svg
         viewBox="0 0 300 160"
@@ -74,12 +82,14 @@ export async function ListingGrid({
   page = 1,
   pages = 1,
   path,
+  preview = false,
 }: {
   listings: Listing[]
   filters: Filters
   page?: number
   pages?: number
   path: BrowsePath
+  preview?: boolean
 }) {
   const locale = await getLocale()
   const t = await getTranslations('Browse')
@@ -97,7 +107,9 @@ export async function ListingGrid({
     )
   return (
     <>
-      <div className="mt-5 grid grid-cols-2 gap-x-2.5 gap-y-4.5 sm:gap-x-4.5 sm:gap-y-6 md:grid-cols-3 lg:grid-cols-4">
+      <div
+        className={`mt-5 grid gap-x-2.5 gap-y-4.5 sm:gap-x-4.5 sm:gap-y-6 ${preview ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-2 md:grid-cols-3 lg:grid-cols-4'}`}
+      >
         {listings.map((listing) => {
           const event = 'startsAt' in listing
           const {
@@ -115,13 +127,13 @@ export async function ListingGrid({
               className="listing-card motion-safe:transition-transform motion-safe:hover:-translate-y-1"
             >
               <Link
-                className="block h-full rounded-card no-underline"
+                className={`block h-full rounded-card no-underline ${preview ? 'max-sm:grid max-sm:grid-cols-[32%_minmax(0,1fr)]' : ''}`}
                 href={{
                   pathname: detailPaths[event ? 'event' : listing.kind],
                   params: { slug: listing.slug },
                 }}
               >
-                <CardArt listing={listing} locale={locale} />
+                <CardArt listing={listing} locale={locale} preview={preview} />
                 <div className="p-3 sm:p-4">
                   {!event && (
                     <small className="text-xs font-meta text-muted sm:text-label">

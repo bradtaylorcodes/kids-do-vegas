@@ -1,4 +1,22 @@
 {
+  "CategoryPage": {
+    "intro": "Explora la categoría {name} para familias del valle de Las Vegas.",
+    "tabTitle": "{name} · {tab}",
+    "page": "{title} · Página {page}",
+    "children": "Subcategorías",
+    "types": "Tipos de resultados",
+    "all": "Todo",
+    "places": "Lugares",
+    "services": "Servicios",
+    "events": "Eventos",
+    "upcoming": "Próximos eventos",
+    "empty": "Aún no hay resultados en esta categoría.",
+    "more": {
+      "places": "Ver todos los lugares",
+      "services": "Ver todos los servicios",
+      "events": "Ver todos los eventos"
+    }
+  },
   "ReportProblem": {
     "title": "Informar de un problema",
     "reason": "Motivo",
@@ -157,10 +175,10 @@
     "noResults": "Sin resultados. Busca un parque, un evento o un barrio.",
     "allMatches": "Ver los {count} resultados",
     "quickStories": "Cuentacuentos",
+    "ageCount": "{count} grupos",
+    "clearAges": "Borrar edades",
+    "done": "Listo",
     "ageGroups": "Grupos de edad",
-    "exactAges": "Edades exactas",
-    "underOne": "Menos de 1 año",
-    "exactAge": "{age} años",
     "matchLegend": "Con más de una edad",
     "matchAll": "Para todos los niños",
     "matchAny": "Para cualquier niño",

@@ -5,10 +5,10 @@ import { getPathname, Link } from '@/i18n/navigation'
 
 import { AgePicker } from './AgePicker'
 import {
-  ageLabel,
   browseLink,
   defaultMatch,
   directories,
+  isCategoryPath,
   isDirectory,
   type BrowsePath,
   type Filters,
@@ -79,8 +79,9 @@ export async function BrowseControls({
   filters: Filters
 }) {
   const t = await getTranslations('Browse')
+  const categoryPath = isCategoryPath(path) ? path : null
   const action =
-    getPathname({ locale: await getLocale(), href: path }) +
+    getPathname({ locale: await getLocale(), href: browseLink(path, {}) }) +
     (path === '/' || path === '/events' ? '#events' : '#results')
   const options = (
     key: 'area' | 'category',
@@ -88,11 +89,7 @@ export async function BrowseControls({
   ) => (
     <label className="min-w-0 text-label font-heavy">
       {t(key)}
-      <select
-        name={key}
-        className="mt-1 block min-h-12 w-full rounded-field border-2 border-ink bg-white px-2 text-base"
-        defaultValue={filters[key]}
-      >
+      <select name={key} className="filter-field filter-dropdown block" defaultValue={filters[key]}>
         <option value="">{key === 'area' ? t('anyArea') : t('anyCategory')}</option>
         {items.map((item) => (
           <option key={item.slug} value={item.slug}>
@@ -107,7 +104,7 @@ export async function BrowseControls({
     { label: categories?.find((c) => c.slug === filters.category)?.name, change: { category: '' } },
     { label: areas.find((a) => a.slug === filters.area)?.name, change: { area: '' } },
     ...filters.age.map((age) => ({
-      label: ageLabel(t, age),
+      label: t(age.key),
       change: { age: filters.age.filter((a) => a !== age) },
     })),
     ...filters.amenity.map((slug) => ({
@@ -131,9 +128,10 @@ export async function BrowseControls({
     <>
       <form key={JSON.stringify(filters)} action={action} method="get" className="space-y-5">
         {path !== '/' && <SearchBox path={path} value={filters.q} />}
+        {categoryPath?.tab && <input type="hidden" name="tab" value={categoryPath.tab} />}
         {filters.day && <input type="hidden" name="day" value={filters.day} />}
         <div
-          className={`grid grid-cols-2 items-end gap-3 ${categories ? 'lg:grid-cols-[1.3fr_1fr_1fr_auto_auto]' : 'md:grid-cols-[1fr_1fr_auto_auto]'}`}
+          className={`grid grid-cols-2 items-end gap-3 ${categories ? 'lg:grid-cols-[1.3fr_1fr_1fr_11rem_auto_auto]' : categoryPath ? 'lg:grid-cols-[1fr_1fr_11rem_auto_auto]' : 'lg:grid-cols-[1fr_1fr_auto_auto]'}`}
         >
           {categories && options('category', nested(categories))}
           {options('area', areas)}
@@ -142,7 +140,20 @@ export async function BrowseControls({
             match={filters.match || defaultMatch(path)}
             directory={!!categories}
           />
-          <label className="chip min-h-12 cursor-pointer bg-white px-2 has-checked:bg-ink has-checked:text-paper sm:px-5">
+          {(categories || categoryPath) && (
+            <label
+              className={`min-w-0 text-label font-heavy ${categoryPath ? 'max-lg:col-span-full' : ''}`}
+            >
+              {t('date')}
+              <input
+                type="date"
+                name="date"
+                defaultValue={filters.date}
+                className="filter-field block"
+              />
+            </label>
+          )}
+          <label className="flex h-12 cursor-pointer items-center justify-center gap-2 rounded-field border-2 border-ink bg-white px-2 font-heavy has-checked:bg-gold sm:px-4">
             <input
               type="checkbox"
               className="size-4 accent-ink"
@@ -152,44 +163,29 @@ export async function BrowseControls({
             />
             {t('freeOnly')}
           </label>
-          <button
-            className={`chip min-h-12 bg-ink text-paper ${categories ? 'col-span-2 lg:col-span-1' : ''}`}
-          >
+          <button className="h-12 rounded-field border-2 border-ink bg-ink px-2 text-paper hover:shadow-press sm:px-4">
             {t('apply')}
           </button>
         </div>
-        {categories && (
-          <div className="flex flex-wrap items-end gap-3">
-            <label className="text-label font-heavy">
-              {t('date')}
-              <input
-                type="date"
-                name="date"
-                defaultValue={filters.date}
-                className="mt-1 block min-h-12 rounded-field border-2 border-ink bg-white px-2 text-base"
-              />
-            </label>
-            {amenities.length > 0 && (
-              <fieldset className="flex flex-wrap items-center gap-2">
-                <legend className="mb-1 text-label font-heavy">{t('amenities')}</legend>
-                {amenities.map((amenity) => (
-                  <label
-                    key={amenity.slug}
-                    className="chip min-h-12 cursor-pointer bg-white has-checked:bg-ink has-checked:text-paper"
-                  >
-                    <input
-                      type="checkbox"
-                      name="amenity"
-                      value={amenity.slug}
-                      defaultChecked={filters.amenity.includes(amenity.slug)}
-                      className="size-4 accent-ink"
-                    />
-                    {amenity.name}
-                  </label>
-                ))}
-              </fieldset>
-            )}
-          </div>
+        {amenities.length > 0 && (
+          <fieldset className="flex flex-wrap items-center gap-2">
+            <legend className="mb-1 text-label font-heavy">{t('amenities')}</legend>
+            {amenities.map((amenity) => (
+              <label
+                key={amenity.slug}
+                className="chip min-h-12 cursor-pointer bg-white has-checked:bg-ink has-checked:text-paper"
+              >
+                <input
+                  type="checkbox"
+                  name="amenity"
+                  value={amenity.slug}
+                  defaultChecked={filters.amenity.includes(amenity.slug)}
+                  className="size-4 accent-ink"
+                />
+                {amenity.name}
+              </label>
+            ))}
+          </fieldset>
         )}
       </form>
       {active.length > 0 && (

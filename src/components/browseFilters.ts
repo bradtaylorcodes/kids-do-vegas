@@ -11,28 +11,7 @@ export const ageGroups = [
   { key: 'teen', min: 156, max: 227 },
 ] as const
 
-/** Exact ages a visitor can pick, in years. Each covers the year up to the next birthday. */
-export const exactAges = Array.from({ length: 19 }, (_, years) => ({
-  key: String(years),
-  years,
-  min: years * 12,
-  max: years * 12 + 11,
-}))
-
-const ageChoices = [...ageGroups, ...exactAges]
-export type AgeChoice = (typeof ageChoices)[number]
-
-/** An Age Group, or an exact age in years, as the age filter names it. */
-export const ageLabel = (
-  t: (
-    key: 'underOne' | 'exactAge' | (typeof ageGroups)[number]['key'],
-    values?: { age: number },
-  ) => string,
-  age: AgeChoice,
-) => {
-  if (!('years' in age)) return t(age.key)
-  return age.years === 0 ? t('underOne') : t('exactAge', { age: age.years })
-}
+export type AgeGroup = (typeof ageGroups)[number]
 
 export type Query = Record<string, string | string[] | undefined>
 
@@ -46,8 +25,8 @@ export function readFilters(query: Query) {
     q: first('q'),
     category: first('category'),
     area: first('area'),
-    // Age Groups first, then exact ages youngest first, each once.
-    age: ageChoices.filter(({ key }) => ages.includes(key)),
+    // Only named groups, youngest first, each once. Ignore old numeric age parameters.
+    age: ageGroups.filter(({ key }) => ages.includes(key)),
     match: (match === 'all' || match === 'any' ? match : '') as 'all' | 'any' | '',
     amenity: [...new Set(all('amenity'))],
     date: /^\d{4}-\d{2}-\d{2}$/.test(date) && !isNaN(Date.parse(date)) ? date : '',
@@ -88,6 +67,10 @@ function onDate(listing: Listing, date: string) {
 
 type Listing = DirectoryListing | EventSummary
 
+export function inCategory(listing: Listing, slug: string) {
+  return listing.categories.some((c) => c.slug === slug || c.parent === slug)
+}
+
 export function matches(listing: Listing, filters: Filters, path: BrowsePath = '/search') {
   const { area, free, age, q, date } = filters
   // Daily hours are only shown, never matched: they can't promise a place is open.
@@ -95,11 +78,7 @@ export function matches(listing: Listing, filters: Filters, path: BrowsePath = '
   // An Amenity out of season on the date doesn't count, but the Listing still can.
   const amenities = listing.amenities.filter((a) => !date || inSeason(a.season, date))
   if (filters.amenity.some((slug) => !amenities.some((a) => a.slug === slug))) return false
-  if (
-    filters.category &&
-    !listing.categories.some((c) => c.slug === filters.category || c.parent === filters.category)
-  )
-    return false
+  if (filters.category && !inCategory(listing, filters.category)) return false
   if (q) {
     let text = normalize(
       [
@@ -128,7 +107,7 @@ export function matches(listing: Listing, filters: Filters, path: BrowsePath = '
   if (area && listing.locations.length && !listing.locations.some((l) => l.areaSlug === area))
     return false
   if (!age.length) return true
-  const fits = ({ min, max }: AgeChoice) =>
+  const fits = ({ min, max }: AgeGroup) =>
     listing.ageMonths.min <= max && listing.ageMonths.max >= min
   return (filters.match || defaultMatch(path)) === 'all' ? age.every(fits) : age.some(fits)
 }
@@ -171,8 +150,15 @@ export const directories = {
 
 export type Directory = keyof typeof directories
 export const directoryPaths = Object.keys(directories) as Directory[]
-export const isDirectory = (path: string): path is Directory => path in directories
-export type BrowsePath = Directory | '/' | '/events' | '/search'
+export const isDirectory = (path: BrowsePath): path is Directory =>
+  !isCategoryPath(path) && path in directories
+export const categoryTabs = ['places', 'services', 'events'] as const
+export type CategoryTab = (typeof categoryTabs)[number]
+type CategoryPath = { slug: string; tab?: CategoryTab }
+export type BrowsePath = CategoryPath | Directory | '/' | '/events' | '/search'
+export function isCategoryPath(path: BrowsePath): path is CategoryPath {
+  return typeof path === 'object'
+}
 
 /**
  * A link to a filtered view. It leaves out `match` when it changes nothing, so the default
@@ -185,6 +171,15 @@ export function browseLink(pathname: BrowsePath, filters: Partial<Filters>, page
   const query = Object.fromEntries(
     Object.entries(matters ? { ...rest, match } : rest).filter(([, value]) => value?.length),
   )
+  if (isCategoryPath(pathname)) {
+    const { slug, tab } = pathname
+    return {
+      pathname: '/categories/[slug]' as const,
+      params: { slug },
+      query: { ...query, ...(tab && { tab }), ...(page > 1 && { page: String(page) }) },
+      hash: 'results',
+    }
+  }
   return {
     pathname,
     query: page > 1 ? { ...query, page: String(page) } : query,

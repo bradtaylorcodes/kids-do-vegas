@@ -61,6 +61,7 @@ const categoryWithParent = (value: number | Category) =>
 
 function summary(listing: Listing, locations: (number | Location)[]) {
   return {
+    lastVerified: listing.lastVerified,
     title: listing.title,
     description: listing.description,
     organization: organizationNameOf(listing.organization),
@@ -149,3 +150,23 @@ export async function upcomingEvents(locale: Locale, end?: string) {
   )
   return events.filter((event) => new Date(event.endsAt) > now)
 }
+
+// A missing Spanish introduction uses the Spanish template, never the English copy.
+export const getCategoryDescription = cachedRead(
+  ['categories'],
+  async (locale: Locale, slug: string) => {
+    const { docs } = await (
+      await payload()
+    ).find({
+      collection: 'categories',
+      locale,
+      fallbackLocale: false,
+      where: { slug: { equals: slug } },
+      depth: 0,
+      limit: 1,
+      select: { description: true },
+      overrideAccess: false,
+    })
+    return docs[0]?.description?.trim() || null
+  },
+)

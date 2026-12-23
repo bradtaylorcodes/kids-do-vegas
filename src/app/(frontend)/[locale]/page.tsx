@@ -103,17 +103,13 @@ export default async function HomePage({
         </Link>
         <Link
           className="chip bg-white"
-          href={{
-            pathname: '/things-to-do',
-            query: { category: 'parks-playgrounds' },
-            hash: 'results',
-          }}
+          href={{ pathname: '/categories/[slug]', params: { slug: 'parks-playgrounds' } }}
         >
           {browse('quickParks')}
         </Link>
         <Link
           className="chip bg-white"
-          href={{ pathname: '/things-to-do', query: { category: 'libraries' }, hash: 'results' }}
+          href={{ pathname: '/categories/[slug]', params: { slug: 'libraries' } }}
         >
           {browse('quickLibraries')}
         </Link>

@@ -66,7 +66,7 @@ Items that may come later are tracked as [GitHub Issues](https://github.com/brad
 ### Parent
 
 1. As a parent, I want to see upcoming **Special Events** this weekend, so I can plan an outing.
-2. As a parent, I want to filter Listings by **Age Group or exact age**, so I only see things that suit my kids.
+2. As a parent, I want to filter Listings by **Age Group**, so I only see things that suit my kids.
 3. As a parent, I want to filter by **Free**, so I can find things that fit my budget.
 4. As a parent, I want to filter by **Area**, so I see things near me.
 5. As a parent, I want to browse **Family Resources by Category** (for example Family Assistance or Healthcare), so I can find ongoing help.
@@ -102,7 +102,7 @@ Priorities: **P0** = required for launch, **P1** = should have for launch, **P2*
 | PUB-1 | **Home page** shows this weekend's Special Events, a Things to Do search box, quick links to Categories and Areas, and a Free filter shortcut. | P0 |
 | PUB-2 | **Calendar** lists upcoming Special Events by date. Default range: the next 14 days. | P0 |
 | PUB-3 | The calendar has a **Regulars** tab or toggle showing routine Events, grouped by title and Location into one card with its schedule summarised (e.g. "Tue & Thu 10am"). Editors can describe routine Service schedules in text. In v1 the Collector supplies Regular Events. | P0 |
-| PUB-4 | The calendar filters by date range, **Age Group or exact age** (several allowed), **Cost Tier**, and **Area** (several allowed). Filters are reflected in the URL so they can be shared and indexed. Valley-wide Events match every Area filter. | P0 |
+| PUB-4 | The calendar filters by date range, **Age Group** (several allowed), **Cost Tier**, and **Area** (several allowed). Filters are reflected in the URL so they can be shared and indexed. Valley-wide Events match every Area filter. | P0 |
 | PUB-5 | **Things to Do** and **Family Resources** each support Category-first browsing, contextual filters, Area, age and Cost Tier. Valley-wide Listings match every Area. See §6.1.1. | P0 |
 | PUB-6 | A **Place or Service detail page** shows the name, description, Categories, applicable Amenities and seasons, Organization, Locations (with Directions links), schedule text, Age Range, Cost Tier and Price Note, website and phone, Last Verified date, and upcoming Events at its Locations. | P0 |
 | PUB-7 | An **Event detail page** shows the title, Categories, date and time, Location (with Directions), Age Range, Cost Tier and Price Note, Organization, description, and a link to the Source or registration page. Past Events say clearly that they have ended. | P0 |
@@ -115,7 +115,7 @@ Priorities: **P0** = required for launch, **P1** = should have for launch, **P2*
 
 Use [prototype A](https://github.com/bradtaylorcodes/kids-do-vegas/tree/prototype/76-browse-options/docs/prototypes/browse) as the starting point. The home page searches Things to Do. Family Resources has its own search on a separate page. Both offer text search alongside two levels of Categories. A parent Category includes its children. Show each matching Listing once. Show filters relevant to the Category, such as splash pads for parks. Editors manage Categories and their placement in the CMS.
 
-- **Age.** Exact ages must fall within the recommended range. An Age Group matches when the ranges overlap. With multiple selections, offer both “all” and “any”. Default to all in Things to Do and any in Family Resources. For ages 3 and 9, a class for ages 8–12 matches only “any”.
+- **Age.** An Age Group matches when the ranges overlap. With multiple selections, offer both “all” and “any”. Default to all in Things to Do and any in Family Resources. For Preschool and Elementary, a class for ages 8–12 matches only “any”.
 - **Outings by date.** Highlight Special Events, distinguish routine scheduled Events and include in-season destinations under “Places to explore”. A splash pad filter returns its park only when both are in season on the selected date. Outside splash pad season, the park can still match other searches. Display hours as information. Avoid “Open now” and promises that a Place is open that day.
 - **Planning.** The Calendar should let parents toggle Events and Important Dates independently. Surface approaching deadlines on the home page under “Don’t miss out”. A registration deadline is distinct from the class date. Important Dates have no assigned launch milestone. School calendars and CCSD integration are out of scope.
 

@@ -16,6 +16,7 @@ for (const locale of ['en', 'es']) {
             '/resources',
             '/areas',
             '/about',
+            '/categories/libraries',
             '/events',
             '/services/library-cards-and-homework-help',
             '/places/cornerstone-park',
@@ -29,6 +30,7 @@ for (const locale of ['en', 'es']) {
             '/es/recursos',
             '/es/areas',
             '/es/acerca-de',
+            '/es/categorias/libraries',
             '/es/eventos',
             '/es/servicios/nevada-211',
             '/es/lugares/cornerstone-park',
@@ -50,6 +52,11 @@ for (const locale of ['en', 'es']) {
           await expect(
             page.getByRole('main').getByRole('link', { name: locale === 'en' ? 'Areas' : 'Áreas' }),
           ).toHaveAttribute('href', locale === 'en' ? '/areas' : '/es/areas')
+        }
+        if (path.endsWith('/libraries')) {
+          await page.locator('summary.age-trigger').click()
+          await page.locator('input[value=baby]').check()
+          await page.locator('input[value=teen]').check()
         }
         const { violations } = await new AxeBuilder({ page }).analyze()
         expect(violations).toEqual([])
