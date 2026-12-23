@@ -3,7 +3,7 @@ import type { CollectionSlug } from 'payload'
 
 import { localEditor } from '../../src/seed/localEditor'
 import { login } from '../helpers/login'
-import { findOne } from '../helpers/records'
+import { deleteListings, findOne } from '../helpers/records'
 
 /**
  * Saving in the admin refreshes the public pages that show what changed (ADR 0004). Only a
@@ -280,5 +280,47 @@ test('the localized Category introduction and metadata refresh together', async 
     }
   } finally {
     await updateField(page, 'categories', id, 'en', { description })
+  }
+})
+
+test('publishing a Listing adds it to the cached sitemap, and unpublishing removes it', async ({
+  page,
+}) => {
+  const title = `Sitemap Test ${Date.now()}`
+  const category = await findOne(page.request, 'categories', 'slug', 'education')
+  const created = await page.request.post('/api/listings?locale=en&draft=true', {
+    data: {
+      kind: 'service',
+      title,
+      ageRange: { min: 0, max: 227 },
+      costTier: 'free',
+      categories: [category.id],
+      source: { kind: 'hand-entered' },
+      _status: 'draft',
+    },
+  })
+  expect(created.status(), await created.text()).toBe(201)
+  const { id, slug } = (await created.json()).doc
+  const urls = [`/services/${slug}`, `/es/servicios/${slug}`]
+  const check = async (listed: boolean) => {
+    const xml = await (await page.request.get('/sitemap.xml')).text()
+    for (const url of urls) expect(xml.includes(`${url}</loc>`), url).toBe(listed)
+  }
+  try {
+    await check(false)
+    await updateField(page, 'listings', id, 'en', { _status: 'published' })
+    await check(true)
+
+    // With no description of its own, its metadata still names it.
+    await visit(page, urls[0])
+    await expect(page.locator('meta[name=description]')).toHaveAttribute(
+      'content',
+      `Ages, cost and other details for ${title}, for families across the Las Vegas Valley.`,
+    )
+
+    await updateField(page, 'listings', id, 'en', { _status: 'draft' })
+    await check(false)
+  } finally {
+    await deleteListings(page.request, [id])
   }
 })

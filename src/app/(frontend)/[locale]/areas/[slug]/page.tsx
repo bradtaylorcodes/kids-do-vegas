@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { cache } from 'react'
 
 import { BrowseControls } from '@/components/BrowseControls'
+import { JsonLd } from '@/components/JsonLd'
 import { ListingGrid } from '@/components/ListingGrid'
 import { browseLink, readFilters, type Query } from '@/components/browseFilters'
 import { getAreas } from '@/data/browse'
@@ -11,6 +12,7 @@ import { searchArea } from '@/data/directory'
 import { localeAlternates } from '@/i18n/metadata'
 import { Link } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
+import { breadcrumbList } from '@/structuredData'
 
 type Props = { params: Promise<{ locale: Locale; slug: string }>; searchParams: Promise<Query> }
 
@@ -36,9 +38,10 @@ export async function generateMetadata({ params, searchParams }: Props) {
   )
   const { query } = browseLink(path, local.page > 1 ? filters : {}, local.page)
   const t = await getTranslations({ locale, namespace: 'Browse' })
+  const title = local.page > 1 ? t('page', { title: area.name, page: local.page }) : area.name
   return {
-    title: local.page > 1 ? t('page', { title: area.name, page: local.page }) : area.name,
-    description,
+    title,
+    description: local.page > 1 ? `${title}. ${description}` : description,
     alternates: localeAlternates(locale, { pathname: '/areas/[slug]', params: { slug }, query }),
   }
 }
@@ -52,10 +55,17 @@ export default async function AreaPage({ params, searchParams }: Props) {
     JSON.stringify(await searchParams),
   )
   const browse = await getTranslations('Browse')
+  const site = await getTranslations('Site')
+  const breadcrumbs = breadcrumbList(locale, [
+    { name: site('name'), href: '/' },
+    { name: t('title'), href: '/areas' },
+    { name: area.name, href: { pathname: '/areas/[slug]', params: { slug } } },
+  ])
   const grid = { path, filters }
   const filtered = filters.age.length > 0 || !!filters.free
   return (
     <>
+      <JsonLd data={[breadcrumbs]} />
       <div className="bg-sky/20">
         <div className="wrap-site grid items-center gap-3 py-5 sm:grid-cols-2">
           <div className="min-w-0 space-y-3 wrap-anywhere sm:py-3">

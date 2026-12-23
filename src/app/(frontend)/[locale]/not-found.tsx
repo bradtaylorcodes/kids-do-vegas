@@ -2,13 +2,21 @@ import { getTranslations } from 'next-intl/server'
 
 import { HeaderBand } from '@/components/HeaderBand'
 import { Link } from '@/i18n/navigation'
+import type { Locale } from '@/i18n/routing'
+
+// Without the locale from the params, next-intl reads the request's headers, which fails on
+// Listing pages, whose 404s are cached.
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
+  const { locale } = await params
+  const t = await getTranslations({ locale, namespace: 'NotFound' })
+  return { title: t('title'), description: t('description') }
+}
 
 export default async function NotFound() {
   const t = await getTranslations('NotFound')
   const nav = await getTranslations('Navigation')
   return (
     <>
-      <title>{t('title')}</title>
       <HeaderBand section="not-found">
         <h1>{t('title')}</h1>
         <p>{t('description')}</p>

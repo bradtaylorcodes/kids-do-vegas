@@ -1,7 +1,7 @@
 import type { Payload } from 'payload'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
-import { getEventsBetween, getDirectoryListings } from '../../src/data/browse'
+import { getEventsBetween, getDirectoryListings, getListingLinks } from '../../src/data/browse'
 import { getEvent, getEventsAtLocations } from '../../src/data/events'
 import { getListingDetail } from '../../src/data/details'
 import type { Category, Listing, Location, Organization } from '../../src/payload-types'
@@ -141,6 +141,20 @@ describe('getListingDetail', () => {
 
   it('returns null for an unknown slug', async () => {
     expect(await getListingDetail('service', 'nowhere', 'en')).toBeNull()
+  })
+})
+
+describe('getListingLinks', () => {
+  it('returns published Places and Services, without drafts or Events', async () => {
+    await listing()
+    await listing({ kind: 'place', title: 'Splash Pad', slug: 'splash-pad' })
+    await listing({ title: 'Swim Club', slug: 'swim-club', _status: 'draft' })
+    await event()
+
+    expect(await getListingLinks()).toEqual([
+      { kind: 'service', slug: 'cornerstone-park' },
+      { kind: 'place', slug: 'splash-pad' },
+    ])
   })
 })
 

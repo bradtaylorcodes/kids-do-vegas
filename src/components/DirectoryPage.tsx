@@ -57,9 +57,10 @@ export function directoryMetadata(path: Directory) {
         return { pathname: '/categories/[slug]', params: { slug: filters.category } }
       return path
     }
+    const title = page > 1 ? t('titlePage', { page }) : t('title')
     return {
-      title: page > 1 ? t('titlePage', { page }) : t('title'),
-      description: t('description'),
+      title,
+      description: page > 1 ? `${title}. ${t('description')}` : t('description'),
       alternates: localeAlternates(locale, await canonicalFor()),
     }
   }

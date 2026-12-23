@@ -21,3 +21,17 @@ export async function findOne<T = { id: number; slug?: string }>(
     throw new Error(`Expected one ${value} in ${collection}, found ${docs.length}`)
   return docs[0] as T
 }
+
+/** Deletes Listings a test made. Tries every one, then fails if any is left behind. */
+export async function deleteListings(request: APIRequestContext, ids: number[]): Promise<void> {
+  const failed: string[] = []
+  for (const id of ids) {
+    try {
+      const response = await request.delete(`/api/listings/${id}`)
+      if (!response.ok()) failed.push(`${id}: ${response.status()}`)
+    } catch (error) {
+      failed.push(`${id}: ${error}`)
+    }
+  }
+  if (failed.length) throw new Error(`Listings left behind: ${failed.join(', ')}`)
+}

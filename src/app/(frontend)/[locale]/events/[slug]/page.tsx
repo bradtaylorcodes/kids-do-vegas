@@ -9,7 +9,7 @@ import { FreeTag } from '@/components/FreeTag'
 import { listingLang, TranslationNote } from '@/components/TranslationNote'
 import { getEvent } from '@/data/events'
 import { locationLabel } from '@/data/relations'
-import { lasVegasTimeRange } from '@/fields/lasVegasTime'
+import { lasVegasDateTime, lasVegasTimeRange } from '@/fields/lasVegasTime'
 import { localeAlternates } from '@/i18n/metadata'
 import type { Locale } from '@/i18n/routing'
 
@@ -26,11 +26,17 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params
   const event = await getEvent(slug, locale as Locale)
-  if (!event) return {}
+  if (!event) notFound()
+  // Many Events share a title and description, such as a weekly storytime at each branch.
+  const start = lasVegasDateTime(event.startsAt, locale)
+  const where = event.location?.name ?? event.organization
+  const when = lasVegasTimeRange(event.startsAt, event.endsAt, locale)
 
   return {
-    title: event.title,
-    description: event.description ?? undefined,
+    title: [event.title, where, start].filter(Boolean).join(' · '),
+    description: [[event.title, when, where].filter(Boolean).join(' · '), event.description?.trim()]
+      .filter(Boolean)
+      .join('. '),
     alternates: localeAlternates(locale as Locale, {
       pathname: '/events/[slug]',
       params: { slug },
