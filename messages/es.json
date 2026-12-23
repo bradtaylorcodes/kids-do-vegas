@@ -2,7 +2,6 @@
   "CategoryPage": {
     "intro": "Explora la categoría {name} para familias del valle de Las Vegas.",
     "tabTitle": "{name} · {tab}",
-    "page": "{title} · Página {page}",
     "children": "Subcategorías",
     "types": "Tipos de resultados",
     "all": "Todo",
@@ -86,7 +85,15 @@
   },
   "AreasPage": {
     "title": "Áreas",
-    "description": "Encuentra actividades cerca de ti, desde Henderson hasta Summerlin."
+    "description": "Encuentra actividades cerca de ti, desde Henderson hasta Summerlin.",
+    "intro": "Actividades y recursos para familias en {name}.",
+    "trips": "Planea una excursión en familia fuera del valle de Las Vegas.",
+    "local": "Lugares y servicios",
+    "valley": "Para todo el valle",
+    "special": "Eventos especiales",
+    "window": "Próximos 14 días",
+    "empty": "Aún no hay lugares ni servicios en esta zona.",
+    "noEvents": "No hay eventos especiales aquí en los próximos 14 días."
   },
   "TranslationNote": {
     "notTranslated": "Aún no traducido",
@@ -124,6 +131,7 @@
     "home": "Inicio"
   },
   "Browse": {
+    "page": "{title} · Página {page}",
     "familyResources": "Recursos familiares",
     "explore": "Explora por área",
     "events": "Próximos eventos",

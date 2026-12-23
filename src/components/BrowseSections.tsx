@@ -109,7 +109,7 @@ export async function AreaLinks({ areas }: { areas: AreaSummary[] }) {
             <Link
               key={area.slug}
               className="chip bg-gold"
-              href={{ pathname: '/search', query: { area: area.slug } }}
+              href={{ pathname: '/areas/[slug]', params: { slug: area.slug } }}
             >
               <Pin />
               {area.name}

@@ -151,13 +151,18 @@ export const directories = {
 export type Directory = keyof typeof directories
 export const directoryPaths = Object.keys(directories) as Directory[]
 export const isDirectory = (path: BrowsePath): path is Directory =>
-  !isCategoryPath(path) && path in directories
+  typeof path === 'string' && path in directories
 export const categoryTabs = ['places', 'services', 'events'] as const
 export type CategoryTab = (typeof categoryTabs)[number]
 type CategoryPath = { slug: string; tab?: CategoryTab }
-export type BrowsePath = CategoryPath | Directory | '/' | '/events' | '/search'
+type AreaPath = { areaSlug: string }
+export type BrowsePath = AreaPath | CategoryPath | Directory | '/' | '/events' | '/search'
+export function isAreaPath(path: BrowsePath): path is AreaPath {
+  return typeof path === 'object' && 'areaSlug' in path
+}
+
 export function isCategoryPath(path: BrowsePath): path is CategoryPath {
-  return typeof path === 'object'
+  return typeof path === 'object' && 'slug' in path
 }
 
 /**
@@ -171,6 +176,14 @@ export function browseLink(pathname: BrowsePath, filters: Partial<Filters>, page
   const query = Object.fromEntries(
     Object.entries(matters ? { ...rest, match } : rest).filter(([, value]) => value?.length),
   )
+  if (isAreaPath(pathname)) {
+    return {
+      pathname: '/areas/[slug]' as const,
+      params: { slug: pathname.areaSlug },
+      query: page > 1 ? { ...query, page: String(page) } : query,
+      hash: 'results',
+    }
+  }
   if (isCategoryPath(pathname)) {
     const { slug, tab } = pathname
     return {

@@ -40,10 +40,11 @@ export async function generateMetadata({ params, searchParams }: Props) {
     JSON.stringify(await searchParams),
   )
   const page = listingPage?.page ?? 1
+  const browse = await getTranslations({ locale, namespace: 'Browse' })
   const title = path.tab ? t('tabTitle', { name: category.name, tab: t(path.tab) }) : category.name
   const { query } = browseLink(path, page > 1 ? filters : {}, page)
   return {
-    title: page > 1 ? t('page', { title, page }) : title,
+    title: page > 1 ? browse('page', { title, page }) : title,
     description,
     alternates: localeAlternates(locale, {
       pathname: '/categories/[slug]',

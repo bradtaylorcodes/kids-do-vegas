@@ -7,7 +7,12 @@ import {
   type Directory,
   type Query,
 } from '../../src/components/browseFilters'
-import { directoryPageSize, searchDirectory, searchCategory } from '../../src/data/directory'
+import {
+  directoryPageSize,
+  searchDirectory,
+  searchCategory,
+  searchArea,
+} from '../../src/data/directory'
 import { fromYears } from '../../src/fields/ages'
 import type { Amenity, Area, Category, Listing, Location } from '../../src/payload-types'
 import { clearCollection, getTestPayload } from '../helpers/payload'
@@ -340,4 +345,53 @@ it('previews three verified Places ahead of unverified ones without changing tab
   const { groups } = await searchCategory('en', 'parks', readFilters({}))
   expect(groups[0].preview.map((l) => l.title)).toEqual(['B', 'C', 'D'])
   expect(groups[0].listings.map((l) => l.title)).toEqual(['A', 'B', 'C', 'D'])
+})
+
+describe('Area pages', () => {
+  it('separates local Listings across Directories from Valley-wide help and filters both', async () => {
+    await listing({ title: 'Park', costTier: 'free' })
+    await listing({ title: 'Far away', locations: [inEast.id] })
+    await service({
+      title: 'Clinic',
+      categories: [healthcare.id],
+      locations: [inEast.id, inHenderson.id],
+    })
+    await service({ title: 'Hotline', costTier: 'free' })
+    await service({ title: 'Teen advice', ages: { min: 13, max: 18 }, costTier: 'free' })
+    const results = await searchArea('en', 'henderson', readFilters({}))
+    expect(results.local.items.map((l) => l.title)).toEqual(['Clinic', 'Park'])
+    expect(results.valley.map((l) => l.title)).toEqual(['Hotline', 'Teen advice'])
+    const filtered = await searchArea('en', 'henderson', readFilters({ age: 'baby', free: '1' }))
+    expect(filtered.local.items.map((l) => l.title)).toEqual(['Park'])
+    expect(filtered.valley.map((l) => l.title)).toEqual(['Hotline'])
+  })
+
+  it('takes the first six visible local Specials within two weeks', async () => {
+    const at = (hours: number) => new Date(Date.now() + hours * 3600000).toISOString()
+    const event = (title: string, hours: number, data: Data = {}) =>
+      listing({
+        kind: 'event',
+        eventKind: 'special',
+        title,
+        startsAt: at(hours),
+        endsAt: at(hours + 1),
+        ...data,
+      })
+    await event('Hidden', 1, { overrides: { hidden: true } })
+    await event('Draft', 2, { _status: 'draft' })
+    await event('Regular', 3, { eventKind: 'regular' })
+    await event('Online', 4, { locations: [] })
+    await event('Elsewhere', 5, { locations: [inEast.id] })
+    await event('Ended', -2)
+    await event('Later', 24 * 15)
+    const titles = async () =>
+      (await searchArea('en', 'henderson', readFilters({}))).events.map((e) => e.title)
+    expect(await titles()).toEqual([])
+    for (let i = 7; i >= 1; i--) await event('Show ' + i, 24 * i)
+    expect(await titles()).toEqual(['Show 1', 'Show 2', 'Show 3', 'Show 4', 'Show 5', 'Show 6'])
+    await event('Teen night', 24 * 8, { costTier: 'free', ages: { min: 13, max: 18 } })
+    await event('Family day', 24 * 9, { costTier: 'free' })
+    const filtered = await searchArea('en', 'henderson', readFilters({ free: '1', age: 'baby' }))
+    expect(filtered.events.map((e) => e.title)).toEqual(['Family day'])
+  })
 })

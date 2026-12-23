@@ -2,7 +2,6 @@
   "CategoryPage": {
     "intro": "Explore {name} for families across the Las Vegas Valley.",
     "tabTitle": "{name} · {tab}",
-    "page": "{title} · Page {page}",
     "children": "Subcategories",
     "types": "Listing types",
     "all": "All",
@@ -86,7 +85,15 @@
   },
   "AreasPage": {
     "title": "Areas",
-    "description": "Find things to do near you, from Henderson to Summerlin."
+    "description": "Find things to do near you, from Henderson to Summerlin.",
+    "intro": "Things to do and family resources in {name}.",
+    "trips": "Plan a family day trip beyond the Las Vegas Valley.",
+    "local": "Places and services",
+    "valley": "Serves the whole valley",
+    "special": "Special events",
+    "window": "Next 14 days",
+    "empty": "No local places or services yet.",
+    "noEvents": "No special events here in the next 14 days."
   },
   "TranslationNote": {
     "notTranslated": "Not yet translated",
@@ -124,6 +131,7 @@
     "home": "Home"
   },
   "Browse": {
+    "page": "{title} · Page {page}",
     "familyResources": "Family resources",
     "explore": "Explore by area",
     "events": "Upcoming events",
