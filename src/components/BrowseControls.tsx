@@ -67,18 +67,19 @@ export async function SearchBox({
 
 export async function BrowseControls({
   path,
-  areas,
+  areas = [],
   categories,
   amenities = [],
   filters,
 }: {
   path: BrowsePath
-  areas: AreaSummary[]
+  areas?: AreaSummary[]
   categories?: CategorySummary[]
   amenities?: { slug: string; name: string }[]
   filters: Filters
 }) {
   const t = await getTranslations('Browse')
+  const areaPage = typeof path === 'object' && 'areaSlug' in path
   const categoryPath = isCategoryPath(path) ? path : null
   const action =
     getPathname({ locale: await getLocale(), href: browseLink(path, {}) }) +
@@ -127,14 +128,14 @@ export async function BrowseControls({
   return (
     <>
       <form key={JSON.stringify(filters)} action={action} method="get" className="space-y-5">
-        {path !== '/' && <SearchBox path={path} value={filters.q} />}
+        {!areaPage && path !== '/' && <SearchBox path={path} value={filters.q} />}
         {categoryPath?.tab && <input type="hidden" name="tab" value={categoryPath.tab} />}
         {filters.day && <input type="hidden" name="day" value={filters.day} />}
         <div
-          className={`grid grid-cols-2 items-end gap-3 ${categories ? 'lg:grid-cols-[1.3fr_1fr_1fr_11rem_auto_auto]' : categoryPath ? 'lg:grid-cols-[1fr_1fr_11rem_auto_auto]' : 'lg:grid-cols-[1fr_1fr_auto_auto]'}`}
+          className={`grid grid-cols-2 items-end gap-3 ${areaPage ? 'sm:grid-cols-[minmax(12rem,22rem)_auto_auto] sm:justify-start' : categories ? 'lg:grid-cols-[1.3fr_1fr_1fr_11rem_auto_auto]' : categoryPath ? 'lg:grid-cols-[1fr_1fr_11rem_auto_auto]' : 'lg:grid-cols-[1fr_1fr_auto_auto]'}`}
         >
           {categories && options('category', nested(categories))}
-          {options('area', areas)}
+          {!areaPage && options('area', areas)}
           <AgePicker
             initial={filters.age}
             match={filters.match || defaultMatch(path)}
@@ -163,7 +164,9 @@ export async function BrowseControls({
             />
             {t('freeOnly')}
           </label>
-          <button className="h-12 rounded-field border-2 border-ink bg-ink px-2 text-paper hover:shadow-press sm:px-4">
+          <button
+            className={`h-12 rounded-field border-2 border-ink bg-ink px-2 text-paper hover:shadow-press sm:px-4 ${areaPage ? 'max-sm:col-span-full' : ''}`}
+          >
             {t('apply')}
           </button>
         </div>

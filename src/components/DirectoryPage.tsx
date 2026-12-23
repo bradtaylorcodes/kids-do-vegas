@@ -32,8 +32,7 @@ const directoryResults = cache((locale: Locale, path: Directory, key: string) =>
 })
 
 /**
- * A Category-only view points to its landing page. Other first pages point
- * to the Directory until #63 adds Area pages. Later pages
+ * Category-only and Area-only views point to their landing pages. Later pages
  * keep their own URL, filters included, so their Listings can be found.
  */
 export function directoryMetadata(path: Directory) {
@@ -49,20 +48,24 @@ export function directoryMetadata(path: Directory) {
     )
     const t = await getTranslations({ locale, namespace })
     const { query: canonical } = browseLink(path, filters, page)
+    const singleFilter = page === 1 && Object.keys(canonical).length === 1
+    const areaOnly =
+      singleFilter && filters.area && (await getAreas()).some((a) => a.slug === filters.area)
     const categoryOnly =
-      page === 1 &&
-      Object.keys(canonical).length === 1 &&
+      singleFilter &&
       categories.some((c) => c.slug === filters.category && inDirectory(c.directories, path))
     return {
       title: page > 1 ? t('titlePage', { page }) : t('title'),
       description: t('description'),
       alternates: localeAlternates(
         locale,
-        categoryOnly
-          ? { pathname: '/categories/[slug]', params: { slug: filters.category } }
-          : page > 1
-            ? { pathname: path, query: canonical }
-            : path,
+        areaOnly
+          ? { pathname: '/areas/[slug]', params: { slug: filters.area } }
+          : categoryOnly
+            ? { pathname: '/categories/[slug]', params: { slug: filters.category } }
+            : page > 1
+              ? { pathname: path, query: canonical }
+              : path,
       ),
     }
   }

@@ -126,6 +126,7 @@ export const getEventsBetween = cachedRead(
     })
     return docs.map((event) => ({
       ...summary(event, event.locations ?? []),
+      eventKind: event.eventKind,
       startsAt: event.startsAt!,
       endsAt: event.endsAt!,
       id: event.id,

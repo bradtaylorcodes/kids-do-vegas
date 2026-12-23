@@ -44,7 +44,7 @@ Directory search and filters run in memory over the cached Directory reads, not 
 
 Revisit this when a cached read nears Next's 2 MB cache entry limit, roughly a few thousand Listings. Then move the filters into the query, with each filter combination cached on its own.
 
-Several ages match "all" by default in Things to Do and "any" in Family Resources. Visitors can switch with the `match` parameter. Age Groups match the stored range in months by overlap. A page filtered only by Area is canonical to its Directory until #63 adds landing pages. Page 2 and later keep their own canonical URL, with filters included.
+Several ages match "all" by default in Things to Do and "any" in Family Resources. Visitors can switch with the `match` parameter. Age Groups match the stored range in months by overlap. Both Directories point Area-only views to the standalone Area page, which spans both Directories. Page 2 and later keep their own canonical URL, with filters included.
 
 ## Category destinations for #62
 
