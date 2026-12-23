@@ -210,11 +210,20 @@ test('the footer links to the localized About page and offers email contact', as
       'href',
       'mailto:hello@kidsdovegas.com',
     )
-    await expect(page.locator('head link[hreflang="en"]')).toHaveAttribute('href', /\/about$/)
-    await expect(page.locator('head link[hreflang="es"]')).toHaveAttribute(
-      'href',
-      /\/es\/acerca-de$/,
-    )
+    // During client navigation the home and About links can briefly coexist.
+    // Retry the complete set so a persistent duplicate still fails the test.
+    await expect
+      .poll(() =>
+        page
+          .locator('head link[hreflang="en"], head link[hreflang="es"]')
+          .evaluateAll((links) =>
+            links.map((link) => [link.getAttribute('hreflang'), link.getAttribute('href')]).sort(),
+          ),
+      )
+      .toEqual([
+        ['en', expect.stringMatching(/\/about$/)],
+        ['es', expect.stringMatching(/\/es\/acerca-de$/)],
+      ])
   }
 })
 
