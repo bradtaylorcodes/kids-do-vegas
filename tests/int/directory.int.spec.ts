@@ -175,29 +175,41 @@ describe('ages', () => {
     expect(await titles('/things-to-do', 'age=teen')).toEqual(['Teens'])
   })
 
-  it('matches ages 3 and 9 against an 8–12 Listing as each Directory expects', async () => {
+  it('matches Preschool and Elementary against an 8–12 Listing as each Directory expects', async () => {
     await listing({ title: 'Outing', ages: { min: 8, max: 12 } })
     await service({ title: 'Tutoring', ages: { min: 8, max: 12 }, categories: [healthcare.id] })
     // Things to Do needs every child to fit; Family Resources is happy with one.
-    expect(await titles('/things-to-do', 'age=3&age=9')).toEqual([])
-    expect(await titles('/resources', 'age=3&age=9')).toEqual(['Tutoring'])
-    expect(await titles('/things-to-do', 'age=3&age=9&match=any')).toEqual(['Outing'])
-    expect(await titles('/resources', 'age=3&age=9&match=all')).toEqual([])
-    expect(await titles('/things-to-do', 'age=9')).toEqual(['Outing'])
-    expect(await titles('/resources', 'age=3')).toEqual([])
+    expect(await titles('/things-to-do', 'age=preschool&age=elementary')).toEqual([])
+    expect(await titles('/resources', 'age=preschool&age=elementary')).toEqual(['Tutoring'])
+    expect(await titles('/things-to-do', 'age=preschool&age=elementary&match=any')).toEqual([
+      'Outing',
+    ])
+    expect(await titles('/resources', 'age=preschool&age=elementary&match=all')).toEqual([])
+    expect(await titles('/things-to-do', 'age=elementary')).toEqual(['Outing'])
+    expect(await titles('/resources', 'age=preschool')).toEqual([])
   })
 })
 
 describe('links to filtered views', () => {
+  it('ignores numeric ages in old links and retains named groups', () => {
+    const filters = readFilters({ age: ['9', 'teen', '3', 'teen'], free: '1' })
+    expect(browseLink('/resources', filters).query).toEqual({ age: ['teen'], free: '1' })
+    expect(readFilters({ age: '9' }).age).toEqual([])
+  })
+
   it('leave out the age match unless it changes the results', () => {
     const query = (path: Directory, filters: Query) => browseLink(path, readFilters(filters)).query
     expect(query('/things-to-do', { category: 'parks', match: 'all' })).toEqual({
       category: 'parks',
     })
-    expect(query('/things-to-do', { age: '3', match: 'any' })).toEqual({ age: ['3'] })
-    expect(query('/resources', { age: ['3', '9'], match: 'any' })).toEqual({ age: ['3', '9'] })
-    expect(query('/resources', { age: ['3', '9'], match: 'all' })).toEqual({
-      age: ['3', '9'],
+    expect(query('/things-to-do', { age: 'preschool', match: 'any' })).toEqual({
+      age: ['preschool'],
+    })
+    expect(query('/resources', { age: ['preschool', 'elementary'], match: 'any' })).toEqual({
+      age: ['preschool', 'elementary'],
+    })
+    expect(query('/resources', { age: ['preschool', 'elementary'], match: 'all' })).toEqual({
+      age: ['preschool', 'elementary'],
       match: 'all',
     })
   })

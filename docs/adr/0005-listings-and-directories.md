@@ -16,7 +16,7 @@ We chose category-first browsing (option A in the [prototype comparison](https:/
 - **Filters.** A Category describes what a Listing is, an Amenity describes what a Place has, and an Attribute describes a characteristic. A splash pad is a filter on parks. The matching result is the park. Category-specific filters keep playground features out of healthcare searches.
 - **Availability.** A Place and each of its Amenities can have separate seasons. For a selected date the Place must be in season, and a requested Amenity must also be in season. A closed splash pad leaves a year-round park discoverable for other outings. Daily hours are informational. This avoids promising that a destination is open when only its season is known.
 - **Calendar.** Special and Regular are editorial judgements about how often families get the opportunity. A monthly workshop can be Special. Important Dates represent actions such as registration opening or closing and may stand alone or link to a Listing or Organization. A deadline should never appear as an outing.
-- **Age.** Keep one recommended range in months. Editors enter months or years. Exact ages and overlapping Age Groups use the same range. Parents planning an outing usually need a match for every child, while family support may be for one child. Both defaults are reversible.
+- **Age.** Keep one recommended range in months. Editors enter months or years. Parents filter by Age Group. A Listing matches each group its range overlaps. Parents planning an outing usually need a match for every child, while family support may be for one child. Both defaults are reversible.
 
 ## Implementation consequences
 
@@ -44,7 +44,7 @@ Directory search and filters run in memory over the cached Directory reads, not 
 
 Revisit this when a cached read nears Next's 2 MB cache entry limit, roughly a few thousand Listings. Then move the filters into the query, with each filter combination cached on its own.
 
-Several ages match "all" by default in Things to Do and "any" in Family Resources. Visitors can switch with the `match` parameter. Age Groups and exact ages both match the stored range in months by overlap. A page filtered only by Area is canonical to its Directory until #63 adds landing pages. Page 2 and later keep their own canonical URL, with filters included.
+Several ages match "all" by default in Things to Do and "any" in Family Resources. Visitors can switch with the `match` parameter. Age Groups match the stored range in months by overlap. A page filtered only by Area is canonical to its Directory until #63 adds landing pages. Page 2 and later keep their own canonical URL, with filters included.
 
 ## Category destinations for #62
 

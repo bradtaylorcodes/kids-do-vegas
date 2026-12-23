@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
 
-import { ageGroups, ageLabel, exactAges, type AgeChoice, type Filters } from './browseFilters'
+import { ageGroups, type AgeGroup, type Filters } from './browseFilters'
 
 export function AgePicker({
   initial,
@@ -37,17 +37,13 @@ export function AgePicker({
     picker.current.querySelector('summary')?.focus()
   }
 
-  const checkbox = (age: AgeChoice) => (
+  const checkbox = (age: AgeGroup) => (
     <input
       type="checkbox"
       name="age"
       value={age.key}
       checked={selected.some((a) => a.key === age.key)}
-      className={
-        'years' in age
-          ? 'absolute inset-0 size-full cursor-pointer opacity-0'
-          : 'size-4 shrink-0 accent-ink'
-      }
+      className="size-4 shrink-0 accent-ink"
       onChange={(event) =>
         setSelected(
           event.target.checked ? [...selected, age] : selected.filter((a) => a.key !== age.key),
@@ -79,7 +75,7 @@ export function AgePicker({
             {selected.length > 1
               ? t('ageCount', { count: selected.length })
               : selected[0]
-                ? ageLabel(t, selected[0])
+                ? t(selected[0].key)
                 : t('anyAge')}
           </span>
         </span>
@@ -95,28 +91,10 @@ export function AgePicker({
               className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-paper px-2 text-sm hover:bg-sand has-checked:bg-gold"
             >
               {checkbox(age)}
-              {ageLabel(t, age)}
+              {t(age.key)}
             </label>
           ))}
         </fieldset>
-        <details open={initial.some((age) => 'years' in age)} className="border-t border-line">
-          <summary className="filter-dropdown flex min-h-11 list-none items-center text-label">
-            {t('exactAges')}
-          </summary>
-          <fieldset className="grid grid-cols-5 gap-1.5 sm:grid-cols-7">
-            <legend className="sr-only">{t('exactAges')}</legend>
-            {exactAges.map((age) => (
-              <label
-                key={age.key}
-                className="relative grid min-h-11 place-items-center rounded-xl border border-line font-heavy hover:bg-sand has-checked:bg-ink has-checked:text-paper has-focus-visible:outline-3 has-focus-visible:outline-focus"
-              >
-                {checkbox(age)}
-                <span aria-hidden="true">{age.years === 0 ? '<1' : age.years}</span>
-                <span className="sr-only">{ageLabel(t, age)}</span>
-              </label>
-            ))}
-          </fieldset>
-        </details>
         <fieldset className={selected.length < 2 ? '[@media(scripting:enabled)]:hidden' : ''}>
           <legend className="mb-2 text-label font-heavy">{t('matchLegend')}</legend>
           <div className="grid grid-cols-2 gap-1 rounded-field bg-paper p-1">

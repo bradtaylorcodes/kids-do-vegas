@@ -5,7 +5,6 @@ import { getPathname, Link } from '@/i18n/navigation'
 
 import { AgePicker } from './AgePicker'
 import {
-  ageLabel,
   browseLink,
   defaultMatch,
   directories,
@@ -104,7 +103,7 @@ export async function BrowseControls({
     { label: categories?.find((c) => c.slug === filters.category)?.name, change: { category: '' } },
     { label: areas.find((a) => a.slug === filters.area)?.name, change: { area: '' } },
     ...filters.age.map((age) => ({
-      label: ageLabel(t, age),
+      label: t(age.key),
       change: { age: filters.age.filter((a) => a !== age) },
     })),
     ...filters.amenity.map((slug) => ({

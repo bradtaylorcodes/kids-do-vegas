@@ -11,28 +11,7 @@ export const ageGroups = [
   { key: 'teen', min: 156, max: 227 },
 ] as const
 
-/** Exact ages a visitor can pick, in years. Each covers the year up to the next birthday. */
-export const exactAges = Array.from({ length: 19 }, (_, years) => ({
-  key: String(years),
-  years,
-  min: years * 12,
-  max: years * 12 + 11,
-}))
-
-const ageChoices = [...ageGroups, ...exactAges]
-export type AgeChoice = (typeof ageChoices)[number]
-
-/** An Age Group, or an exact age in years, as the age filter names it. */
-export const ageLabel = (
-  t: (
-    key: 'underOne' | 'exactAge' | (typeof ageGroups)[number]['key'],
-    values?: { age: number },
-  ) => string,
-  age: AgeChoice,
-) => {
-  if (!('years' in age)) return t(age.key)
-  return age.years === 0 ? t('underOne') : t('exactAge', { age: age.years })
-}
+export type AgeGroup = (typeof ageGroups)[number]
 
 export type Query = Record<string, string | string[] | undefined>
 
@@ -46,8 +25,8 @@ export function readFilters(query: Query) {
     q: first('q'),
     category: first('category'),
     area: first('area'),
-    // Age Groups first, then exact ages youngest first, each once.
-    age: ageChoices.filter(({ key }) => ages.includes(key)),
+    // Only named groups, youngest first, each once. Ignore old numeric age parameters.
+    age: ageGroups.filter(({ key }) => ages.includes(key)),
     match: (match === 'all' || match === 'any' ? match : '') as 'all' | 'any' | '',
     amenity: [...new Set(all('amenity'))],
     date: /^\d{4}-\d{2}-\d{2}$/.test(date) && !isNaN(Date.parse(date)) ? date : '',
@@ -128,7 +107,7 @@ export function matches(listing: Listing, filters: Filters, path: BrowsePath = '
   if (area && listing.locations.length && !listing.locations.some((l) => l.areaSlug === area))
     return false
   if (!age.length) return true
-  const fits = ({ min, max }: AgeChoice) =>
+  const fits = ({ min, max }: AgeGroup) =>
     listing.ageMonths.min <= max && listing.ageMonths.max >= min
   return (filters.match || defaultMatch(path)) === 'all' ? age.every(fits) : age.some(fits)
 }
