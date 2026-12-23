@@ -23,6 +23,15 @@ export function Pin() {
   )
 }
 
+export function topCategories(categories: CategorySummary[], path: Directory) {
+  return categories.filter(
+    // Parents stand for their children, unless the parent is in the other Directory.
+    (c) =>
+      inDirectory(c.directories, path) &&
+      !categories.some((p) => p.slug === c.parent && inDirectory(p.directories, path)),
+  )
+}
+
 export async function CategoryBand({
   path,
   categories,
@@ -30,20 +39,13 @@ export async function CategoryBand({
 }: {
   path: Directory
   categories: CategorySummary[]
-  filters?: Filters
+  filters: Filters
 }) {
   const t = await getTranslations('Browse')
-  const { title, filteredTitle, all, band, mascot } = directories[path]
-  const visibleCategories = categories.filter(
-    // Parents stand for their children, unless the parent is in the other Directory.
-    (c) =>
-      inDirectory(c.directories, path) &&
-      !categories.some((p) => p.slug === c.parent && inDirectory(p.directories, path)),
-  )
-  const Heading = filters ? 'h1' : 'h2'
+  const { filteredTitle, band, mascot } = directories[path]
+  const visibleCategories = topCategories(categories, path)
   return (
     <section className={`relative py-16 ${band}`}>
-      {!filters && <Wave top />}
       <div className="wrap-site">
         <div className="mb-5 flex items-center gap-3">
           <Image
@@ -53,7 +55,7 @@ export async function CategoryBand({
             alt=""
             className="h-auto w-18 sm:w-23.5"
           />
-          <Heading>{t(filters ? filteredTitle : title)}</Heading>
+          <h1>{t(filteredTitle)}</h1>
         </div>
         <div
           className={`grid grid-cols-2 gap-2.5 sm:gap-3.5 ${visibleCategories.length === 4 ? 'xl:grid-cols-4' : 'sm:grid-cols-3'}`}
@@ -62,36 +64,55 @@ export async function CategoryBand({
             <Link
               key={category.slug}
               href={{ pathname: '/categories/[slug]', params: { slug: category.slug } }}
-              aria-current={filters?.category === category.slug ? 'true' : undefined}
+              aria-current={filters.category === category.slug ? 'true' : undefined}
               className="rounded-card no-underline hover:shadow-press aria-current:ring-4 aria-current:ring-ink aria-current:ring-offset-2 max-sm:last:odd:col-span-full [&>span]:w-full max-lg:[&>span]:flex-col max-lg:[&>span]:gap-1 max-lg:[&>span]:text-center max-sm:[&>span]:px-1"
             >
               <CategoryTile {...category} />
             </Link>
           ))}
         </div>
-        {!filters && (
-          <div className="mt-6 text-center">
-            <Link className="chip bg-white" href={path}>
-              {t(all)} →
-            </Link>
-          </div>
-        )}
       </div>
       <Wave />
     </section>
   )
 }
 
-function Wave({ top = false }: { top?: boolean }) {
+function Wave() {
   return (
     <svg
       aria-hidden="true"
       viewBox="0 0 1440 48"
       preserveAspectRatio="none"
-      className={`absolute left-0 h-9 w-full fill-paper ${top ? '-top-px rotate-180' : '-bottom-px'}`}
+      className="absolute -bottom-px left-0 h-9 w-full fill-paper"
     >
       <path d="M0 24c120 18 240 24 360 14S600 6 720 10s240 30 360 30 240-22 360-26v34H0z" />
     </svg>
+  )
+}
+
+export function AreaChips({
+  areas,
+  pins = false,
+  children,
+}: {
+  areas: AreaSummary[]
+  pins?: boolean
+  children?: React.ReactNode
+}) {
+  return (
+    <div className="flex flex-wrap justify-center gap-3">
+      {areas.map((area) => (
+        <Link
+          key={area.slug}
+          className="chip bg-gold"
+          href={{ pathname: '/areas/[slug]', params: { slug: area.slug } }}
+        >
+          {pins && <Pin />}
+          {area.name}
+        </Link>
+      ))}
+      {children}
+    </div>
   )
 }
 
@@ -104,18 +125,7 @@ export async function AreaLinks({ areas }: { areas: AreaSummary[] }) {
           <Image src="/art/jackrabbit.svg" width={64} height={69} alt="" className="w-12 sm:w-16" />
           <h2>{t('explore')}</h2>
         </div>
-        <div className="flex flex-wrap justify-center gap-3">
-          {areas.map((area) => (
-            <Link
-              key={area.slug}
-              className="chip bg-gold"
-              href={{ pathname: '/areas/[slug]', params: { slug: area.slug } }}
-            >
-              <Pin />
-              {area.name}
-            </Link>
-          ))}
-        </div>
+        <AreaChips areas={areas} pins />
       </div>
       <Image
         src="/art/area-skyline.webp"

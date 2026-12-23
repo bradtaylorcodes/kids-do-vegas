@@ -5,7 +5,6 @@ import { cache } from 'react'
 import type { Locale } from '@/i18n/routing'
 import { getAreas } from '@/data/browse'
 import { searchDirectory } from '@/data/directory'
-import { getPathname } from '@/i18n/navigation'
 import { localeAlternates, type Href } from '@/i18n/metadata'
 import { BrowseControls } from './BrowseControls'
 import { AreaLinks, CategoryBand } from './BrowseSections'
@@ -19,6 +18,7 @@ import {
   type Directory,
   type Query,
 } from './browseFilters'
+import { browseUrl } from './browseUrl'
 import type { SectionProps } from './sectionMetadata'
 
 const pageNumber = (value: string | string[] | undefined) =>
@@ -81,16 +81,10 @@ export function directoryPage(path: Directory) {
     const target =
       category && directoryPaths.find((candidate) => inDirectory(category.directories, candidate))
     if (category && target && !inDirectory(category.directories, path)) {
-      // getPathname drops the hash, so add it back to land on the results.
-      redirect(
-        getPathname({
-          locale,
-          href: browseLink(target, filters),
-        }) + '#results',
-      )
+      redirect(browseUrl(locale, target, filters))
     }
     if (results.removedAmenities) {
-      redirect(getPathname({ locale, href: browseLink(path, filters, results.page) }) + '#results')
+      redirect(browseUrl(locale, path, filters, results.page))
     }
     return (
       <>

@@ -45,7 +45,7 @@ const updateField = async (
   collection: CollectionSlug,
   id: number,
   locale: 'en' | 'es',
-  data: Record<string, string | number | null>,
+  data: Record<string, string | number | number[] | null>,
 ) => {
   const response = await page.request.patch(`/api/${collection}/${id}?locale=${locale}`, { data })
   expect(response.ok(), `updating ${collection} ${id}`).toBe(true)
@@ -84,6 +84,29 @@ test('editing a Service’s Spanish refreshes its Spanish page and keeps its Eng
   await expect(await visit(page, spanishPage)).toContainText(original)
 })
 
+test('removing a Special Event location shows the localized Valley-wide label on home', async ({
+  page,
+}) => {
+  const { id, slug, locations } = await findOne<{ id: number; slug: string; locations: number[] }>(
+    page.request,
+    'listings',
+    'title',
+    'Sensory-Friendly Morning',
+  )
+  const card = page.getByRole('article').filter({ has: page.locator(`a[href$="/${slug}"]`) })
+  await visit(page, '/')
+  await expect(card).toContainText('Discovery Children’s Museum')
+  try {
+    await updateField(page, 'listings', id, 'en', { locations: [] })
+    await visit(page, '/')
+    await expect(card).toContainText('Valley-wide')
+    await visit(page, '/es')
+    await expect(card).toContainText('En todo el valle')
+  } finally {
+    await updateField(page, 'listings', id, 'en', { locations })
+  }
+})
+
 test('renaming a Location refreshes an Event at it', async ({ page }) => {
   const { slug } = await findOne(page.request, 'listings', 'title', 'Teen Open Mic Night')
   const { id } = await findOne(page.request, 'locations', 'name', 'Clark County Library')
@@ -100,15 +123,17 @@ test('renaming a Location refreshes an Event at it', async ({ page }) => {
   }
 })
 
-test('renaming a Category refreshes a Place in it', async ({ page }) => {
+test('renaming a Category refreshes home and a Place in it', async ({ page }) => {
   const { id } = await findOne(page.request, 'categories', 'slug', 'music-arts')
   const placePage = '/places/teen-makerspace'
   const renamed = `Music, Arts & Crafts ${Date.now()}`
+  await expect(await visit(page, '/')).toContainText('Music & Arts')
   await expect(await visit(page, placePage)).toContainText('Music & Arts')
 
   try {
     await editInAdmin(page, 'categories', id, 'en', 'name', renamed)
 
+    await expect(await visit(page, '/')).toContainText(renamed)
     await expect(await visit(page, placePage)).toContainText(renamed)
   } finally {
     await updateField(page, 'categories', id, 'en', { name: 'Music & Arts' })
@@ -119,6 +144,7 @@ test('renaming an Area refreshes an Event through its Location', async ({ page }
   const { slug } = await findOne(page.request, 'listings', 'title', 'Dinosaur Discovery Day')
   const { id } = await findOne(page.request, 'areas', 'slug', 'downtown-central')
   const eventPage = `/es/eventos/${slug}`
+  await expect(await visit(page, '/es')).toContainText('Downtown/Central')
   const renamed = `Downtown ${Date.now()}`
   await expect(await visit(page, eventPage)).toContainText(
     'Discovery Children’s Museum, Downtown/Central',
@@ -127,6 +153,7 @@ test('renaming an Area refreshes an Event through its Location', async ({ page }
   try {
     await editInAdmin(page, 'areas', id, 'en', 'name', renamed)
 
+    await expect(await visit(page, '/es')).toContainText(renamed)
     await expect(await visit(page, eventPage)).toContainText(
       `Discovery Children’s Museum, ${renamed}`,
     )

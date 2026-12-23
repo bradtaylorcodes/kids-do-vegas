@@ -8,5 +8,5 @@ export default async function EventsPage({ params, searchParams }: SectionProps)
   const { locale } = await params
   setRequestLocale(locale)
   const query = await searchParams
-  return <UpcomingEvents full query={query} areas={await getAreas()} />
+  return <UpcomingEvents query={query} areas={await getAreas()} />
 }

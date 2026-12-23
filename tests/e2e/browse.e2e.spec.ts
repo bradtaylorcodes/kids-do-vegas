@@ -1,21 +1,29 @@
 import { expect, test } from '@playwright/test'
 
-import { referenceCategories } from '../../src/seed/reference'
+import { referenceAreas, referenceCategories } from '../../src/seed/reference'
 
 for (const locale of ['en', 'es'] as const) {
-  test(`home links to every launch Category in ${locale}`, async ({ page }) => {
+  test(`home links to every launch Category and Area in ${locale}`, async ({ page }) => {
     await page.goto(locale === 'en' ? '/' : '/es')
+    const title = locale === 'en' ? 'Things to Do' : 'Qué hacer'
+    await expect(page.getByRole('heading', { name: title, level: 2 })).toBeVisible()
     const prefix = locale === 'en' ? '/categories' : '/es/categorias'
     const links = await page
       .locator('main a')
       .evaluateAll((anchors) => anchors.map((a) => a.getAttribute('href')))
+    const areas = locale === 'en' ? '/areas' : '/es/areas'
+    expect(links).toContain(areas)
+    for (const { slug } of referenceAreas) {
+      const path = areas + '/' + slug
+      expect(links).toContain(path)
+      expect((await page.request.get(path)).status(), path).toBe(200)
+    }
     for (const { slug, name } of referenceCategories) {
       const path = prefix + '/' + slug
-      const shortcut = slug === 'libraries' || slug === 'parks-playgrounds'
       expect(
         links.filter((href) => href === path),
         path,
-      ).toHaveLength(shortcut ? 2 : 1)
+      ).toHaveLength(1)
       const response = await page.goto(path + '?free=1')
       expect(response?.status(), path).toBe(200)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(name[locale])
@@ -24,12 +32,78 @@ for (const locale of ['en', 'es'] as const) {
   })
 }
 
-test('a homepage search opens matching resources and a working detail link', async ({ page }) => {
+test('home category icons fit inside the circles up to the desktop breakpoint', async ({
+  page,
+}) => {
+  await page.goto('/es')
+  await page.evaluate(() => document.fonts.ready)
+  const icons = page.locator('main a[href^="/es/categorias/"] img')
+  // The admin tests can add Categories alongside the launch set.
+  expect(await icons.count()).toBeGreaterThanOrEqual(referenceCategories.length)
+  for (const width of [320, 390, 559, 560, 768, 820, 821, 1440]) {
+    await page.setViewportSize({ width, height: 800 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    )
+    const fits = await icons.evaluateAll(
+      (images, mobile) =>
+        images.every((image) => {
+          const icon = image.getBoundingClientRect()
+          const background = image.parentElement!.getBoundingClientRect()
+          if (!icon.width || !icon.height) return false
+          // A centered square fits in a circle if its diagonal fits the diameter.
+          return mobile
+            ? Math.hypot(icon.width, icon.height) <= background.width
+            : icon.width === background.width
+        }),
+      width < 821,
+    )
+    expect(fits, String(width)).toBe(true)
+  }
+})
+
+test('Spanish family categories switch to four desktop columns above 1150px', async ({ page }) => {
+  await page.goto('/es')
+  await page.evaluate(() => document.fonts.ready)
+  const tiles = page.locator(
+    'main a[href="/es/categorias/healthcare"], main a[href="/es/categorias/education"]',
+  )
+  await expect(tiles).toHaveCount(2)
+  for (const width of [1061, 1150, 1151]) {
+    await page.setViewportSize({ width, height: 800 })
+    const [first, last] = await tiles.evaluateAll((links) =>
+      links.map((link) => link.getBoundingClientRect().top),
+    )
+    expect(first === last, String(width)).toBe(width > 1150)
+  }
+})
+
+test.describe('home without JavaScript', () => {
+  test.use({ javaScriptEnabled: false })
+  for (const [home, directory] of [
+    ['/', '/things-to-do'],
+    ['/es', '/es/que-hacer'],
+  ]) {
+    test('search Things to Do from ' + home, async ({ page }) => {
+      await page.goto(home)
+      await expect(page.getByRole('main').getByRole('combobox')).toHaveCount(0)
+      const form = page.getByRole('search')
+      await form.getByRole('searchbox').fill('Cornerstone')
+      await form.getByRole('button').click()
+      await expect(page).toHaveURL(directory + '?q=Cornerstone#results')
+      await expect(
+        page.getByRole('article').filter({ hasText: 'Cornerstone' }).first(),
+      ).toBeVisible()
+    })
+  }
+})
+
+test('a homepage search opens Things to Do and a working place link', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('searchbox').fill('Cornerstone')
-  await page.getByRole('button', { name: 'Search', exact: true }).click()
-  await expect(page).toHaveURL(/\/search\?q=Cornerstone$/)
-  await expect(page.getByRole('heading', { name: 'Winter Lights Walk' })).toBeVisible()
+  await page.getByRole('search').getByRole('button').click()
+  await expect(page).toHaveURL('/things-to-do?q=Cornerstone#results')
+  await expect(page.getByRole('heading', { name: 'Things to Do', level: 1 })).toBeVisible()
   await page.getByRole('heading', { name: 'Cornerstone Park' }).click()
   await expect(page).toHaveURL(/\/places\/cornerstone-park$/)
 })
@@ -60,11 +134,21 @@ test('category tiles combine with filters and keep the selection across language
   await expect(page).toHaveURL(/page=2/)
 })
 
-test('the week shows upcoming events with links and supports free-only filtering', async ({
-  page,
-}) => {
-  await page.goto('/?day=week')
-  await page.getByRole('checkbox', { name: 'Free only' }).check()
+test('home previews Special Events and links to the full calendar', async ({ page }) => {
+  await page.goto('/')
+  const events = page.locator('#events')
+  await expect(events.getByRole('article')).toHaveCount(3)
+  await expect(events).toContainText('Sensory-Friendly Morning')
+  await expect(events).not.toContainText('Baby Storytime')
+  await events.getByRole('article').first().getByRole('link').click()
+  await expect(page).toHaveURL(/\/events\//)
+  await page.goto('/')
+  await events.getByRole('link', { name: 'All events' }).click()
+  await expect(page).toHaveURL('/events')
+  const week = page.getByRole('link', { name: 'All week', exact: true })
+  await week.click()
+  await expect(week).toHaveAttribute('aria-current', 'date')
+  await page.locator('#events').getByRole('checkbox', { name: 'Free only' }).check()
   await page.getByRole('button', { name: 'Apply filters' }).click()
   await expect(page).toHaveURL(/free=1/)
   const cards = page.getByRole('article')
