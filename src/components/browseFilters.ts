@@ -155,8 +155,12 @@ export const isDirectory = (path: BrowsePath): path is Directory =>
 export const categoryTabs = ['places', 'services', 'events'] as const
 export type CategoryTab = (typeof categoryTabs)[number]
 type CategoryPath = { slug: string; tab?: CategoryTab }
-export type BrowsePath =
-  { areaSlug: string } | CategoryPath | Directory | '/' | '/events' | '/search'
+type AreaPath = { areaSlug: string }
+export type BrowsePath = AreaPath | CategoryPath | Directory | '/' | '/events' | '/search'
+export function isAreaPath(path: BrowsePath): path is AreaPath {
+  return typeof path === 'object' && 'areaSlug' in path
+}
+
 export function isCategoryPath(path: BrowsePath): path is CategoryPath {
   return typeof path === 'object' && 'slug' in path
 }
@@ -172,7 +176,7 @@ export function browseLink(pathname: BrowsePath, filters: Partial<Filters>, page
   const query = Object.fromEntries(
     Object.entries(matters ? { ...rest, match } : rest).filter(([, value]) => value?.length),
   )
-  if (typeof pathname === 'object' && 'areaSlug' in pathname) {
+  if (isAreaPath(pathname)) {
     return {
       pathname: '/areas/[slug]' as const,
       params: { slug: pathname.areaSlug },

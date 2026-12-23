@@ -2,7 +2,6 @@
   "CategoryPage": {
     "intro": "Explora la categoría {name} para familias del valle de Las Vegas.",
     "tabTitle": "{name} · {tab}",
-    "page": "{title} · Página {page}",
     "children": "Subcategorías",
     "types": "Tipos de resultados",
     "all": "Todo",
@@ -132,6 +131,7 @@
     "home": "Inicio"
   },
   "Browse": {
+    "page": "{title} · Página {page}",
     "familyResources": "Recursos familiares",
     "explore": "Explora por área",
     "events": "Próximos eventos",

@@ -7,7 +7,7 @@ import {
   type Directory,
   type Filters,
 } from '@/components/browseFilters'
-import { dateInLasVegas, lasVegasTime } from '@/fields/lasVegasTime'
+import { dateInLasVegas, daysAfter, lasVegasTime } from '@/fields/lasVegasTime'
 import type { Locale } from '@/i18n/routing'
 
 import { getCategories, getDirectoryListings, upcomingEvents, type CategorySummary } from './browse'
@@ -110,11 +110,10 @@ export async function searchCategory(locale: Locale, slug: string, filters: Filt
 /** Across both Directories, keep Valley-wide help separate from local results. */
 export async function searchArea(locale: Locale, slug: string, filters: Filters, page = 1) {
   // Today and the next 13 Las Vegas calendar days, even across a clock change.
-  const end = new Date(dateInLasVegas(new Date()))
-  end.setUTCDate(end.getUTCDate() + 14)
+  const end = daysAfter(dateInLasVegas(new Date()), 14)
   const [listings, events] = await Promise.all([
     getDirectoryListings(locale),
-    upcomingEvents(locale, lasVegasTime(end.toISOString().slice(0, 10), '00:00').toISOString()),
+    upcomingEvents(locale, lasVegasTime(end, '00:00').toISOString()),
   ])
   const local = (listing: (typeof listings)[number]) =>
     listing.locations.some((location) => location.areaSlug === slug)

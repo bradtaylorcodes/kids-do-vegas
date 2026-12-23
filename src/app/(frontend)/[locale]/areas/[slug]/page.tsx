@@ -14,10 +14,10 @@ import type { Locale } from '@/i18n/routing'
 
 type Props = { params: Promise<{ locale: Locale; slug: string }>; searchParams: Promise<Query> }
 
-const areaPage = cache(async (locale: Locale, slug: string, key: string) => {
+const areaPage = cache(async (locale: Locale, slug: string, queryJson: string) => {
   const area = (await getAreas()).find((a) => a.slug === slug)
   if (!area) notFound()
-  const { age, match, free, page }: Query = JSON.parse(key)
+  const { age, match, free, page }: Query = JSON.parse(queryJson)
   const filters = readFilters({ age, match, free })
   const [t, results] = await Promise.all([
     getTranslations({ locale, namespace: 'AreasPage' }),
@@ -35,7 +35,7 @@ export async function generateMetadata({ params, searchParams }: Props) {
     JSON.stringify(await searchParams),
   )
   const { query } = browseLink(path, local.page > 1 ? filters : {}, local.page)
-  const t = await getTranslations({ locale, namespace: 'CategoryPage' })
+  const t = await getTranslations({ locale, namespace: 'Browse' })
   return {
     title: local.page > 1 ? t('page', { title: area.name, page: local.page }) : area.name,
     description,
@@ -53,6 +53,7 @@ export default async function AreaPage({ params, searchParams }: Props) {
   )
   const browse = await getTranslations('Browse')
   const grid = { path, filters }
+  const filtered = filters.age.length > 0 || !!filters.free
   return (
     <>
       <div className="bg-sky/20">
@@ -79,7 +80,7 @@ export default async function AreaPage({ params, searchParams }: Props) {
         <BrowseControls path={path} filters={filters} />
         <section id="results" className="scroll-mt-4">
           <h2>{t('local')}</h2>
-          {local.items.length || filters.age.length || filters.free ? (
+          {local.items.length || filtered ? (
             <ListingGrid
               {...grid}
               preview
@@ -95,11 +96,11 @@ export default async function AreaPage({ params, searchParams }: Props) {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2>{t('special')}</h2>
-              {events.length > 0 && <p>{t('window')}</p>}
+              {(events.length > 0 || filtered) && <p>{t('window')}</p>}
             </div>
             <Link href="/events">{browse('allEvents')} →</Link>
           </div>
-          {events.length ? (
+          {events.length || filtered ? (
             <ListingGrid {...grid} preview listings={events} />
           ) : (
             <p className="mt-3">{t('noEvents')}</p>

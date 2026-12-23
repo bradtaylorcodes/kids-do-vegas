@@ -2,7 +2,7 @@ import Image from 'next/image'
 import { getLocale, getTranslations } from 'next-intl/server'
 
 import { upcomingEvents, type AreaSummary } from '@/data/browse'
-import { dateInLasVegas, lasVegasTime } from '@/fields/lasVegasTime'
+import { dateInLasVegas, daysAfter, lasVegasTime } from '@/fields/lasVegasTime'
 import { Link } from '@/i18n/navigation'
 
 import { BrowseControls } from './BrowseControls'
@@ -23,20 +23,14 @@ export async function UpcomingEvents({
   const path = full ? '/events' : '/'
   const now = new Date()
   const today = dateInLasVegas(now)
-  // Advance calendar dates before converting midnight to Vegas time, including DST weeks.
-  const date = (offset: number) => {
-    const day = new Date(today + 'T00:00:00Z')
-    day.setUTCDate(day.getUTCDate() + offset)
-    return day.toISOString().slice(0, 10)
-  }
-  const days = Array.from({ length: 7 }, (_, i) => date(i))
+  const days = Array.from({ length: 7 }, (_, i) => daysAfter(today, i))
   const weekend =
     new Date(today).getUTCDay() === 0
       ? [today]
       : days.filter((day) => [0, 6].includes(new Date(day).getUTCDay()))
   const events = await upcomingEvents(
     locale,
-    full ? undefined : lasVegasTime(date(7), '00:00').toISOString(),
+    full ? undefined : lasVegasTime(daysAfter(today, 7), '00:00').toISOString(),
   )
   const filters = readFilters(query)
   const defaultDay = full

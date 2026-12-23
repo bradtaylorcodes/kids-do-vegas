@@ -8,6 +8,7 @@ import {
   browseLink,
   defaultMatch,
   directories,
+  isAreaPath,
   isCategoryPath,
   isDirectory,
   type BrowsePath,
@@ -67,7 +68,7 @@ export async function SearchBox({
 
 export async function BrowseControls({
   path,
-  areas = [],
+  areas,
   categories,
   amenities = [],
   filters,
@@ -79,8 +80,12 @@ export async function BrowseControls({
   filters: Filters
 }) {
   const t = await getTranslations('Browse')
-  const areaPage = typeof path === 'object' && 'areaSlug' in path
+  const areaPage = isAreaPath(path)
   const categoryPath = isCategoryPath(path) ? path : null
+  let columns = 'lg:grid-cols-[1fr_1fr_auto_auto]'
+  if (areaPage) columns = 'sm:grid-cols-[minmax(12rem,22rem)_auto_auto] sm:justify-start'
+  else if (categories) columns = 'lg:grid-cols-[1.3fr_1fr_1fr_11rem_auto_auto]'
+  else if (categoryPath) columns = 'lg:grid-cols-[1fr_1fr_11rem_auto_auto]'
   const action =
     getPathname({ locale: await getLocale(), href: browseLink(path, {}) }) +
     (path === '/' || path === '/events' ? '#events' : '#results')
@@ -103,7 +108,7 @@ export async function BrowseControls({
   const active = [
     { label: filters.q, change: { q: '' } },
     { label: categories?.find((c) => c.slug === filters.category)?.name, change: { category: '' } },
-    { label: areas.find((a) => a.slug === filters.area)?.name, change: { area: '' } },
+    { label: areas?.find((a) => a.slug === filters.area)?.name, change: { area: '' } },
     ...filters.age.map((age) => ({
       label: t(age.key),
       change: { age: filters.age.filter((a) => a !== age) },
@@ -131,11 +136,9 @@ export async function BrowseControls({
         {!areaPage && path !== '/' && <SearchBox path={path} value={filters.q} />}
         {categoryPath?.tab && <input type="hidden" name="tab" value={categoryPath.tab} />}
         {filters.day && <input type="hidden" name="day" value={filters.day} />}
-        <div
-          className={`grid grid-cols-2 items-end gap-3 ${areaPage ? 'sm:grid-cols-[minmax(12rem,22rem)_auto_auto] sm:justify-start' : categories ? 'lg:grid-cols-[1.3fr_1fr_1fr_11rem_auto_auto]' : categoryPath ? 'lg:grid-cols-[1fr_1fr_11rem_auto_auto]' : 'lg:grid-cols-[1fr_1fr_auto_auto]'}`}
-        >
+        <div className={`grid grid-cols-2 items-end gap-3 ${columns}`}>
           {categories && options('category', nested(categories))}
-          {!areaPage && options('area', areas)}
+          {areas && options('area', areas)}
           <AgePicker
             initial={filters.age}
             match={filters.match || defaultMatch(path)}

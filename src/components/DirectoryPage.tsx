@@ -6,7 +6,7 @@ import type { Locale } from '@/i18n/routing'
 import { getAreas } from '@/data/browse'
 import { searchDirectory } from '@/data/directory'
 import { getPathname } from '@/i18n/navigation'
-import { localeAlternates } from '@/i18n/metadata'
+import { localeAlternates, type Href } from '@/i18n/metadata'
 import { BrowseControls } from './BrowseControls'
 import { AreaLinks, CategoryBand } from './BrowseSections'
 import { ListingGrid } from './ListingGrid'
@@ -47,26 +47,20 @@ export function directoryMetadata(path: Directory) {
       JSON.stringify(query),
     )
     const t = await getTranslations({ locale, namespace })
-    const { query: canonical } = browseLink(path, filters, page)
-    const singleFilter = page === 1 && Object.keys(canonical).length === 1
-    const areaOnly =
-      singleFilter && filters.area && (await getAreas()).some((a) => a.slug === filters.area)
-    const categoryOnly =
-      singleFilter &&
-      categories.some((c) => c.slug === filters.category && inDirectory(c.directories, path))
+    async function canonicalFor(): Promise<Href> {
+      const { query } = browseLink(path, filters, page)
+      if (page > 1) return { pathname: path, query }
+      if (Object.keys(query).length !== 1) return path
+      if (filters.area && (await getAreas()).some((a) => a.slug === filters.area))
+        return { pathname: '/areas/[slug]', params: { slug: filters.area } }
+      if (categories.some((c) => c.slug === filters.category && inDirectory(c.directories, path)))
+        return { pathname: '/categories/[slug]', params: { slug: filters.category } }
+      return path
+    }
     return {
       title: page > 1 ? t('titlePage', { page }) : t('title'),
       description: t('description'),
-      alternates: localeAlternates(
-        locale,
-        areaOnly
-          ? { pathname: '/areas/[slug]', params: { slug: filters.area } }
-          : categoryOnly
-            ? { pathname: '/categories/[slug]', params: { slug: filters.category } }
-            : page > 1
-              ? { pathname: path, query: canonical }
-              : path,
-      ),
+      alternates: localeAlternates(locale, await canonicalFor()),
     }
   }
 }

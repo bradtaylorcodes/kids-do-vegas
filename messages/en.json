@@ -2,7 +2,6 @@
   "CategoryPage": {
     "intro": "Explore {name} for families across the Las Vegas Valley.",
     "tabTitle": "{name} · {tab}",
-    "page": "{title} · Page {page}",
     "children": "Subcategories",
     "types": "Listing types",
     "all": "All",
@@ -132,6 +131,7 @@
     "home": "Home"
   },
   "Browse": {
+    "page": "{title} · Page {page}",
     "familyResources": "Family resources",
     "explore": "Explore by area",
     "events": "Upcoming events",

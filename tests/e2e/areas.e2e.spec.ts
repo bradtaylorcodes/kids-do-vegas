@@ -47,6 +47,16 @@ for (const prefix of ['', '/es']) {
     expect((await request.get(index + '/missing-area')).status()).toBe(404)
   })
 
+  test(`clear filters to see paid Special Events at ${index}`, async ({ page }) => {
+    await page.goto(index + '/downtown-central?free=1')
+    const events = page
+      .locator('main section')
+      .filter({ hasText: spanish ? 'Eventos especiales' : 'Special events' })
+    await expect(events).toContainText(spanish ? 'Sin resultados' : 'No matches')
+    await events.getByRole('link', { name: spanish ? 'Borrar todo' : 'Clear all' }).click()
+    await expect(events).toContainText(spanish ? 'Mañana sensorial' : 'Sensory-Friendly Morning')
+  })
+
   test(`only Area-only Directory views point to ${index}`, async ({ page }) => {
     for (const path of spanish
       ? ['/es/recursos', '/es/que-hacer']
