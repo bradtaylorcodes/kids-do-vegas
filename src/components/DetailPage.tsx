@@ -8,7 +8,7 @@ import { lasVegasTimeZone } from '@/fields/lasVegasTime'
 import { localeAlternates } from '@/i18n/metadata'
 import { Link } from '@/i18n/navigation'
 import { detailPaths, type Locale } from '@/i18n/routing'
-import { browseLink, inDirectory, type Directory } from './browseFilters'
+import type { Directory } from './browseFilters'
 import { categoryArt } from './categoryLook'
 import { EventCard } from './EventCard'
 import { FreeTag } from './FreeTag'
@@ -113,10 +113,6 @@ export async function DetailPage({ params, kind }: DetailProps & { kind: DetailK
     listing.directories === 'family' || (!place && listing.directories === 'both')
       ? '/resources'
       : '/things-to-do'
-  const categoryLink = ({ slug, directories }: ListingDetail['categories'][number]) => {
-    const other: Directory = directory === '/resources' ? '/things-to-do' : '/resources'
-    return browseLink(inDirectory(directories, directory) ? directory : other, { category: slug })
-  }
   const art = (
     <Image src={'/art/' + icon + '.svg'} alt="" width={180} height={180} className="w-full" />
   )
@@ -124,7 +120,7 @@ export async function DetailPage({ params, kind }: DetailProps & { kind: DetailK
     <div className="space-y-3">
       <div className="flex flex-wrap gap-x-4 text-label">
         {categories.map((c) => (
-          <Link key={c.slug} href={categoryLink(c)}>
+          <Link key={c.slug} href={{ pathname: '/categories/[slug]', params: { slug: c.slug } }}>
             {c.name}
           </Link>
         ))}

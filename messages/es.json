@@ -1,4 +1,22 @@
 {
+  "CategoryPage": {
+    "intro": "Explora la categoría {name} para familias del valle de Las Vegas.",
+    "tabTitle": "{name} · {tab}",
+    "page": "{title} · Página {page}",
+    "children": "Subcategorías",
+    "types": "Tipos de resultados",
+    "all": "Todo",
+    "places": "Lugares",
+    "services": "Servicios",
+    "events": "Eventos",
+    "upcoming": "Próximos eventos",
+    "empty": "Aún no hay resultados en esta categoría.",
+    "more": {
+      "places": "Ver todos los lugares",
+      "services": "Ver todos los servicios",
+      "events": "Ver todos los eventos"
+    }
+  },
   "Site": {
     "name": "Kids Do Vegas",
     "description": "Actividades para niños en todo el Valle de Las Vegas."

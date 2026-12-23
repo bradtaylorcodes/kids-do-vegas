@@ -223,7 +223,7 @@ test('a park shows hours and a separate splash pad season', async ({ page }) => 
   )
   await expect(main.getByRole('link', { name: /Parks & Playgrounds/ })).toHaveAttribute(
     'href',
-    /things-to-do\?category=parks-playgrounds/,
+    /categories\/parks-playgrounds/,
   )
   await expect(main.getByRole('link', { name: /Directions/ })).toHaveAttribute(
     'href',

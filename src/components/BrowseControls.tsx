@@ -79,8 +79,9 @@ export async function BrowseControls({
   filters: Filters
 }) {
   const t = await getTranslations('Browse')
+  const category = typeof path === 'object' ? path : null
   const action =
-    getPathname({ locale: await getLocale(), href: path }) +
+    getPathname({ locale: await getLocale(), href: browseLink(path, {}) }) +
     (path === '/' || path === '/events' ? '#events' : '#results')
   const options = (
     key: 'area' | 'category',
@@ -131,6 +132,7 @@ export async function BrowseControls({
     <>
       <form key={JSON.stringify(filters)} action={action} method="get" className="space-y-5">
         {path !== '/' && <SearchBox path={path} value={filters.q} />}
+        {category?.tab && <input type="hidden" name="tab" value={category.tab} />}
         {filters.day && <input type="hidden" name="day" value={filters.day} />}
         <div
           className={`grid grid-cols-2 items-end gap-3 ${categories ? 'lg:grid-cols-[1.3fr_1fr_1fr_auto_auto]' : 'md:grid-cols-[1fr_1fr_auto_auto]'}`}
@@ -158,7 +160,7 @@ export async function BrowseControls({
             {t('apply')}
           </button>
         </div>
-        {categories && (
+        {(categories || category) && (
           <div className="flex flex-wrap items-end gap-3">
             <label className="text-label font-heavy">
               {t('date')}

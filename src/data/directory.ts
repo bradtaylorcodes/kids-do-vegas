@@ -1,4 +1,5 @@
 import {
+  categoryTabs,
   inDirectory,
   matches,
   paginate,
@@ -49,7 +50,7 @@ export async function searchDirectory(locale: Locale, path: Directory, filters: 
  */
 function amenityChoices(
   categories: CategorySummary[],
-  path: Directory,
+  path: Directory | null,
   selected: string,
   locale: Locale,
 ) {
@@ -58,7 +59,7 @@ function amenityChoices(
     ? categories.filter(
         (c) => c.slug === chosen.slug || c.slug === chosen.parent || c.parent === chosen.slug,
       )
-    : categories.filter((c) => inDirectory(c.directories, path))
+    : categories.filter((c) => path && inDirectory(c.directories, path))
   const amenities = new Map(scope.flatMap((c) => c.amenities).map((a) => [a.slug, a]))
   return [...amenities.values()].sort((a, b) => a.name.localeCompare(b.name, locale))
 }
@@ -67,4 +68,39 @@ function amenityChoices(
 function relevantFilters(filters: Filters, choices: CategorySummary['amenities']) {
   const amenity = filters.amenity.filter((slug) => choices.some((choice) => choice.slug === slug))
   return { ...filters, amenity }
+}
+
+/** Category destinations span both Directories. Count each Listing once, even when
+ * both a parent and child match. Keep empty tabs only if filters emptied them. */
+export async function searchCategory(locale: Locale, slug: string, filters: Filters) {
+  const [categories, resources, events] = await Promise.all([
+    getCategories(locale),
+    getDirectoryListings(locale),
+    upcomingEvents(locale),
+  ])
+  const amenities = amenityChoices(categories, null, slug, locale)
+  const active = relevantFilters(filters, amenities)
+  const members = [...resources, ...events].filter((item) =>
+    item.categories.some((c) => c.slug === slug || c.parent === slug),
+  )
+  const groups = categoryTabs
+    .map((tab) => {
+      const all = members.filter((item) => tab === item.kind + 's')
+      const items = all.filter((item) => matches(item, active))
+      // The cached reads are alphabetical for resources and chronological for Events.
+      const preview =
+        tab === 'events'
+          ? items.slice(0, 3)
+          : [...items]
+              .sort((a, b) => (b.lastVerified ?? '').localeCompare(a.lastVerified ?? ''))
+              .slice(0, 3)
+      return { tab, items, preview, available: all.length > 0 }
+    })
+    .filter((group) => group.available)
+  return {
+    groups,
+    amenities,
+    filters: active,
+    total: groups.reduce((sum, g) => sum + g.items.length, 0),
+  }
 }

@@ -44,4 +44,10 @@ Directory search and filters run in memory over the cached Directory reads, not 
 
 Revisit this when a cached read nears Next's 2 MB cache entry limit, roughly a few thousand Listings. Then move the filters into the query, with each filter combination cached on its own.
 
-Several ages match "all" by default in Things to Do and "any" in Family Resources. Visitors can switch with the `match` parameter. Age Groups and exact ages both match the stored range in months by overlap. A page filtered only by Category or only by Area is canonical to its Directory until #62 and #63 add landing pages. Page 2 and later keep their own canonical URL, with filters included.
+Several ages match "all" by default in Things to Do and "any" in Family Resources. Visitors can switch with the `match` parameter. Age Groups and exact ages both match the stored range in months by overlap. A page filtered only by Area is canonical to its Directory until #63 adds landing pages. Page 2 and later keep their own canonical URL, with filters included.
+
+## Category destinations for #62
+
+Category tiles and links on Listing pages open a standalone Category across both Directories. Selecting a Category in a Directory filter keeps that Directory’s placement rules. A Directory filtered only by Category points its first page’s canonical URL to the Category.
+
+A Category includes its children and defaults to matching all selected ages. The overview shows up to three Places, three Services and three upcoming Events in separate sections. Places and Services preview the most recently verified Listings first, using localized title order for ties and putting unverified Listings last. Their full tabs use localized title order. Events always use start time. Filters apply to every tab. Omit types absent from the Category, but retain a zero-count tab when filters remove all its matches.

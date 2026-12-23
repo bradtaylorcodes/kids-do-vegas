@@ -13,14 +13,9 @@ test('a homepage search opens matching resources and a working detail link', asy
 test('category tiles combine with filters and keep the selection across languages', async ({
   page,
 }) => {
-  // Count rather than hard-code: a running dev server may still cache Listings from earlier
-  // runs, separately in each language, so count the Spanish page the filters are cleared on.
-  await page.goto('/es/que-hacer')
-  await expect(page.getByRole('article').first()).toBeVisible()
-  const allThingsToDo = await page.getByRole('article').count()
   await page.goto('/things-to-do')
   await page.getByRole('link', { name: 'Libraries', exact: true }).click()
-  await expect(page).toHaveURL(/category=libraries#results$/)
+  await expect(page).toHaveURL(/\/categories\/libraries$/)
   await expect(page.getByRole('article')).toHaveCount(3)
   await page.locator('select[name=area]').selectOption('henderson')
   await page.locator('summary').click()
@@ -30,11 +25,11 @@ test('category tiles combine with filters and keep the selection across language
   await page.getByRole('button', { name: 'Apply filters' }).click()
   await expect(page.getByRole('article')).toHaveCount(1)
   await page.getByRole('link', { name: 'Español' }).click()
-  await expect(page).toHaveURL(/\/es\/que-hacer\?/)
+  await expect(page).toHaveURL(/\/es\/categorias\/libraries\?/)
   await expect(page.getByRole('article')).toContainText('Green Valley Library')
   expect(new URL(page.url()).searchParams.getAll('age')).toEqual(['baby', 'teen'])
   await page.getByRole('link', { name: 'Borrar todo' }).click()
-  await expect(page.getByRole('article')).toHaveCount(allThingsToDo)
+  await expect(page.getByRole('article')).toHaveCount(3)
   await page.goto('/es/eventos')
   await page.getByRole('navigation', { name: 'Páginas de resultados' }).getByText('2').click()
   await expect(page.getByRole('article').first()).toBeVisible()
@@ -113,6 +108,16 @@ test('family assistance is in Family Resources and area searches retain Valley-w
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
 
+  test('the Events tab stays selected when applying Category filters', async ({ page }) => {
+    await page.goto('/categories/sports-swim')
+    await page.getByRole('link', { name: 'Events 2', exact: true }).click()
+    await page.getByRole('searchbox').fill('Swim')
+    await page.getByRole('button', { name: 'Apply filters' }).click()
+    await expect(page).toHaveURL(/tab=events/)
+    await expect(page.getByRole('article')).toHaveCount(2)
+    await expect(page.getByRole('article').first()).toContainText('Family Swim Night')
+  })
+
   test('changing Category clears incompatible Amenities from tiles and GET forms', async ({
     page,
   }) => {
@@ -124,7 +129,9 @@ test.describe('without JavaScript', () => {
         await page.getByLabel('Category').selectOption('libraries')
         await page.getByRole('button', { name: 'Apply filters' }).click()
       }
-      await expect(page).toHaveURL(/category=libraries#results$/)
+      await expect(page).toHaveURL(
+        via === 'tile' ? /\/categories\/libraries$/ : /category=libraries#results$/,
+      )
       await expect(page.getByRole('article')).toHaveCount(3)
       expect(new URL(page.url()).searchParams.has('amenity')).toBe(false)
     }
@@ -154,12 +161,16 @@ test.describe('without JavaScript', () => {
   })
 })
 
-test('a view filtered only by Category points search engines to the Directory', async ({
-  page,
-}) => {
+test('a view filtered only by Category points search engines to the Category', async ({ page }) => {
   await page.goto('/es/que-hacer?category=libraries')
-  await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', /\/es\/que-hacer$/)
-  await expect(page.locator('link[hreflang=en]')).toHaveAttribute('href', /\/things-to-do$/)
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute(
+    'href',
+    /\/es\/categorias\/libraries$/,
+  )
+  await expect(page.locator('link[hreflang=en]')).toHaveAttribute(
+    'href',
+    /\/categories\/libraries$/,
+  )
   await expect(page).toHaveTitle(/^Qué hacer/)
 })
 
@@ -177,5 +188,63 @@ test('seasonal keywords in park descriptions respect the date in both languages'
     await expect(park).toHaveCount(0)
     await page.goto(path + '?q=cornerstone&date=2026-12-24')
     await expect(park).toBeVisible()
+  }
+})
+
+test('Category tabs show filtered counts and keep filters in both languages', async ({ page }) => {
+  await page.goto('/categories/libraries?area=henderson')
+  const tabs = page.getByRole('navigation', { name: 'Listing types' })
+  await expect(tabs.getByRole('link')).toHaveText(['All 1', 'Places 1', 'Services 0'])
+  await expect(page.locator('meta[name=description]')).toHaveAttribute(
+    'content',
+    /Find a nearby library/,
+  )
+  await expect(page.locator('link[hreflang=es]')).toHaveAttribute(
+    'href',
+    /\/es\/categorias\/libraries$/,
+  )
+  await tabs.getByRole('link', { name: 'Places 1' }).click()
+  await expect(page).toHaveURL(/tab=places/)
+  await page.getByRole('link', { name: 'Español' }).click()
+  await expect(page).toHaveURL(/\/es\/categorias\/libraries\?.*tab=places/)
+  await expect(page.getByRole('article')).toHaveCount(1)
+  await expect(page.locator('select[name=area]')).toHaveValue('henderson')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bibliotecas')
+  await expect(page.locator('meta[name=description]')).toHaveAttribute(
+    'content',
+    /Encuentra una biblioteca/,
+  )
+})
+
+test('unknown Category slugs return 404', async ({ request }) => {
+  for (const prefix of ['/categories', '/es/categorias'])
+    expect((await request.get(prefix + '/missing-category')).status()).toBe(404)
+})
+
+test('Family Resources points only its Category-only view to the standalone page', async ({
+  page,
+}) => {
+  await page.goto('/resources?category=family-assistance')
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute(
+    'href',
+    /\/categories\/family-assistance$/,
+  )
+  await page.goto('/resources?category=family-assistance&free=1')
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', /\/resources$/)
+})
+
+test('Category pages fit narrow phones in both languages', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 750 })
+  for (const path of [
+    '/categories/parks-playgrounds',
+    '/es/categorias/sports-swim',
+    '/es/categorias/libraries',
+  ]) {
+    await page.goto(path)
+    await page.evaluate(() => document.fonts.ready)
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      path,
+    ).toBeLessThanOrEqual(320)
   }
 })

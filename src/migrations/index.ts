@@ -9,6 +9,7 @@ import * as migration_20261213_004748_problem_reports from './20261213_004748_pr
 import * as migration_20261213_010426_listing_last_verified_translation_status from './20261213_010426_listing_last_verified_translation_status';
 import * as migration_20261220_011009_translation_cache from './20261220_011009_translation_cache';
 import * as migration_20261221_053127_unified_listings from './20261221_053127_unified_listings';
+import * as migration_20261223_010016_category_description from './20261223_010016_category_description';
 
 export const migrations = [
   {
@@ -64,6 +65,11 @@ export const migrations = [
   {
     up: migration_20261221_053127_unified_listings.up,
     down: migration_20261221_053127_unified_listings.down,
-    name: '20261221_053127_unified_listings'
+    name: '20261221_053127_unified_listings',
+  },
+  {
+    up: migration_20261223_010016_category_description.up,
+    down: migration_20261223_010016_category_description.down,
+    name: '20261223_010016_category_description'
   },
 ];

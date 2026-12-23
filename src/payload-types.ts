@@ -192,6 +192,7 @@ export interface Area {
 export interface Category {
   id: number;
   name: string;
+  description?: string | null;
   /**
    * Generated from the English name. Once published, it stays the same when the name changes.
    */
@@ -639,6 +640,7 @@ export interface AreasSelect<T extends boolean = true> {
  */
 export interface CategoriesSelect<T extends boolean = true> {
   name?: T;
+  description?: T;
   slug?: T;
   directories?: T;
   parent?: T;

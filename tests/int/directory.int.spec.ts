@@ -7,7 +7,7 @@ import {
   type Directory,
   type Query,
 } from '../../src/components/browseFilters'
-import { directoryPageSize, searchDirectory } from '../../src/data/directory'
+import { directoryPageSize, searchDirectory, searchCategory } from '../../src/data/directory'
 import { fromYears } from '../../src/fields/ages'
 import type { Amenity, Area, Category, Listing, Location } from '../../src/payload-types'
 import { clearCollection, getTestPayload } from '../helpers/payload'
@@ -290,4 +290,42 @@ describe('results', () => {
       'Zoológico marino',
     ])
   })
+})
+
+it('groups Category matches across Directories, counting parent and child matches once', async () => {
+  await listing({ title: 'Both', categories: [parks.id, playgrounds.id] })
+  await service({ title: 'Help', categories: [playgrounds.id], directoryOverride: 'family' })
+  const at = (hours: number) => new Date(Date.now() + hours * 3600000).toISOString()
+  for (const [title, hour] of [
+    ['Later', 48],
+    ['Soon', 24],
+    ['Past', -48],
+  ] as const)
+    await listing({ kind: 'event', title, startsAt: at(hour), endsAt: at(hour + 1), locations: [] })
+  const result = await searchCategory('en', 'parks', readFilters({}))
+  expect(result.total).toBe(4)
+  expect(result.groups.map((g) => g.preview.map((l) => l.title))).toEqual([
+    ['Both'],
+    ['Help'],
+    ['Soon', 'Later'],
+  ])
+  const child = await searchCategory('en', 'playgrounds', readFilters({ amenity: 'splash-pad' }))
+  expect(child.groups.map((g) => g.items.length)).toEqual([0, 0])
+  expect(child.amenities.map((a) => a.slug)).toEqual(['splash-pad'])
+})
+
+it('previews three verified Places ahead of unverified ones without changing tab order', async () => {
+  await listing({
+    title: 'A',
+    source: {
+      kind: 'collected',
+      collector: 'parks',
+      sourceId: '1',
+      url: 'https://example.com/parks/1',
+    },
+  })
+  for (const title of ['D', 'C', 'B']) await listing({ title })
+  const { groups } = await searchCategory('en', 'parks', readFilters({}))
+  expect(groups[0].preview.map((l) => l.title)).toEqual(['B', 'C', 'D'])
+  expect(groups[0].items.map((l) => l.title)).toEqual(['A', 'B', 'C', 'D'])
 })

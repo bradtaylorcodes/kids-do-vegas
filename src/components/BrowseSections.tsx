@@ -5,7 +5,7 @@ import type { AreaSummary, CategorySummary } from '@/data/browse'
 import { Link } from '@/i18n/navigation'
 
 import { CategoryTile } from './CategoryTile'
-import { browseLink, inDirectory, directories, type Directory, type Filters } from './browseFilters'
+import { inDirectory, directories, type Directory, type Filters } from './browseFilters'
 
 export function Pin() {
   return (
@@ -61,7 +61,7 @@ export async function CategoryBand({
           {visibleCategories.map((category) => (
             <Link
               key={category.slug}
-              href={browseLink(path, { ...filters, category: category.slug })}
+              href={{ pathname: '/categories/[slug]', params: { slug: category.slug } }}
               aria-current={filters?.category === category.slug ? 'true' : undefined}
               className="rounded-card no-underline hover:shadow-press aria-current:ring-4 aria-current:ring-ink aria-current:ring-offset-2 max-sm:last:odd:col-span-full [&>span]:w-full max-lg:[&>span]:flex-col max-lg:[&>span]:gap-1 max-lg:[&>span]:text-center max-sm:[&>span]:px-1"
             >

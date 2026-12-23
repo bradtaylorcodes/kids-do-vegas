@@ -171,8 +171,12 @@ export const directories = {
 
 export type Directory = keyof typeof directories
 export const directoryPaths = Object.keys(directories) as Directory[]
-export const isDirectory = (path: string): path is Directory => path in directories
-export type BrowsePath = Directory | '/' | '/events' | '/search'
+export const isDirectory = (path: BrowsePath): path is Directory =>
+  typeof path === 'string' && path in directories
+export const categoryTabs = ['places', 'services', 'events'] as const
+export type CategoryTab = (typeof categoryTabs)[number]
+export type BrowsePath =
+  { slug: string; tab?: CategoryTab } | Directory | '/' | '/events' | '/search'
 
 /**
  * A link to a filtered view. It leaves out `match` when it changes nothing, so the default
@@ -185,6 +189,15 @@ export function browseLink(pathname: BrowsePath, filters: Partial<Filters>, page
   const query = Object.fromEntries(
     Object.entries(matters ? { ...rest, match } : rest).filter(([, value]) => value?.length),
   )
+  if (typeof pathname === 'object') {
+    const { slug, tab } = pathname
+    return {
+      pathname: '/categories/[slug]' as const,
+      params: { slug },
+      query: { ...query, ...(tab && { tab }), ...(page > 1 && { page: String(page) }) },
+      hash: 'results',
+    }
+  }
   return {
     pathname,
     query: page > 1 ? { ...query, page: String(page) } : query,

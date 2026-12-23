@@ -32,8 +32,8 @@ const directoryResults = cache((locale: Locale, path: Directory, key: string) =>
 })
 
 /**
- * Page 1 of a Directory, filtered or not, points to the Directory itself. #62 and #63 will
- * point views filtered only by Category or only by Area to their landing pages. Later pages
+ * A Category-only view points to its landing page. Other first pages point
+ * to the Directory until #63 adds Area pages. Later pages
  * keep their own URL, filters included, so their Listings can be found.
  */
 export function directoryMetadata(path: Directory) {
@@ -42,13 +42,28 @@ export function directoryMetadata(path: Directory) {
     const { locale } = await params
     const query = await searchParams
     // A page past the end shows the last one.
-    const { page, filters } = await directoryResults(locale, path, JSON.stringify(query))
+    const { page, filters, categories } = await directoryResults(
+      locale,
+      path,
+      JSON.stringify(query),
+    )
     const t = await getTranslations({ locale, namespace })
     const { query: canonical } = browseLink(path, filters, page)
+    const categoryOnly =
+      page === 1 &&
+      Object.keys(canonical).length === 1 &&
+      categories.some((c) => c.slug === filters.category && inDirectory(c.directories, path))
     return {
       title: page > 1 ? t('titlePage', { page }) : t('title'),
       description: t('description'),
-      alternates: localeAlternates(locale, page > 1 ? { pathname: path, query: canonical } : path),
+      alternates: localeAlternates(
+        locale,
+        categoryOnly
+          ? { pathname: '/categories/[slug]', params: { slug: filters.category } }
+          : page > 1
+            ? { pathname: path, query: canonical }
+            : path,
+      ),
     }
   }
 }

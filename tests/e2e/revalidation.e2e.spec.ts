@@ -236,3 +236,49 @@ for (const [collection, field, original, path] of [
     }
   })
 }
+
+test('Category edits refresh parent and child pages in both languages', async ({ page }) => {
+  const { id } = await findOne(page.request, 'categories', 'slug', 'libraries')
+  const parent = await findOne(page.request, 'categories', 'slug', 'education')
+  const check = async (nested: boolean) => {
+    for (const prefix of ['/categories', '/es/categorias']) {
+      const top = await visit(page, prefix + '/education')
+      await expect(top.locator('a[href$="/green-valley-library"]')).toHaveCount(nested ? 1 : 0)
+      await expect(top.locator('a[href$="/libraries"]')).toHaveCount(nested ? 1 : 0)
+      const child = await visit(page, prefix + '/libraries')
+      await expect(child.locator('a[href$="/education"]')).toHaveCount(nested ? 1 : 0)
+      await expect(child.getByRole('article')).toHaveCount(3)
+    }
+  }
+  await check(false)
+  try {
+    await updateField(page, 'categories', id, 'en', { parent: parent.id })
+    await check(true)
+  } finally {
+    await updateField(page, 'categories', id, 'en', { parent: null })
+  }
+  await check(false)
+})
+
+test('the localized Category introduction and metadata refresh together', async ({ page }) => {
+  const { id, description } = await findOne<{ id: number; description: string }>(
+    page.request,
+    'categories',
+    'slug',
+    'libraries',
+  )
+  const path = '/categories/libraries'
+  await expect(await visit(page, path)).toContainText(description)
+  try {
+    for (const [value, expected] of [
+      ['New library guide', 'New library guide'],
+      [null, 'Explore Libraries for families across the Las Vegas Valley.'],
+    ] as const) {
+      await updateField(page, 'categories', id, 'en', { description: value })
+      await expect(await visit(page, path)).toContainText(expected)
+      await expect(page.locator('meta[name=description]')).toHaveAttribute('content', expected)
+    }
+  } finally {
+    await updateField(page, 'categories', id, 'en', { description })
+  }
+})
