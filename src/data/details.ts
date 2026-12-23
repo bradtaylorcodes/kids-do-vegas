@@ -23,6 +23,7 @@ export const getListingDetail = cachedRead(
     if (!listing) return null
     const { organization } = listing
     return {
+      id: listing.id,
       kind,
       title: listing.title,
       description: listing.description,

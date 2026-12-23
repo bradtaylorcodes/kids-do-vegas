@@ -1,4 +1,22 @@
 {
+  "ReportProblem": {
+    "title": "Report a problem",
+    "reason": "Reason",
+    "choose": "Choose a reason",
+    "closed": "Closed",
+    "wrong-time": "Wrong time",
+    "wrong-price": "Wrong price",
+    "other": "Other",
+    "message": "Message",
+    "email": "Email (optional)",
+    "privacy": "Only the editor can see your email address.",
+    "send": "Send report",
+    "invalidReason": "Please choose a reason.",
+    "missingMessage": "Please enter a message.",
+    "invalidEmail": "Please enter a valid email address.",
+    "sent": "Thanks for your report!",
+    "unavailable": "This listing is no longer available."
+  },
   "Site": {
     "name": "Kids Do Vegas",
     "description": "Things to do with kids across the Las Vegas Valley."

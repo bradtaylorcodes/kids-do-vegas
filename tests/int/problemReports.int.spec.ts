@@ -2,6 +2,8 @@ import { sql, type PostgresAdapter } from '@payloadcms/db-postgres'
 import type { Payload, TypedUser } from 'payload'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
+import { capturedEmails, clearCapturedEmails } from '../../src/email'
+import { reportToken, submitProblemReport } from '../../src/problemReports'
 import type { Listing, ProblemReport } from '../../src/payload-types'
 import { clearCollection, getTestPayload } from '../helpers/payload'
 
@@ -247,5 +249,76 @@ describe('problem reports', () => {
 
     await rawSql(sql`DELETE FROM listings WHERE id = ${event.id}`)
     expect((await payload.count({ collection: 'problem-reports' })).totalDocs).toBe(0)
+  })
+})
+
+describe('public problem reports', () => {
+  beforeEach(clearCapturedEmails)
+
+  function validForm() {
+    const form = new FormData()
+    form.set('token', reportToken(resource.id, Date.now() - 5000))
+    form.set('reason', 'wrong-time')
+    form.set('message', ' Opens at noon. ')
+    form.set('email', 'parent@example.com')
+    return form
+  }
+
+  it('opens the report and emails the Editor both links and the report details', async () => {
+    expect(await submitProblemReport(payload, resource.id, validForm())).toBe('sent')
+    const { docs } = await payload.find({ collection: 'problem-reports', depth: 0 })
+    expect(docs).toMatchObject([
+      {
+        listing: resource.id,
+        status: 'open',
+        reason: 'wrong-time',
+        message: 'Opens at noon.',
+        email: 'parent@example.com',
+      },
+    ])
+    expect(capturedEmails()).toMatchObject([{ to: editor.email }])
+    for (const part of [
+      resource.title,
+      'Wrong time',
+      'Opens at noon.',
+      'parent@example.com',
+      '/services/cornerstone-park',
+      `/admin/collections/problem-reports/${docs[0].id}`,
+    ])
+      expect(capturedEmails()[0].text).toContain(part)
+  })
+
+  it('does not accept reports after a Listing is unpublished', async () => {
+    const form = validForm()
+    await payload.update({ collection: 'listings', id: resource.id, data: { _status: 'draft' } })
+    expect(await submitProblemReport(payload, resource.id, form)).toBe('unavailable')
+    expect((await payload.count({ collection: 'problem-reports' })).totalDocs).toBe(0)
+    expect(capturedEmails()).toEqual([])
+  })
+
+  it.each(['honeypot', 'fast', 'tampered', 'different listing'])(
+    'silently drops %s submissions',
+    async (kind) => {
+      const form = validForm()
+      if (kind === 'honeypot') form.set('company', 'bot')
+      if (kind === 'fast') form.set('token', reportToken(resource.id))
+      if (kind === 'tampered') form.set('token', '1' + form.get('token'))
+      if (kind === 'different listing') form.set('token', reportToken(event.id, Date.now() - 5000))
+      expect(await submitProblemReport(payload, resource.id, form)).toBe('sent')
+      expect((await payload.count({ collection: 'problem-reports' })).totalDocs).toBe(0)
+      expect(capturedEmails()).toEqual([])
+    },
+  )
+
+  it.each([
+    ['reason', 'wrong', 'invalidReason'],
+    ['message', '  ', 'missingMessage'],
+    ['email', 'bad', 'invalidEmail'],
+  ])('rejects an invalid %s', async (field, value, error) => {
+    const form = validForm()
+    form.set(field, value)
+    expect(await submitProblemReport(payload, resource.id, form)).toMatchObject({ error })
+    expect((await payload.count({ collection: 'problem-reports' })).totalDocs).toBe(0)
+    expect(capturedEmails()).toEqual([])
   })
 })

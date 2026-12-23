@@ -1,4 +1,22 @@
 {
+  "ReportProblem": {
+    "title": "Informar de un problema",
+    "reason": "Motivo",
+    "choose": "Elige un motivo",
+    "closed": "Cerrado",
+    "wrong-time": "Horario incorrecto",
+    "wrong-price": "Precio incorrecto",
+    "other": "Otro",
+    "message": "Mensaje",
+    "email": "Correo electrónico (opcional)",
+    "privacy": "Solo el editor puede ver tu dirección de correo electrónico.",
+    "send": "Enviar informe",
+    "invalidReason": "Elige un motivo.",
+    "missingMessage": "Escribe un mensaje.",
+    "invalidEmail": "Escribe una dirección de correo electrónico válida.",
+    "sent": "¡Gracias por avisarnos!",
+    "unavailable": "Esta página ya no está disponible."
+  },
   "Site": {
     "name": "Kids Do Vegas",
     "description": "Actividades para niños en todo el Valle de Las Vegas."

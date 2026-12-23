@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import React from 'react'
 
 import { AtLocation } from '@/components/AtLocation'
+import { ReportProblem } from '@/components/ReportProblem'
 import { FreeTag } from '@/components/FreeTag'
 import { listingLang, TranslationNote } from '@/components/TranslationNote'
 import { getEvent } from '@/data/events'
@@ -77,6 +78,7 @@ export default async function EventPage({ params }: Props) {
         )}
       </dl>
       <AtLocation locations={location ? [location] : []} />
+      <ReportProblem listing={event.id} />
     </article>
   )
 }
