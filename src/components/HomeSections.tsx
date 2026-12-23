@@ -1,5 +1,4 @@
 import Image from 'next/image'
-import { connection } from 'next/server'
 import { getTranslations } from 'next-intl/server'
 
 import { getHomeEvents, type CategorySummary } from '@/data/browse'
@@ -21,23 +20,23 @@ export async function HomeCategories({
 }) {
   const t = await getTranslations('HomePage')
   const browse = await getTranslations('Browse')
-  const { title, all } = directories[path]
+  const title = browse(directories[path].filteredTitle)
   const outings = path === '/things-to-do'
   const band = outings
     ? 'rounded-t-[50%_32px] bg-outings-light md:bg-outings'
     : 'bg-family-light md:bg-family'
   const columns = outings
     ? 'grid-cols-3'
-    : 'grid-cols-2 min-[560px]:grid-cols-4 md:grid-cols-2 min-[1151px]:grid-cols-4'
+    : 'grid-cols-2 wide-phone:grid-cols-4 md:grid-cols-2 min-[1151px]:grid-cols-4'
   return (
     <section className={`py-9 md:py-12 ${band}`}>
       <div className="wrap-site">
         <div className="mb-7 flex items-center justify-between gap-3">
-          <h2>{browse(title)}</h2>
+          <h2>{title}</h2>
           <Link
             className="flex min-h-11 shrink-0 items-center text-sm md:text-body"
             href={path}
-            aria-label={`${t('viewAll')} · ${browse(all)}`}
+            aria-label={`${t('viewAll')} · ${title}`}
           >
             {t('viewAll')} →
           </Link>
@@ -52,7 +51,7 @@ export async function HomeCategories({
                 className={`group flex flex-col items-center gap-2 rounded-card text-center font-display text-base leading-tight font-semibold tracking-display wrap-anywhere no-underline max-md:bg-transparent md:flex-row md:gap-3 md:border-2 md:p-3 md:text-left md:text-lg md:shadow-press md:hover:-translate-y-1 xl:p-4 xl:text-xl ${color}`}
               >
                 <span
-                  className={`grid size-20 shrink-0 place-items-center rounded-full min-[560px]:size-24 md:size-12 xl:size-15 ${color}`}
+                  className={`grid size-20 shrink-0 place-items-center rounded-full wide-phone:size-24 md:size-12 xl:size-15 ${color}`}
                 >
                   <Image
                     src={`/art/${icon}.svg`}
@@ -75,11 +74,10 @@ export async function HomeCategories({
 const badgeColors = ['bg-gold', 'bg-tile-pink', 'bg-tile-green']
 
 export async function ThisWeek({ locale }: { locale: Locale }) {
-  // Recheck the clock on each visit so ended events disappear between cache refreshes.
-  await connection()
   const events = await getHomeEvents(locale, badgeColors.length)
   if (!events.length) return null
   const t = await getTranslations('HomePage')
+  const details = await getTranslations('ListingPage')
   const format = (options: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat(locale, { timeZone: lasVegasTimeZone, ...options })
   const day = format({ day: 'numeric' })
@@ -113,7 +111,9 @@ export async function ThisWeek({ locale }: { locale: Locale }) {
                 </time>
                 <div className="min-w-0 space-y-1 wrap-anywhere">
                   <h3 lang={listingLang(locale, event.translationStatus)}>{event.title}</h3>
-                  <p className="text-base font-meta">{event.locations[0]?.name}</p>
+                  <p className="text-base font-meta">
+                    {event.locations[0]?.name ?? details('valleyWide')}
+                  </p>
                   <p className="text-label">{time.format(start)}</p>
                   <TranslationNote locale={locale} status={event.translationStatus} />
                 </div>

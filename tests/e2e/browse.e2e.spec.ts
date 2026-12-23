@@ -5,6 +5,8 @@ import { referenceAreas, referenceCategories } from '../../src/seed/reference'
 for (const locale of ['en', 'es'] as const) {
   test(`home links to every launch Category and Area in ${locale}`, async ({ page }) => {
     await page.goto(locale === 'en' ? '/' : '/es')
+    const title = locale === 'en' ? 'Things to Do' : 'Qué hacer'
+    await expect(page.getByRole('heading', { name: title, level: 2 })).toBeVisible()
     const prefix = locale === 'en' ? '/categories' : '/es/categorias'
     const links = await page
       .locator('main a')
@@ -38,7 +40,7 @@ test('home category icons fit inside the circles up to the desktop breakpoint', 
   const icons = page.locator('main a[href^="/es/categorias/"] img')
   // The admin tests can add Categories alongside the launch set.
   expect(await icons.count()).toBeGreaterThanOrEqual(referenceCategories.length)
-  for (const width of [320, 390, 768, 820, 821, 1440]) {
+  for (const width of [320, 390, 559, 560, 768, 820, 821, 1440]) {
     await page.setViewportSize({ width, height: 800 })
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       width,

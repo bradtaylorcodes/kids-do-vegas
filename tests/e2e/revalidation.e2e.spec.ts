@@ -45,7 +45,7 @@ const updateField = async (
   collection: CollectionSlug,
   id: number,
   locale: 'en' | 'es',
-  data: Record<string, string | number | null>,
+  data: Record<string, string | number | number[] | null>,
 ) => {
   const response = await page.request.patch(`/api/${collection}/${id}?locale=${locale}`, { data })
   expect(response.ok(), `updating ${collection} ${id}`).toBe(true)
@@ -82,6 +82,29 @@ test('editing a Service’s Spanish refreshes its Spanish page and keeps its Eng
     await updateField(page, 'listings', id, 'es', { description: original })
   }
   await expect(await visit(page, spanishPage)).toContainText(original)
+})
+
+test('removing a Special Event location shows the localized Valley-wide label on home', async ({
+  page,
+}) => {
+  const { id, slug, locations } = await findOne<{ id: number; slug: string; locations: number[] }>(
+    page.request,
+    'listings',
+    'title',
+    'Sensory-Friendly Morning',
+  )
+  const card = page.getByRole('article').filter({ has: page.locator(`a[href$="/${slug}"]`) })
+  await visit(page, '/')
+  await expect(card).toContainText('Discovery Children’s Museum')
+  try {
+    await updateField(page, 'listings', id, 'en', { locations: [] })
+    await visit(page, '/')
+    await expect(card).toContainText('Valley-wide')
+    await visit(page, '/es')
+    await expect(card).toContainText('En todo el valle')
+  } finally {
+    await updateField(page, 'listings', id, 'en', { locations })
+  }
 })
 
 test('renaming a Location refreshes an Event at it', async ({ page }) => {

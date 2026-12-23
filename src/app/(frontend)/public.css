@@ -2,6 +2,7 @@
 @theme {
   --breakpoint-*: initial;
   --breakpoint-xs: 386px;
+  --breakpoint-wide-phone: 560px;
   --breakpoint-sm: 641px;
   --breakpoint-md: 821px;
   --breakpoint-lg: 1001px;

@@ -158,8 +158,7 @@ export type EventSummary = Awaited<ReturnType<typeof getEventsBetween>>[number]
 
 // Cache the day's candidates and remove ended Events at request time. `end` stops the window
 // at an instant, such as midnight a week from today.
-export async function upcomingEvents(locale: Locale, end?: string) {
-  const now = new Date()
+export async function upcomingEvents(locale: Locale, end?: string, now = new Date()) {
   const events = await getEventsBetween(
     locale,
     lasVegasTime(dateInLasVegas(now), '00:00').toISOString(),
@@ -171,14 +170,10 @@ export async function upcomingEvents(locale: Locale, end?: string) {
 // Like the calendar's All week view, only include starts on the seven local dates from today.
 export async function getHomeEvents(locale: Locale, limit: number, now = new Date()) {
   const today = dateInLasVegas(now)
-  const start = lasVegasTime(today, '00:00')
   const end = lasVegasTime(daysAfter(today, 7), '00:00')
-  const candidates = await getEventsBetween(locale, start.toISOString(), end.toISOString())
+  const candidates = await upcomingEvents(locale, end.toISOString(), now)
   const specials = candidates.filter(
-    (event) =>
-      event.eventKind === 'special' &&
-      new Date(event.startsAt) >= start &&
-      new Date(event.endsAt) > now,
+    (event) => event.eventKind === 'special' && dateInLasVegas(event.startsAt) >= today,
   )
 
   // Prefer distinct dates, then fill spare slots without changing chronological order.

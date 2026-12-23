@@ -90,6 +90,32 @@ function Wave() {
   )
 }
 
+export function AreaChips({
+  areas,
+  pins = false,
+  children,
+}: {
+  areas: AreaSummary[]
+  pins?: boolean
+  children?: React.ReactNode
+}) {
+  return (
+    <div className="flex flex-wrap justify-center gap-3">
+      {areas.map((area) => (
+        <Link
+          key={area.slug}
+          className="chip bg-gold"
+          href={{ pathname: '/areas/[slug]', params: { slug: area.slug } }}
+        >
+          {pins && <Pin />}
+          {area.name}
+        </Link>
+      ))}
+      {children}
+    </div>
+  )
+}
+
 export async function AreaLinks({ areas }: { areas: AreaSummary[] }) {
   const t = await getTranslations('Browse')
   return (
@@ -99,18 +125,7 @@ export async function AreaLinks({ areas }: { areas: AreaSummary[] }) {
           <Image src="/art/jackrabbit.svg" width={64} height={69} alt="" className="w-12 sm:w-16" />
           <h2>{t('explore')}</h2>
         </div>
-        <div className="flex flex-wrap justify-center gap-3">
-          {areas.map((area) => (
-            <Link
-              key={area.slug}
-              className="chip bg-gold"
-              href={{ pathname: '/areas/[slug]', params: { slug: area.slug } }}
-            >
-              <Pin />
-              {area.name}
-            </Link>
-          ))}
-        </div>
+        <AreaChips areas={areas} pins />
       </div>
       <Image
         src="/art/area-skyline.webp"

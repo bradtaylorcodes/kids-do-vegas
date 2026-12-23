@@ -1,12 +1,14 @@
 import Image from 'next/image'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { connection } from 'next/server'
 import { hasLocale } from 'next-intl'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import React from 'react'
 
-import { browseUrl } from '@/components/browseUrl'
 import { SearchBox } from '@/components/BrowseControls'
+import { AreaChips } from '@/components/BrowseSections'
+import { browseUrl } from '@/components/browseUrl'
 import { HomeCategories, ThisWeek } from '@/components/HomeSections'
 import { getAreas, getCategories } from '@/data/browse'
 import { Link } from '@/i18n/navigation'
@@ -28,6 +30,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const { locale } = await params
   if (!hasLocale(routing.locales, locale)) notFound()
   setRequestLocale(locale)
+  // Wait for a request before reading the clock or querying a database that CI seeds after build.
+  await connection()
   const [t, areas, categories] = await Promise.all([
     getTranslations('HomePage'),
     getAreas(),
@@ -47,7 +51,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </form>
         </div>
         <div
-          className="relative -z-1 mt-2 h-[76vw] min-[560px]:h-[48vw] bg-[url(/art/red-rock.svg)] bg-[length:100%_100%] md:absolute md:inset-x-0 md:bottom-0 md:h-full md:max-h-[48vw]"
+          className="relative -z-1 mt-2 h-[76vw] wide-phone:h-[48vw] bg-[url(/art/red-rock.svg)] bg-[length:100%_100%] md:absolute md:inset-x-0 md:bottom-0 md:h-full md:max-h-[48vw]"
           aria-hidden="true"
         >
           <svg
@@ -69,21 +73,21 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             alt=""
             width={222}
             height={240}
-            className="absolute bottom-[19%] left-[1%] h-auto w-[32%] min-[560px]:left-[2%] min-[560px]:w-[21%] md:bottom-[16%] md:left-[5%] md:w-[11%]"
+            className="absolute bottom-[19%] left-[1%] h-auto w-[32%] wide-phone:left-[2%] wide-phone:w-[21%] md:bottom-[16%] md:left-[5%] md:w-[11%]"
           />
           <Image
             src="/art/tortoise.svg"
             alt=""
             width={300}
             height={218}
-            className="absolute bottom-[9%] left-[29%] h-auto w-[34%] min-[560px]:left-[22%] min-[560px]:w-[24%] md:bottom-[11%] md:left-[16%] md:w-[11%]"
+            className="absolute bottom-[9%] left-[29%] h-auto w-[34%] wide-phone:left-[22%] wide-phone:w-[24%] md:bottom-[11%] md:left-[16%] md:w-[11%]"
           />
           <Image
             src="/art/roadrunner.svg"
             alt=""
             width={279}
             height={200}
-            className="absolute right-[1%] bottom-[19%] h-auto w-[41%] -scale-x-100 min-[560px]:w-[29%] md:right-[6%] md:bottom-[16%] md:w-[17%]"
+            className="absolute right-[1%] bottom-[19%] h-auto w-[41%] -scale-x-100 wide-phone:w-[29%] md:right-[6%] md:bottom-[16%] md:w-[17%]"
           />
         </div>
       </div>
@@ -91,20 +95,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <HomeCategories path="/things-to-do" categories={categories} />
       <section className="wrap-site py-8 text-center md:py-10">
         <h2 className="mb-5">{browse('explore')}</h2>
-        <div className="flex flex-wrap justify-center gap-3">
-          {areas.map(({ slug, name }) => (
-            <Link
-              key={slug}
-              className="chip bg-gold"
-              href={{ pathname: '/areas/[slug]', params: { slug } }}
-            >
-              {name}
-            </Link>
-          ))}
+        <AreaChips areas={areas}>
           <Link className="chip bg-gold" href="/areas">
             {t('allAreas')} →
           </Link>
-        </div>
+        </AreaChips>
       </section>
       <HomeCategories path="/resources" categories={categories} />
     </>
