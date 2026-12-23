@@ -231,6 +231,7 @@ One Next.js app with Payload CMS v3 inside it (TypeScript, Postgres). See [ADR 0
 - **Hosting**: Vercel (Pro plan), with Neon Postgres. No uploaded files in v1 (Cloudflare R2 if that changes). No Vercel storage products, per [ADR 0001](./adr/0001-nextjs-and-payload.md).
 - **Collectors**: TypeScript Payload jobs. Vercel Cron triggers Payload's job runner on a schedule.
 - **Search**: The current implementation matches in memory. Postgres full-text search remains an option for English and Spanish as the directory grows.
+- **Translation**: Claude Haiku 5.5, chosen over Claude Sonnet 5.5 on 2026-12-22 from a [side-by-side comparison](./research/translation-model-comparison.md) (Haiku is Version A). `TRANSLATION_MODEL` changes it.
 - **Email**: Resend.
 - **Analytics**: PostHog, cookieless, proxied through the site's domain.
 - **Site text**: `next-intl` with English and Spanish message files in the repo.
@@ -301,4 +302,3 @@ Tracked as [GitHub Issues](https://github.com/bradtaylorcodes/kids-do-vegas/issu
 
 - Exact mapping from Communico's age categories to numeric Age Ranges (decided during M3, once real feed data is in hand).
 - Whether to email the Las Vegas–Clark County Library District before launch to tell them about the Collector or ask for official access.
-- Which AI model translates Listings into Spanish.
