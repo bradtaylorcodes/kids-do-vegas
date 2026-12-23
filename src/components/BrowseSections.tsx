@@ -1,7 +1,7 @@
 import Image from 'next/image'
-import { getTranslations } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 
-import type { AreaSummary, CategorySummary } from '@/data/browse'
+import { getCategoryDescriptions, type AreaSummary, type CategorySummary } from '@/data/browse'
 import { Link } from '@/i18n/navigation'
 
 import { CategoryTile } from './CategoryTile'
@@ -40,6 +40,8 @@ export async function CategoryBand({
       inDirectory(c.directories, path) &&
       !categories.some((p) => p.slug === c.parent && inDirectory(p.directories, path)),
   )
+  const intro = await getTranslations('CategoryPage')
+  const descriptions = filters ? [] : await getCategoryDescriptions(await getLocale())
   const Heading = filters ? 'h1' : 'h2'
   return (
     <section className={`relative py-16 ${band}`}>
@@ -65,7 +67,15 @@ export async function CategoryBand({
               aria-current={filters?.category === category.slug ? 'true' : undefined}
               className="rounded-card no-underline hover:shadow-press aria-current:ring-4 aria-current:ring-ink aria-current:ring-offset-2 max-sm:last:odd:col-span-full [&>span]:w-full max-lg:[&>span]:flex-col max-lg:[&>span]:gap-1 max-lg:[&>span]:text-center max-sm:[&>span]:px-1"
             >
-              <CategoryTile {...category} />
+              <CategoryTile
+                {...category}
+                tagline={
+                  filters
+                    ? undefined
+                    : descriptions.find((c) => c.slug === category.slug)?.description ||
+                      intro('intro', { name: category.name })
+                }
+              />
             </Link>
           ))}
         </div>
@@ -95,7 +105,7 @@ function Wave({ top = false }: { top?: boolean }) {
   )
 }
 
-export async function AreaLinks({ areas }: { areas: AreaSummary[] }) {
+export async function AreaLinks({ areas, allLabel }: { areas: AreaSummary[]; allLabel?: string }) {
   const t = await getTranslations('Browse')
   return (
     <section className="pt-8 sm:pt-10">
@@ -115,6 +125,11 @@ export async function AreaLinks({ areas }: { areas: AreaSummary[] }) {
               {area.name}
             </Link>
           ))}
+          {allLabel && (
+            <Link className="chip bg-white" href="/areas">
+              {allLabel} →
+            </Link>
+          )}
         </div>
       </div>
       <Image

@@ -119,6 +119,7 @@ test('renaming an Area refreshes an Event through its Location', async ({ page }
   const { slug } = await findOne(page.request, 'listings', 'title', 'Dinosaur Discovery Day')
   const { id } = await findOne(page.request, 'areas', 'slug', 'downtown-central')
   const eventPage = `/es/eventos/${slug}`
+  await expect(await visit(page, '/es')).toContainText('Downtown/Central')
   const renamed = `Downtown ${Date.now()}`
   await expect(await visit(page, eventPage)).toContainText(
     'Discovery Children’s Museum, Downtown/Central',
@@ -127,6 +128,7 @@ test('renaming an Area refreshes an Event through its Location', async ({ page }
   try {
     await editInAdmin(page, 'areas', id, 'en', 'name', renamed)
 
+    await expect(await visit(page, '/es')).toContainText(renamed)
     await expect(await visit(page, eventPage)).toContainText(
       `Discovery Children’s Museum, ${renamed}`,
     )
@@ -268,6 +270,7 @@ test('the localized Category introduction and metadata refresh together', async 
     'libraries',
   )
   const path = '/categories/libraries'
+  await expect(await visit(page, '/')).toContainText(description)
   await expect(await visit(page, path)).toContainText(description)
   try {
     for (const [value, expected] of [
@@ -277,6 +280,7 @@ test('the localized Category introduction and metadata refresh together', async 
       await updateField(page, 'categories', id, 'en', { description: value })
       await expect(await visit(page, path)).toContainText(expected)
       await expect(page.locator('meta[name=description]')).toHaveAttribute('content', expected)
+      await expect(await visit(page, '/')).toContainText(expected)
     }
   } finally {
     await updateField(page, 'categories', id, 'en', { description })

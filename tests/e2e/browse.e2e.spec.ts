@@ -1,14 +1,21 @@
 import { expect, test } from '@playwright/test'
 
-import { referenceCategories } from '../../src/seed/reference'
+import { referenceAreas, referenceCategories } from '../../src/seed/reference'
 
 for (const locale of ['en', 'es'] as const) {
-  test(`home links to every launch Category in ${locale}`, async ({ page }) => {
+  test(`home links to every launch Category and Area in ${locale}`, async ({ page }) => {
     await page.goto(locale === 'en' ? '/' : '/es')
     const prefix = locale === 'en' ? '/categories' : '/es/categorias'
     const links = await page
       .locator('main a')
       .evaluateAll((anchors) => anchors.map((a) => a.getAttribute('href')))
+    const areas = locale === 'en' ? '/areas' : '/es/areas'
+    expect(links).toContain(areas)
+    for (const { slug } of referenceAreas) {
+      const path = areas + '/' + slug
+      expect(links).toContain(path)
+      expect((await page.request.get(path)).status(), path).toBe(200)
+    }
     for (const { slug, name } of referenceCategories) {
       const path = prefix + '/' + slug
       const shortcut = slug === 'libraries' || slug === 'parks-playgrounds'
@@ -24,12 +31,41 @@ for (const locale of ['en', 'es'] as const) {
   })
 }
 
-test('a homepage search opens matching resources and a working detail link', async ({ page }) => {
+test.describe('home without JavaScript', () => {
+  test.use({ javaScriptEnabled: false })
+  for (const [home, directory] of [
+    ['/', '/things-to-do'],
+    ['/es', '/es/que-hacer'],
+  ]) {
+    test('outing filters and age links from ' + home, async ({ page }) => {
+      await page.goto(home)
+      for (const age of ['baby', 'toddler', 'preschool', 'elementary', 'tween', 'teen']) {
+        await expect(
+          page.locator('main a[href="' + directory + '?age=' + age + '#results"]'),
+        ).toHaveCount(1)
+      }
+      const form = page.getByRole('search')
+      await form.getByRole('searchbox').fill('Cornerstone')
+      await form.locator('[name=age]').selectOption('elementary')
+      await form.locator('[name=area]').selectOption('henderson')
+      await form.getByRole('checkbox').check()
+      await form.getByRole('button').click()
+      await expect(page).toHaveURL(
+        directory + '?q=Cornerstone&age=elementary&area=henderson&free=1#results',
+      )
+      await expect(
+        page.getByRole('article').filter({ hasText: 'Cornerstone' }).first(),
+      ).toBeVisible()
+    })
+  }
+})
+
+test('a homepage search opens Things to Do and a working place link', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('searchbox').fill('Cornerstone')
-  await page.getByRole('button', { name: 'Search', exact: true }).click()
-  await expect(page).toHaveURL(/\/search\?q=Cornerstone$/)
-  await expect(page.getByRole('heading', { name: 'Winter Lights Walk' })).toBeVisible()
+  await page.getByRole('search').getByRole('button').click()
+  await expect(page).toHaveURL('/things-to-do?q=Cornerstone&age=&area=#results')
+  await expect(page.getByRole('heading', { name: 'Things to Do', level: 1 })).toBeVisible()
   await page.getByRole('heading', { name: 'Cornerstone Park' }).click()
   await expect(page).toHaveURL(/\/places\/cornerstone-park$/)
 })
@@ -64,7 +100,7 @@ test('the week shows upcoming events with links and supports free-only filtering
   page,
 }) => {
   await page.goto('/?day=week')
-  await page.getByRole('checkbox', { name: 'Free only' }).check()
+  await page.locator('#events').getByRole('checkbox', { name: 'Free only' }).check()
   await page.getByRole('button', { name: 'Apply filters' }).click()
   await expect(page).toHaveURL(/free=1/)
   const cards = page.getByRole('article')

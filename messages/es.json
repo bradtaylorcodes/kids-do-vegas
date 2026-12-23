@@ -71,7 +71,12 @@
     "contact": "Escribe al equipo editorial a <email>{address}</email> si tienes preguntas o sugerencias. Si encuentras un error, incluye el enlace de la página y cuéntanos qué debemos corregir."
   },
   "HomePage": {
-    "tagline": "Descubre lugares, eventos y recursos para familias en Las Vegas.",
+    "anyAge": "Cualquier edad",
+    "eyebrow": "Valle de Las Vegas · Gratis · Sin anuncios",
+    "tagline": "Descubre lugares, eventos y recursos para familias en todo el valle de Las Vegas.",
+    "find": "Buscar planes",
+    "trust": "Cada recurso indica cuándo lo revisamos por última vez",
+    "allAreas": "Todas las áreas",
     "heading": "Grandes planes para los peques."
   },
   "ResourcesPage": {

@@ -153,21 +153,17 @@ export async function upcomingEvents(locale: Locale, end?: string) {
 }
 
 // A missing Spanish introduction uses the Spanish template, never the English copy.
-export const getCategoryDescription = cachedRead(
-  ['categories'],
-  async (locale: Locale, slug: string) => {
-    const { docs } = await (
-      await payload()
-    ).find({
-      collection: 'categories',
-      locale,
-      fallbackLocale: false,
-      where: { slug: { equals: slug } },
-      depth: 0,
-      limit: 1,
-      select: { description: true },
-      overrideAccess: false,
-    })
-    return docs[0]?.description?.trim() || null
-  },
-)
+export const getCategoryDescriptions = cachedRead(['categories'], async (locale: Locale) => {
+  const { docs } = await (
+    await payload()
+  ).find({
+    collection: 'categories',
+    locale,
+    fallbackLocale: false,
+    pagination: false,
+    depth: 0,
+    select: { slug: true, description: true },
+    overrideAccess: false,
+  })
+  return docs.map(({ slug, description }) => ({ slug, description: description?.trim() }))
+})
