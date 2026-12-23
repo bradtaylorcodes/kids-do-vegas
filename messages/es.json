@@ -108,6 +108,8 @@
     "locations": "Ubicaciones",
     "location": "Ubicación",
     "valleyWide": "En todo el valle",
+    "valley": "Valle de Las Vegas",
+    "summary": "Edades, costo y otros detalles de {title}, para familias de todo el Valle de Las Vegas.",
     "schedule": "Horario",
     "price": "Precio",
     "when": "Cuándo",

@@ -108,6 +108,8 @@
     "locations": "Locations",
     "location": "Location",
     "valleyWide": "Valley-wide",
+    "valley": "Las Vegas Valley",
+    "summary": "Ages, cost and other details for {title}, for families across the Las Vegas Valley.",
     "schedule": "Schedule",
     "price": "Price",
     "when": "When",
