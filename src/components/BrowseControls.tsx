@@ -8,6 +8,7 @@ import {
   browseLink,
   defaultMatch,
   directories,
+  isCategoryPath,
   isDirectory,
   type BrowsePath,
   type Filters,
@@ -78,7 +79,7 @@ export async function BrowseControls({
   filters: Filters
 }) {
   const t = await getTranslations('Browse')
-  const category = typeof path === 'object' ? path : null
+  const categoryPath = isCategoryPath(path) ? path : null
   const action =
     getPathname({ locale: await getLocale(), href: browseLink(path, {}) }) +
     (path === '/' || path === '/events' ? '#events' : '#results')
@@ -127,10 +128,10 @@ export async function BrowseControls({
     <>
       <form key={JSON.stringify(filters)} action={action} method="get" className="space-y-5">
         {path !== '/' && <SearchBox path={path} value={filters.q} />}
-        {category?.tab && <input type="hidden" name="tab" value={category.tab} />}
+        {categoryPath?.tab && <input type="hidden" name="tab" value={categoryPath.tab} />}
         {filters.day && <input type="hidden" name="day" value={filters.day} />}
         <div
-          className={`grid grid-cols-2 items-end gap-3 ${categories ? 'lg:grid-cols-[1.3fr_1fr_1fr_11rem_auto_auto]' : category ? 'lg:grid-cols-[1fr_1fr_11rem_auto_auto]' : 'lg:grid-cols-[1fr_1fr_auto_auto]'}`}
+          className={`grid grid-cols-2 items-end gap-3 ${categories ? 'lg:grid-cols-[1.3fr_1fr_1fr_11rem_auto_auto]' : categoryPath ? 'lg:grid-cols-[1fr_1fr_11rem_auto_auto]' : 'lg:grid-cols-[1fr_1fr_auto_auto]'}`}
         >
           {categories && options('category', nested(categories))}
           {options('area', areas)}
@@ -139,9 +140,9 @@ export async function BrowseControls({
             match={filters.match || defaultMatch(path)}
             directory={!!categories}
           />
-          {(categories || category) && (
+          {(categories || categoryPath) && (
             <label
-              className={`min-w-0 text-label font-heavy ${category ? 'max-lg:col-span-full' : ''}`}
+              className={`min-w-0 text-label font-heavy ${categoryPath ? 'max-lg:col-span-full' : ''}`}
             >
               {t('date')}
               <input

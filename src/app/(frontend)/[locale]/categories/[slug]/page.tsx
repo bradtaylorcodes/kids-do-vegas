@@ -15,18 +15,18 @@ import type { Locale } from '@/i18n/routing'
 
 type Props = { params: Promise<{ locale: Locale; slug: string }>; searchParams: Promise<Query> }
 
-const categoryPage = cache(async (locale: Locale, slug: string, key: string) => {
+const categoryPage = cache(async (locale: Locale, slug: string, queryJson: string) => {
   const categories = await getCategories(locale)
   const category = categories.find((c) => c.slug === slug)
   if (!category) notFound()
-  const query: Query = JSON.parse(key)
+  const query: Query = JSON.parse(queryJson)
   const [t, intro, results] = await Promise.all([
     getTranslations({ locale, namespace: 'CategoryPage' }),
     getCategoryDescription(locale, slug),
     searchCategory(locale, slug, readFilters({ ...query, category: undefined, day: undefined })),
   ])
   const selected = results.groups.find((g) => g.tab === query.tab)
-  const listingPage = selected && paginate(selected.items, Number(query.page), directoryPageSize)
+  const listingPage = selected && paginate(selected.listings, Number(query.page), directoryPageSize)
   const description = intro || t('intro', { name: category.name })
   const path = { slug, tab: selected?.tab }
   return { category, categories, description, selected, listingPage, path, t, ...results }
@@ -80,7 +80,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   const { icon, color } = categoryArt(slug)
   const tabs = [
     { tab: undefined, count: total },
-    ...groups.map((g) => ({ tab: g.tab, count: g.items.length })),
+    ...groups.map((g) => ({ tab: g.tab, count: g.listings.length })),
   ]
   return (
     <>
@@ -152,18 +152,18 @@ export default async function CategoryPage({ params, searchParams }: Props) {
             </section>
           ) : (
             groups
-              .filter((g) => g.items.length)
-              .map(({ tab, preview, items }) => (
+              .filter((g) => g.listings.length)
+              .map(({ tab, preview, listings }) => (
                 <section key={tab}>
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <h2>
-                      {t(tab === 'events' ? 'upcoming' : tab)} · {items.length}
+                      {t(tab === 'events' ? 'upcoming' : tab)} · {listings.length}
                     </h2>
-                    {items.length > preview.length && (
+                    {listings.length > preview.length && (
                       <Link href={browseLink({ slug, tab }, filters)}>{t(`more.${tab}`)} →</Link>
                     )}
                   </div>
-                  <ListingGrid path={path} filters={filters} listings={preview} />
+                  <ListingGrid preview path={path} filters={filters} listings={preview} />
                 </section>
               ))
           )}

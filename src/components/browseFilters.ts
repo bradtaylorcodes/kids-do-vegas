@@ -67,6 +67,10 @@ function onDate(listing: Listing, date: string) {
 
 type Listing = DirectoryListing | EventSummary
 
+export function inCategory(listing: Listing, slug: string) {
+  return listing.categories.some((c) => c.slug === slug || c.parent === slug)
+}
+
 export function matches(listing: Listing, filters: Filters, path: BrowsePath = '/search') {
   const { area, free, age, q, date } = filters
   // Daily hours are only shown, never matched: they can't promise a place is open.
@@ -74,11 +78,7 @@ export function matches(listing: Listing, filters: Filters, path: BrowsePath = '
   // An Amenity out of season on the date doesn't count, but the Listing still can.
   const amenities = listing.amenities.filter((a) => !date || inSeason(a.season, date))
   if (filters.amenity.some((slug) => !amenities.some((a) => a.slug === slug))) return false
-  if (
-    filters.category &&
-    !listing.categories.some((c) => c.slug === filters.category || c.parent === filters.category)
-  )
-    return false
+  if (filters.category && !inCategory(listing, filters.category)) return false
   if (q) {
     let text = normalize(
       [
@@ -151,11 +151,14 @@ export const directories = {
 export type Directory = keyof typeof directories
 export const directoryPaths = Object.keys(directories) as Directory[]
 export const isDirectory = (path: BrowsePath): path is Directory =>
-  typeof path === 'string' && path in directories
+  !isCategoryPath(path) && path in directories
 export const categoryTabs = ['places', 'services', 'events'] as const
 export type CategoryTab = (typeof categoryTabs)[number]
-export type BrowsePath =
-  { slug: string; tab?: CategoryTab } | Directory | '/' | '/events' | '/search'
+type CategoryPath = { slug: string; tab?: CategoryTab }
+export type BrowsePath = CategoryPath | Directory | '/' | '/events' | '/search'
+export function isCategoryPath(path: BrowsePath): path is CategoryPath {
+  return typeof path === 'object'
+}
 
 /**
  * A link to a filtered view. It leaves out `match` when it changes nothing, so the default
@@ -168,7 +171,7 @@ export function browseLink(pathname: BrowsePath, filters: Partial<Filters>, page
   const query = Object.fromEntries(
     Object.entries(matters ? { ...rest, match } : rest).filter(([, value]) => value?.length),
   )
-  if (typeof pathname === 'object') {
+  if (isCategoryPath(pathname)) {
     const { slug, tab } = pathname
     return {
       pathname: '/categories/[slug]' as const,

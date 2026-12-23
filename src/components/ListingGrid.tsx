@@ -82,15 +82,16 @@ export async function ListingGrid({
   page = 1,
   pages = 1,
   path,
+  preview = false,
 }: {
   listings: Listing[]
   filters: Filters
   page?: number
   pages?: number
   path: BrowsePath
+  preview?: boolean
 }) {
   const locale = await getLocale()
-  const preview = typeof path === 'object' && !path.tab
   const t = await getTranslations('Browse')
   const details = await getTranslations('ListingPage')
   const time = new Intl.DateTimeFormat(locale, { timeZone: lasVegasTimeZone, timeStyle: 'short' })

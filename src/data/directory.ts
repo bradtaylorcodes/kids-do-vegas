@@ -1,5 +1,6 @@
 import {
   categoryTabs,
+  inCategory,
   inDirectory,
   matches,
   paginate,
@@ -23,14 +24,14 @@ export const directoryPageSize = 24
  * limit, roughly a few thousand Listings.
  */
 export async function searchDirectory(locale: Locale, path: Directory, filters: Filters, page = 1) {
-  const [resources, events, categories] = await Promise.all([
+  const [placesAndServices, events, categories] = await Promise.all([
     getDirectoryListings(locale),
     upcomingEvents(locale),
     getCategories(locale),
   ])
   const amenities = amenityChoices(categories, path, filters.category, locale)
   const active = relevantFilters(filters, amenities)
-  const matching = [...resources, ...events]
+  const matching = [...placesAndServices, ...events]
     .filter((listing) => inDirectory(listing.directories, path) && matches(listing, active, path))
     .sort((a, b) => a.title.localeCompare(b.title, locale) || a.slug.localeCompare(b.slug))
   return {
@@ -73,34 +74,34 @@ function relevantFilters(filters: Filters, choices: CategorySummary['amenities']
 /** Category destinations span both Directories. Count each Listing once, even when
  * both a parent and child match. Keep empty tabs only if filters emptied them. */
 export async function searchCategory(locale: Locale, slug: string, filters: Filters) {
-  const [categories, resources, events] = await Promise.all([
+  const [categories, placesAndServices, events] = await Promise.all([
     getCategories(locale),
     getDirectoryListings(locale),
     upcomingEvents(locale),
   ])
   const amenities = amenityChoices(categories, null, slug, locale)
   const active = relevantFilters(filters, amenities)
-  const members = [...resources, ...events].filter((item) =>
-    item.categories.some((c) => c.slug === slug || c.parent === slug),
+  const categoryListings = [...placesAndServices, ...events].filter((listing) =>
+    inCategory(listing, slug),
   )
   const groups = categoryTabs
     .map((tab) => {
-      const all = members.filter((item) => tab === item.kind + 's')
-      const items = all.filter((item) => matches(item, active))
-      // The cached reads are alphabetical for resources and chronological for Events.
+      const all = categoryListings.filter((listing) => tab === listing.kind + 's')
+      const listings = all.filter((listing) => matches(listing, active))
+      // The cached reads are alphabetical for Places and Services and chronological for Events.
       const preview =
         tab === 'events'
-          ? items.slice(0, 3)
-          : [...items]
+          ? listings.slice(0, 3)
+          : [...listings]
               .sort((a, b) => (b.lastVerified ?? '').localeCompare(a.lastVerified ?? ''))
               .slice(0, 3)
-      return { tab, items, preview, available: all.length > 0 }
+      return { tab, listings, preview, available: all.length > 0 }
     })
     .filter((group) => group.available)
   return {
     groups,
     amenities,
     filters: active,
-    total: groups.reduce((sum, g) => sum + g.items.length, 0),
+    total: groups.reduce((sum, g) => sum + g.listings.length, 0),
   }
 }

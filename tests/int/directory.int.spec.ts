@@ -322,7 +322,7 @@ it('groups Category matches across Directories, counting parent and child matche
     ['Soon', 'Later'],
   ])
   const child = await searchCategory('en', 'playgrounds', readFilters({ amenity: 'splash-pad' }))
-  expect(child.groups.map((g) => g.items.length)).toEqual([0, 0])
+  expect(child.groups.map((g) => g.listings.length)).toEqual([0, 0])
   expect(child.amenities.map((a) => a.slug)).toEqual(['splash-pad'])
 })
 
@@ -339,5 +339,5 @@ it('previews three verified Places ahead of unverified ones without changing tab
   for (const title of ['D', 'C', 'B']) await listing({ title })
   const { groups } = await searchCategory('en', 'parks', readFilters({}))
   expect(groups[0].preview.map((l) => l.title)).toEqual(['B', 'C', 'D'])
-  expect(groups[0].items.map((l) => l.title)).toEqual(['A', 'B', 'C', 'D'])
+  expect(groups[0].listings.map((l) => l.title)).toEqual(['A', 'B', 'C', 'D'])
 })
