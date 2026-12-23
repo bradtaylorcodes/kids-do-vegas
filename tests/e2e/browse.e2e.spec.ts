@@ -1,5 +1,29 @@
 import { expect, test } from '@playwright/test'
 
+import { referenceCategories } from '../../src/seed/reference'
+
+for (const locale of ['en', 'es'] as const) {
+  test(`home links to every launch Category in ${locale}`, async ({ page }) => {
+    await page.goto(locale === 'en' ? '/' : '/es')
+    const prefix = locale === 'en' ? '/categories' : '/es/categorias'
+    const links = await page
+      .locator('main a')
+      .evaluateAll((anchors) => anchors.map((a) => a.getAttribute('href')))
+    for (const { slug, name } of referenceCategories) {
+      const path = prefix + '/' + slug
+      const shortcut = slug === 'libraries' || slug === 'parks-playgrounds'
+      expect(
+        links.filter((href) => href === path),
+        path,
+      ).toHaveLength(shortcut ? 2 : 1)
+      const response = await page.goto(path + '?free=1')
+      expect(response?.status(), path).toBe(200)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(name[locale])
+      await expect(page.locator('input[name=free]')).toBeChecked()
+    }
+  })
+}
+
 test('a homepage search opens matching resources and a working detail link', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('searchbox').fill('Cornerstone')
