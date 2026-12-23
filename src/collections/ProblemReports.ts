@@ -24,9 +24,7 @@ export const cascadeProblemReportLinks: PostgresSchemaHook = ({ adapter, schema 
 }
 
 /**
- * A visitor's report that a Listing is wrong or closed. M1 adds only the Editor's inbox;
- * the public form and the email to the Editor come in M2. Only the Editor can see reports,
- * since they can hold the visitor's email.
+ * Only Editors can see reports, since they can hold the visitor's email.
  */
 export const ProblemReports: CollectionConfig = {
   slug: 'problem-reports',

@@ -146,9 +146,10 @@ describe('getListingDetail', () => {
 
 describe('getEvent', () => {
   it('returns a published Event with its Location, Area and Organization', async () => {
-    await event()
+    const doc = await event()
 
     expect(await getEvent('baby-storytime-2026-12-03', 'en')).toEqual({
+      id: doc.id,
       title: 'Baby Storytime',
       description: 'Songs and stories for babies.',
       free: true,
