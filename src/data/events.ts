@@ -12,6 +12,7 @@ import {
 
 /** What an Event page shows. Text fields are in the page's language, or English if missing. */
 export interface EventView {
+  id: number
   title: string
   description: string | null
   free: boolean
@@ -46,6 +47,7 @@ export const getEvent = cachedRead(
     if (!event) return null
 
     return {
+      id: event.id,
       title: event.title,
       description: event.description ?? null,
       free: event.costTier === 'free',

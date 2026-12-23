@@ -13,6 +13,7 @@ import { categoryArt } from './categoryLook'
 import { EventCard } from './EventCard'
 import { FreeTag } from './FreeTag'
 import { RecommendedAges } from './RecommendedAges'
+import { ReportProblem } from './ReportProblem'
 import { listingLang, TranslationNote } from './TranslationNote'
 
 export type DetailProps = { params: Promise<{ locale: Locale; slug: string }> }
@@ -267,6 +268,7 @@ export async function DetailPage({ params, kind }: DetailProps & { kind: DetailK
           )}
         </footer>
       )}
+      <ReportProblem listing={listing.id} />
     </article>
   )
 }
