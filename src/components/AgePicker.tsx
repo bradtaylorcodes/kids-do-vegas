@@ -17,6 +17,18 @@ export function AgePicker({
   const t = useTranslations('Browse')
   const [selected, setSelected] = useState(initial)
   const picker = useRef<HTMLDetailsElement>(null)
+  const menu = useRef<HTMLDivElement>(null)
+
+  function positionMenu() {
+    if (!picker.current || !menu.current) return
+    const { top, bottom } = picker.current.getBoundingClientRect()
+    const below = window.innerHeight - bottom
+    // Reserve space for the matching options that appear after a second selection.
+    const above = below < 440 && top > below
+    menu.current.style.bottom = above ? '100%' : ''
+    menu.current.style.top = above ? 'auto' : ''
+    menu.current.style.maxHeight = `${Math.max(0, (above ? top : below) - 16)}px`
+  }
 
   useEffect(() => {
     const closeOutside = (event: Event) => {
@@ -24,9 +36,10 @@ export function AgePicker({
       if (panel?.open && event.target instanceof Node && !panel.contains(event.target))
         panel.open = false
     }
-    // Closing on pointer down would move the Apply button before the tap completes.
+    window.addEventListener('resize', positionMenu)
     document.addEventListener('click', closeOutside)
     return () => {
+      window.removeEventListener('resize', positionMenu)
       document.removeEventListener('click', closeOutside)
     }
   }, [])
@@ -34,7 +47,7 @@ export function AgePicker({
   function close() {
     if (!picker.current) return
     picker.current.open = false
-    picker.current.querySelector('summary')?.focus()
+    picker.current.querySelector('summary')?.focus({ preventScroll: true })
   }
 
   const checkbox = (age: AgeGroup) => (
@@ -54,21 +67,16 @@ export function AgePicker({
   return (
     <details
       ref={picker}
-      className="relative min-w-0 max-lg:open:col-span-full"
+      className="relative min-w-0"
       onBlur={(event) => {
-        // Only the floating panel covers other controls as focus leaves it.
-        if (
-          event.relatedTarget &&
-          !event.currentTarget.contains(event.relatedTarget) &&
-          window.matchMedia('(min-width: 1001px)').matches
-        )
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget))
           event.currentTarget.open = false
       }}
       onKeyDown={(event) => {
         if (event.key === 'Escape') close()
       }}
     >
-      <summary className="age-trigger list-none text-label">
+      <summary className="age-trigger list-none text-label" onClick={positionMenu}>
         {t('age')}
         <span className="filter-field filter-dropdown flex items-center">
           <span className="truncate">
@@ -81,7 +89,8 @@ export function AgePicker({
         </span>
       </summary>
       <div
-        className={`mt-2 space-y-3 rounded-field border-2 border-ink bg-white p-3 shadow-menu sm:p-4 lg:absolute lg:top-full lg:z-10 lg:w-[25rem] ${directory ? 'lg:right-0' : 'lg:left-0'}`}
+        ref={menu}
+        className={`absolute top-full z-10 my-2 max-h-[90dvh] w-[min(25rem,calc(200%+0.75rem))] space-y-3 overflow-y-auto overscroll-contain rounded-field border-2 border-ink bg-white p-3 shadow-menu sm:p-4 lg:w-[25rem] ${directory ? 'max-lg:left-0 lg:right-0' : 'max-lg:right-0 lg:left-0'}`}
       >
         <fieldset className="grid grid-cols-2 gap-1.5">
           <legend className="mb-2 text-label font-heavy">{t('ageGroups')}</legend>
@@ -122,7 +131,7 @@ export function AgePicker({
             disabled={!selected.length}
             onClick={() => {
               setSelected([])
-              picker.current?.querySelector('summary')?.focus()
+              picker.current?.querySelector('summary')?.focus({ preventScroll: true })
             }}
           >
             {t('clearAges')}

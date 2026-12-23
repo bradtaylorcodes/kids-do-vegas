@@ -73,6 +73,7 @@ test('on a phone the age labels toggle without losing the open choices', async (
   await page.getByText('Toddler', { exact: true }).click()
   await expect(page.locator('summary.age-trigger')).toContainText('Toddler')
   await page.getByText('Teen', { exact: true }).click()
+  await page.getByRole('button', { name: 'Done' }).click()
   await page.getByRole('button', { name: 'Apply filters' }).click()
   await expect(page).toHaveURL(/age=toddler&age=teen/)
 })
@@ -271,4 +272,41 @@ test('age choices can be reviewed, cleared and dismissed without submitting', as
   await page.keyboard.press('Escape')
   await expect(age).toBeFocused()
   await expect(page).toHaveURL(/libraries$/)
+})
+
+test('the floating age menu stays inside narrow screens without moving the form or results', async ({
+  page,
+}) => {
+  for (const [width, path] of [
+    [320, '/es/categorias/libraries'],
+    [375, '/things-to-do'],
+    [768, '/resources'],
+  ] as const) {
+    await page.setViewportSize({ width, height: 720 })
+    await page.goto(path)
+    await page.evaluate(() => document.fonts.ready)
+    const trigger = page.locator('summary.age-trigger')
+    const menu = page.locator('summary.age-trigger + div')
+    await trigger.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+    const layout = () =>
+      page
+        .locator('summary.age-trigger, main form button:not([type])')
+        .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top))
+    const before = await layout()
+    const first = page.getByRole('article').first()
+    const result = await first.boundingBox()
+    await trigger.click()
+    await expect(menu).toBeVisible()
+    await page.locator('input[value=baby]').check()
+    await page.locator('input[value=teen]').check()
+    expect(await layout()).toEqual(before)
+    expect(await first.boundingBox()).toEqual(result)
+    const bounds = await menu.boundingBox()
+    expect(bounds!.x).toBeGreaterThanOrEqual(0)
+    expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width)
+    expect(bounds!.y).toBeGreaterThanOrEqual(0)
+    expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(720)
+    await page.mouse.click(2, 350)
+    await expect(menu).toBeHidden()
+  }
 })
