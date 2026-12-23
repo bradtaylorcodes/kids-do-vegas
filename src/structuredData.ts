@@ -56,7 +56,6 @@ export function listingData(
         url: organization.website || undefined,
       }
     : undefined
-  const contact = { telephone: listing.phone || undefined, url: listing.website || url }
   const place = listing.kind === 'place'
   const locations = listing.locations.map((location) => ({
     '@type': 'LocalBusiness',
@@ -64,7 +63,9 @@ export function listingData(
     // A Service's Location has its own name, such as the library branch it's offered at.
     name: place ? title : location.name,
     address: location.address,
-    ...contact,
+    // A Service's phone and website may not be its Location's, so only a Place lists them.
+    telephone: place ? listing.phone || undefined : undefined,
+    url: place ? listing.website || url : undefined,
     description: listing.hours || listing.schedule || description,
     // A Service may use someone else's building, so only a Place belongs to the Organization.
     parentOrganization: place ? provider : undefined,

@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   return {
     title: [event.title, where, start].filter(Boolean).join(' · '),
-    description: [[when, where].filter(Boolean).join(' · '), event.description?.trim()]
+    description: [[event.title, when, where].filter(Boolean).join(' · '), event.description?.trim()]
       .filter(Boolean)
       .join('. '),
     alternates: localeAlternates(locale as Locale, {

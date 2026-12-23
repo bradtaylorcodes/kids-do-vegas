@@ -1,6 +1,9 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 
+import { localEditor } from '../../src/seed/localEditor'
 import { referenceAreas, referenceCategories } from '../../src/seed/reference'
+import { login } from '../helpers/login'
+import { findOne } from '../helpers/records'
 
 type Node = { '@type': string; [property: string]: unknown }
 
@@ -19,6 +22,34 @@ const breadcrumbs = (nodes: Node[]) => {
   const items = list?.itemListElement as { position: number; name: string; item: string }[]
   expect(items.map(({ position }) => position)).toEqual(items.map((_, i) => i + 1))
   return items.map(({ name, item }) => [name, new URL(item).pathname])
+}
+
+/** A page's title and meta description. */
+const metadata = async (request: APIRequestContext, path: string) => {
+  const html = await (await request.get(path)).text()
+  return {
+    title: html.match(/<title>(.*?)<\/title>/)?.[1]?.trim() ?? '',
+    description: html.match(/<meta name="description" content="(.*?)"/)?.[1]?.trim() ?? '',
+  }
+}
+
+/** Fails if any of these pages lacks a title or description, or repeats another's. */
+const expectUniqueMetadata = async (request: APIRequestContext, paths: string[]) => {
+  const seen = { title: new Map<string, string>(), description: new Map<string, string>() }
+  // A few at a time: this can visit every page.
+  for (let i = 0; i < paths.length; i += 6) {
+    await Promise.all(
+      paths.slice(i, i + 6).map(async (path) => {
+        const found = await metadata(request, path)
+        for (const field of ['title', 'description'] as const) {
+          const value = found[field]
+          expect(value, `${field} of ${path}`).not.toBe('')
+          expect(seen[field].get(value), `${path} repeats this ${field}: ${value}`).toBe(undefined)
+          seen[field].set(value, path)
+        }
+      }),
+    )
+  }
 }
 
 const sitemapUrls = async (request: APIRequestContext) => {
@@ -92,6 +123,10 @@ test('a Service is offered at each of its Locations', async ({ page }) => {
   ])
   const [several, ...locations] = nodes.slice(0, 3)
   expect(several).not.toHaveProperty('areaServed')
+  const ids = locations.map((location) => location['@id'])
+  expect(new Set(ids).size).toBe(2)
+  for (const id of ids)
+    expect(id).toMatch(/^https?:\/\/[^/]+\/services\/library-cards-and-homework-help#location-\d+$/)
   expect(several.availableChannel).toEqual(
     locations.map((location) => ({
       '@type': 'ServiceChannel',
@@ -99,6 +134,11 @@ test('a Service is offered at each of its Locations', async ({ page }) => {
     })),
   )
   expect(locations.map(({ name }) => name)).toEqual(['Clark County Library', 'Summerlin Library'])
+  // The Service has a phone and website, but they aren't the branches' own.
+  for (const location of locations) {
+    expect(location).not.toHaveProperty('telephone')
+    expect(location).not.toHaveProperty('url')
+  }
 })
 
 test('a Valley-wide Service serves the Las Vegas Valley', async ({ page }) => {
@@ -219,26 +259,94 @@ for (const [language, prefix, isSpanish, pages] of [
       ...slugs.map((slug) => prefix + slug),
     ]
 
-    const seen = { title: new Map<string, string>(), description: new Map<string, string>() }
-    // A few at a time: this visits every page.
-    for (let i = 0; i < paths.length; i += 6) {
-      await Promise.all(
-        paths.slice(i, i + 6).map(async (path) => {
-          const html = await (await request.get(path)).text()
-          const found = {
-            title: html.match(/<title>(.*?)<\/title>/)?.[1],
-            description: html.match(/<meta name="description" content="(.*?)"/)?.[1],
-          }
-          for (const field of ['title', 'description'] as const) {
-            const value = found[field]?.trim() ?? ''
-            expect(value, `${field} of ${path}`).not.toBe('')
-            expect(seen[field].get(value), `${path} repeats this ${field}: ${value}`).toBe(
-              undefined,
-            )
-            seen[field].set(value, path)
-          }
-        }),
-      )
-    }
+    await expectUniqueMetadata(request, paths)
   })
 }
+
+/** Publishes Listings through the API as the Editor, and deletes them after the check. */
+const withListings = async (
+  page: Page,
+  listings: Record<string, unknown>[],
+  check: (slugs: string[]) => Promise<void>,
+) => {
+  const ids: number[] = []
+  const slugs: string[] = []
+  try {
+    for (const data of listings) {
+      const created = await page.request.post('/api/listings?locale=en', {
+        data: {
+          ageRange: { min: 0, max: 227 },
+          costTier: 'free',
+          source: { kind: 'hand-entered' },
+          _status: 'published',
+          ...data,
+        },
+      })
+      expect(created.status(), await created.text()).toBe(201)
+      const { doc } = await created.json()
+      ids.push(doc.id)
+      slugs.push(doc.slug)
+    }
+    await check(slugs)
+  } finally {
+    for (const id of ids) await page.request.delete(`/api/listings/${id}`)
+  }
+}
+
+test('later pages have their own title and description', async ({ page }) => {
+  await login(page, localEditor)
+  await expect(page).toHaveURL(/\/admin$/)
+  const [outing, family, location] = await Promise.all([
+    findOne(page.request, 'categories', 'slug', 'libraries'),
+    findOne(page.request, 'categories', 'slug', 'family-assistance'),
+    findOne(page.request, 'locations', 'name', 'Green Valley Library'),
+  ])
+  // One more than a page holds, in both Directories, one Area and one Category.
+  const listings = Array.from({ length: 25 }, (_, i) => ({
+    kind: 'service',
+    title: `Paging Test ${i + 1}`,
+    categories: [outing.id, family.id],
+    locations: [location.id],
+  }))
+  await withListings(page, listings, async () => {
+    for (const [paths, second] of [
+      [['/things-to-do', '/resources', '/areas/henderson', '/categories/libraries'], 'Page 2'],
+      [
+        ['/es/que-hacer', '/es/recursos', '/es/areas/henderson', '/es/categorias/libraries'],
+        'Página 2',
+      ],
+    ] as const) {
+      const later = paths.map((path) =>
+        path.endsWith('/libraries') ? `${path}?tab=services&page=2` : `${path}?page=2`,
+      )
+      for (const path of later) {
+        const { title, description } = await metadata(page.request, path)
+        expect(title, path).toContain(second)
+        expect(description, path).toContain(second)
+      }
+      await expectUniqueMetadata(page.request, [...paths, `${paths[3]}?tab=services`, ...later])
+    }
+  })
+})
+
+test('Events at the same time without descriptions have their own metadata', async ({ page }) => {
+  await login(page, localEditor)
+  await expect(page).toHaveURL(/\/admin$/)
+  const category = await findOne(page.request, 'categories', 'slug', 'libraries')
+  const events = ['Metadata Test One', 'Metadata Test Two'].map((title) => ({
+    kind: 'event',
+    title,
+    categories: [category.id],
+    startsAt: '2027-06-01T17:00:00.000Z',
+    startsAt_tz: 'America/Los_Angeles',
+    endsAt: '2027-06-01T18:00:00.000Z',
+    endsAt_tz: 'America/Los_Angeles',
+  }))
+  await withListings(page, events, async (slugs) => {
+    for (const prefix of ['/events/', '/es/eventos/'])
+      await expectUniqueMetadata(
+        page.request,
+        slugs.map((slug) => prefix + slug),
+      )
+  })
+})
