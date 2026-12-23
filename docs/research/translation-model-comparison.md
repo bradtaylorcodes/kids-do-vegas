@@ -210,6 +210,6 @@ Para todo el sitio, ¿elegiría la versión A o la versión B, o no hay mucha di
 - Version A: `claude-haiku-5-5`
 - Version B: `claude-sonnet-5-5`
 
-Generated 2026-12-22 by `pnpm compare:translations`. Every translation is shown exactly as the model returned it, from one request per item.
+Generated 2026-12-22 by a [one-off script](https://github.com/bradtaylorcodes/kids-do-vegas/blob/36409a11f7a99dd8552faaf6f02903d91fe887aa/src/scripts/compareTranslations.ts), not kept in the repo. Every translation is shown exactly as the model returned it, from one request per item.
 
 </details>

@@ -22,7 +22,6 @@ Sign in to the admin as `editor@kidsdovegas.test` / `local-editor-password` (loc
 | `pnpm seed` | Drop the local database, rebuild the schema, and load the reference seed, the sample data (`src/seed/sample.ts`, `src/seed/sampleProblemReports.ts`) and the local Editor. |
 | `pnpm seed:reference` | Create any missing launch Areas and Categories (`src/seed/reference.ts`). Matches by slug and never changes existing records, so it's safe to re-run. Runs on every deploy. |
 | `pnpm create-editor` | Create the Editor in an empty database, e.g. production before launch. Needs `EDITOR_EMAIL` and `EDITOR_PASSWORD`. Refuses if a user exists. |
-| `pnpm compare:translations` | Translate sample text with Claude Haiku 5.5 and Claude Sonnet 5.5 and write [a side-by-side comparison](docs/research/translation-model-comparison.md) for a Spanish reader (#61). Run by hand, never in CI: needs `ANTHROPIC_API_KEY` and calls the paid API. |
 | `pnpm test` | Vitest integration tests against a real Postgres database (`kidsdovegas_test`, created automatically). |
 | `pnpm test:e2e` | Playwright end-to-end tests. Runs `pnpm seed` first, then uses your running `pnpm dev` or starts one. |
 | `pnpm verify` | Typecheck, lint, format check, `pnpm test` and `pnpm test:e2e`. |
