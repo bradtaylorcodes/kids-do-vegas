@@ -1,0 +1,62 @@
+{
+  "candidate": "Gardens Park (Summerlin)",
+  "kind": "place",
+  "categories": ["parks-playgrounds"],
+  "area": "summerlin",
+  "website": "https://parkslocator.clarkcountynv.gov/Search/ParkDetail?parkId=63",
+  "description": "Younger kids have a colorful playground, and the rest of the family can play basketball, tennis, volleyball, bocce, horseshoes or roller hockey. Picnic tables, restrooms and a walking path round it out.",
+  "sources": {
+    "locator": {
+      "url": "https://parkslocator.clarkcountynv.gov/Search/ParkDetail?parkId=63",
+      "page": "gardens-summerlin.txt",
+      "readOn": "2026-12-27",
+      "savedBy": "agent"
+    }
+  },
+  "facts": [
+    {
+      "field": "title",
+      "value": "Gardens Park",
+      "source": "locator",
+      "quote": "Gardens Park"
+    },
+    {
+      "field": "address",
+      "value": "10401 Garden Park Dr, Las Vegas, NV 89135",
+      "source": "locator",
+      "quote": "10401 Garden Park Drive Las Vegas, NV 89135"
+    },
+    {
+      "field": "amenity",
+      "value": "Playground",
+      "source": "locator",
+      "quote": "safe playground for younger children"
+    },
+    {
+      "field": "amenity",
+      "value": "Sports courts",
+      "source": "locator",
+      "quote": "a well-maintained basketball court"
+    },
+    {
+      "field": "amenity",
+      "value": "Picnic area",
+      "source": "locator",
+      "quote": "multiple picnic facilities with benches and tables"
+    },
+    {
+      "field": "amenity",
+      "value": "Walking trail",
+      "source": "locator",
+      "quote": "a walking path"
+    },
+    {
+      "field": "amenity",
+      "value": "Restrooms",
+      "source": "locator",
+      "quote": "practical amenities such as restrooms"
+    }
+  ],
+  "suggestions": {},
+  "conflicts": []
+}

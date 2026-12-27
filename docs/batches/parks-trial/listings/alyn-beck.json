@@ -1,0 +1,80 @@
+{
+  "candidate": "Alyn Beck Memorial Park",
+  "kind": "place",
+  "categories": ["parks-playgrounds"],
+  "area": "northwest",
+  "website": "https://www.lasvegasnevada.gov/Residents/Parks-Facilities/Alyn-Beck-Park",
+  "description": "Little ones have a shaded tot playground and summer water play, and older kids have a basketball court and two lighted sports fields. The park is named for a Las Vegas police officer killed in the line of duty in 2014.",
+  "sources": {
+    "city": {
+      "url": "https://www.lasvegasnevada.gov/Residents/Parks-Facilities/Alyn-Beck-Park",
+      "page": "alyn-beck.txt",
+      "readOn": "2026-12-27",
+      "savedBy": "agent"
+    },
+    "list": {
+      "url": "https://www.lasvegasnevada.gov/Residents/Parks-Facilities",
+      "page": "las-vegas-parks.txt",
+      "readOn": "2026-12-27",
+      "savedBy": "agent"
+    }
+  },
+  "facts": [
+    {
+      "field": "title",
+      "value": "Alyn Beck Memorial Park",
+      "source": "city",
+      "quote": "Alyn Beck Memorial Park"
+    },
+    {
+      "field": "address",
+      "value": "9220 Brent Lane, Las Vegas, NV 89166",
+      "source": "city",
+      "quote": "9220 Brent Lane, 89166"
+    },
+    {
+      "field": "hours",
+      "value": "7 a.m. to 11 p.m.",
+      "source": "city",
+      "quote": "7 a.m. to 11 p.m."
+    },
+    {
+      "field": "amenity",
+      "value": "Playground",
+      "source": "city",
+      "quote": "Shaded tot playground with benches"
+    },
+    {
+      "field": "amenity",
+      "value": "Shaded play area",
+      "source": "city",
+      "quote": "Shaded tot playground with benches"
+    },
+    {
+      "field": "amenity",
+      "value": "Sports fields",
+      "source": "city",
+      "quote": "2 LED-lit natural turf sports fields sized for soccer and lacrosse"
+    },
+    {
+      "field": "amenity",
+      "value": "Sports courts",
+      "source": "city",
+      "quote": "Basketball court"
+    },
+    {
+      "field": "amenity",
+      "value": "Splash pad",
+      "season": {
+        "startMonth": 5,
+        "startDay": 1,
+        "endMonth": 9,
+        "endDay": 30
+      },
+      "source": "list",
+      "quote": "Water play features open for the summer by May 1 and close for the winter Sept. 30."
+    }
+  ],
+  "suggestions": {},
+  "conflicts": []
+}

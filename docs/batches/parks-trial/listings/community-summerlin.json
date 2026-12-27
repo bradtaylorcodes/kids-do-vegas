@@ -1,0 +1,62 @@
+{
+  "candidate": "Community Park (Summerlin)",
+  "kind": "place",
+  "categories": ["parks-playgrounds"],
+  "area": "summerlin",
+  "website": "https://parkslocator.clarkcountynv.gov/Search/ParkDetail?parkId=61",
+  "description": "A family park with a playground, a soccer field, picnic facilities and a walking path. It also has a community center and restrooms.",
+  "sources": {
+    "locator": {
+      "url": "https://parkslocator.clarkcountynv.gov/Search/ParkDetail?parkId=61",
+      "page": "community-summerlin.txt",
+      "readOn": "2026-12-27",
+      "savedBy": "agent"
+    }
+  },
+  "facts": [
+    {
+      "field": "title",
+      "value": "Summerlin Community Park",
+      "source": "locator",
+      "quote": "Summerlin Community Park is"
+    },
+    {
+      "field": "address",
+      "value": "1800 S Town Center Dr, Las Vegas, NV 89135",
+      "source": "locator",
+      "quote": "1800 S Town Center Drive Las Vegas, NV 89135"
+    },
+    {
+      "field": "amenity",
+      "value": "Playground",
+      "source": "locator",
+      "quote": "PLAY GROUND"
+    },
+    {
+      "field": "amenity",
+      "value": "Sports fields",
+      "source": "locator",
+      "quote": "the soccer field"
+    },
+    {
+      "field": "amenity",
+      "value": "Picnic area",
+      "source": "locator",
+      "quote": "a picnic facility"
+    },
+    {
+      "field": "amenity",
+      "value": "Walking trail",
+      "source": "locator",
+      "quote": "the walking path"
+    },
+    {
+      "field": "amenity",
+      "value": "Restrooms",
+      "source": "locator",
+      "quote": "clean restrooms are readily available"
+    }
+  ],
+  "suggestions": {},
+  "conflicts": []
+}

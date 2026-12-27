@@ -1,0 +1,73 @@
+{
+  "candidate": "Wetlands Park",
+  "kind": "place",
+  "categories": ["parks-playgrounds"],
+  "area": "east",
+  "website": "https://parkslocator.clarkcountynv.gov/Search/ParkDetail?parkId=20",
+  "description": "Walk miles of paved and unpaved trails and look for the wildlife that lives here. The Nature Center has videos, displays and interactive exhibits about the wetlands.",
+  "sources": {
+    "locator": {
+      "url": "https://parkslocator.clarkcountynv.gov/Search/ParkDetail?parkId=20",
+      "page": "wetlands.txt",
+      "readOn": "2026-12-27",
+      "savedBy": "agent"
+    },
+    "county": {
+      "url": "https://www.clarkcountynv.gov/government/departments/parks___recreation/wetlands_park/",
+      "page": "wetlands-county.txt",
+      "readOn": "2026-12-27",
+      "savedBy": "agent"
+    }
+  },
+  "facts": [
+    {
+      "field": "title",
+      "value": "Wetlands Park",
+      "source": "locator",
+      "quote": "Wetlands Park"
+    },
+    {
+      "field": "address",
+      "value": "7050 Wetlands Park Ln, Las Vegas, NV 89122",
+      "source": "locator",
+      "quote": "7050 Wetlands Park Lane Las Vegas, NV 89122"
+    },
+    {
+      "field": "hours",
+      "value": "Trails: dawn to dusk daily",
+      "source": "county",
+      "quote": "Open Daily Dawn to Dusk"
+    },
+    {
+      "field": "costTier",
+      "value": "free",
+      "source": "county",
+      "quote": "Wetlands Park is free to visit."
+    },
+    {
+      "field": "amenity",
+      "value": "Walking trail",
+      "source": "locator",
+      "quote": "many miles of paved and unpaved trails"
+    },
+    {
+      "field": "amenity",
+      "value": "Picnic area",
+      "source": "locator",
+      "quote": "PICNIC FACILITIES"
+    },
+    {
+      "field": "amenity",
+      "value": "Restrooms",
+      "source": "locator",
+      "quote": "RESTROOM"
+    }
+  ],
+  "suggestions": {},
+  "conflicts": [
+    {
+      "field": "hours",
+      "note": "The Nature Center is open Tuesday to Sunday on the park's own page, but Tuesday to Saturday in the Parks Locator."
+    }
+  ]
+}

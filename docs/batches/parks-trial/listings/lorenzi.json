@@ -1,0 +1,86 @@
+{
+  "candidate": "Lorenzi Park",
+  "kind": "place",
+  "categories": ["parks-playgrounds"],
+  "area": "downtown-central",
+  "website": "https://www.lasvegasnevada.gov/Residents/Parks-Facilities/Lorenzi-Park",
+  "description": "Two lakes give this historic park its character, and you can fish with a Nevada license. Kids get play areas and summer water play, and there are tennis and basketball courts, soccer and softball fields, and shaded picnic spots.",
+  "sources": {
+    "city": {
+      "url": "https://www.lasvegasnevada.gov/Residents/Parks-Facilities/Lorenzi-Park",
+      "page": "lorenzi.txt",
+      "readOn": "2026-12-27",
+      "savedBy": "agent"
+    },
+    "list": {
+      "url": "https://www.lasvegasnevada.gov/Residents/Parks-Facilities",
+      "page": "las-vegas-parks.txt",
+      "readOn": "2026-12-27",
+      "savedBy": "agent"
+    }
+  },
+  "facts": [
+    {
+      "field": "title",
+      "value": "Lorenzi Park",
+      "source": "city",
+      "quote": "Lorenzi Park"
+    },
+    {
+      "field": "address",
+      "value": "3333 W Washington Ave, Las Vegas, NV 89107",
+      "source": "city",
+      "quote": "3333 W. Washington Ave., 89107"
+    },
+    {
+      "field": "hours",
+      "value": "7 a.m. – 11 p.m.",
+      "source": "city",
+      "quote": "7 a.m. – 11 p.m."
+    },
+    {
+      "field": "amenity",
+      "value": "Playground",
+      "source": "city",
+      "quote": "Children's play areas with water play feature"
+    },
+    {
+      "field": "amenity",
+      "value": "Picnic area",
+      "source": "city",
+      "quote": "Reservable picnic area"
+    },
+    {
+      "field": "amenity",
+      "value": "Sports courts",
+      "source": "city",
+      "quote": "Basketball courts"
+    },
+    {
+      "field": "amenity",
+      "value": "Sports fields",
+      "source": "city",
+      "quote": "Soccer and softball fields, which are reservable"
+    },
+    {
+      "field": "amenity",
+      "value": "Fishing pond",
+      "source": "city",
+      "quote": "Spring-fed fishing pond"
+    },
+    {
+      "field": "amenity",
+      "value": "Splash pad",
+      "season": {
+        "startMonth": 5,
+        "startDay": 1,
+        "endMonth": 9,
+        "endDay": 30
+      },
+      "source": "list",
+      "quote": "Water play features open for the summer by May 1 and close for the winter Sept. 30."
+    }
+  ],
+  "suggestions": {},
+  "conflicts": []
+}

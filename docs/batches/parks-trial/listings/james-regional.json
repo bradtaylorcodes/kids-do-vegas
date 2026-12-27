@@ -1,0 +1,68 @@
+{
+  "candidate": "James Regional Sports Park",
+  "kind": "place",
+  "categories": ["parks-playgrounds"],
+  "area": "southwest-enterprise",
+  "website": "https://parkslocator.clarkcountynv.gov/Search/ParkDetail?parkId=115",
+  "description": "Known for its 16 soccer fields, this park also has an inclusive playground with wheelchair ramps, an accessible swing and slide, and a splash pad. There is a walking trail and restrooms.",
+  "sources": {
+    "locator": {
+      "url": "https://parkslocator.clarkcountynv.gov/Search/ParkDetail?parkId=115",
+      "page": "james-regional.txt",
+      "readOn": "2026-12-27",
+      "savedBy": "agent"
+    }
+  },
+  "facts": [
+    {
+      "field": "title",
+      "value": "James Regional Sports Park",
+      "source": "locator",
+      "quote": "James Regional Sports Park"
+    },
+    {
+      "field": "address",
+      "value": "8400 W Robindale Rd, Las Vegas, NV 89113",
+      "source": "locator",
+      "quote": "8400 W. Robindale Road Las Vegas, NV 89113"
+    },
+    {
+      "field": "phone",
+      "value": "(702) 455-8200",
+      "source": "locator",
+      "quote": "(702) 455-8200"
+    },
+    {
+      "field": "amenity",
+      "value": "Playground",
+      "source": "locator",
+      "quote": "completely inclusive accessible playground"
+    },
+    {
+      "field": "amenity",
+      "value": "Splash pad",
+      "source": "locator",
+      "quote": "an accessible rocker, swing, slide, and splash pad"
+    },
+    {
+      "field": "amenity",
+      "value": "Sports fields",
+      "source": "locator",
+      "quote": "16 tournament soccer fields"
+    },
+    {
+      "field": "amenity",
+      "value": "Walking trail",
+      "source": "locator",
+      "quote": "a walking trail"
+    },
+    {
+      "field": "amenity",
+      "value": "Restrooms",
+      "source": "locator",
+      "quote": "the park provides restroom facilities"
+    }
+  ],
+  "suggestions": {},
+  "conflicts": []
+}

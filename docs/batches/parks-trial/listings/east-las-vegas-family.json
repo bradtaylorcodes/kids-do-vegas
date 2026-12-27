@@ -1,0 +1,86 @@
+{
+  "candidate": "East Las Vegas Family Park",
+  "kind": "place",
+  "categories": ["parks-playgrounds"],
+  "area": "east",
+  "website": "https://www.lasvegasnevada.gov/Residents/Parks-Facilities/East-Las-Vegas-Family-Park",
+  "description": "There is something for the whole family here, dog included: a playground, summer water play, a synthetic turf soccer field, a dog park and open grass. Picnic areas can be reserved, and there are restrooms.",
+  "sources": {
+    "city": {
+      "url": "https://www.lasvegasnevada.gov/Residents/Parks-Facilities/East-Las-Vegas-Family-Park",
+      "page": "east-las-vegas-family.txt",
+      "readOn": "2026-12-27",
+      "savedBy": "agent"
+    },
+    "list": {
+      "url": "https://www.lasvegasnevada.gov/Residents/Parks-Facilities",
+      "page": "las-vegas-parks.txt",
+      "readOn": "2026-12-27",
+      "savedBy": "agent"
+    }
+  },
+  "facts": [
+    {
+      "field": "title",
+      "value": "East Las Vegas Family Park",
+      "source": "city",
+      "quote": "East Las Vegas Family Park"
+    },
+    {
+      "field": "address",
+      "value": "4480 E Washington Ave, Las Vegas, NV 89110",
+      "source": "city",
+      "quote": "4480 E. Washington Ave., 89110"
+    },
+    {
+      "field": "hours",
+      "value": "7 a.m. – 11 p.m.",
+      "source": "city",
+      "quote": "7 a.m. – 11 p.m."
+    },
+    {
+      "field": "amenity",
+      "value": "Playground",
+      "source": "city",
+      "quote": "Playground"
+    },
+    {
+      "field": "amenity",
+      "value": "Dog park",
+      "source": "city",
+      "quote": "Dog park"
+    },
+    {
+      "field": "amenity",
+      "value": "Sports fields",
+      "source": "city",
+      "quote": "Synthetic turf soccer field"
+    },
+    {
+      "field": "amenity",
+      "value": "Picnic area",
+      "source": "city",
+      "quote": "Reservable picnic area"
+    },
+    {
+      "field": "amenity",
+      "value": "Restrooms",
+      "source": "city",
+      "quote": "Restrooms"
+    },
+    {
+      "field": "amenity",
+      "value": "Splash pad",
+      "season": {
+        "startMonth": 5,
+        "startDay": 1,
+        "endMonth": 9,
+        "endDay": 30
+      },
+      "source": "list",
+      "quote": "Water play features open for the summer by May 1 and close for the winter Sept. 30."
+    }
+  ],
+  "suggestions": {},
+  "conflicts": []
+}

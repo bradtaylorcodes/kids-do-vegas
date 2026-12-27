@@ -1,0 +1,18 @@
+{
+  "freeUnlessFeeStated": true,
+  "allAgesUnlessStated": true,
+  "sites": {
+    "www.lasvegasnevada.gov": {
+      "savedBy": "agent",
+      "rules": "Checked 2026-12-26. robots.txt allows public pages. Terms bar overloading the site. Facts only."
+    },
+    "parkslocator.clarkcountynv.gov": {
+      "savedBy": "agent",
+      "rules": "Checked 2026-12-27. No robots.txt, and its privacy page is blank. The county's terms say content is copyrighted. Facts only."
+    },
+    "www.clarkcountynv.gov": {
+      "savedBy": "agent",
+      "rules": "Checked 2026-12-26. robots.txt allows everything. Content is copyrighted. Facts only."
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "candidate": "Aloha Shores Park",
+  "kind": "place",
+  "categories": ["parks-playgrounds"],
+  "area": "northwest",
+  "website": "https://www.lasvegasnevada.gov/Residents/Parks-Facilities/Aloha-Shores-Park",
+  "description": "Bring rackets or a volleyball: this neighborhood park has pickleball, tennis, volleyball, bocce and horseshoe courts. There is also a playground, a track for walking or jogging, and a picnic area you can reserve.",
+  "sources": {
+    "city": {
+      "url": "https://www.lasvegasnevada.gov/Residents/Parks-Facilities/Aloha-Shores-Park",
+      "page": "aloha-shores.txt",
+      "readOn": "2026-12-27",
+      "savedBy": "agent"
+    }
+  },
+  "facts": [
+    {
+      "field": "title",
+      "value": "Aloha Shores Park",
+      "source": "city",
+      "quote": "Aloha Shores Park"
+    },
+    {
+      "field": "address",
+      "value": "7550 Sauer St, Las Vegas, NV 89128",
+      "source": "city",
+      "quote": "7550 Sauer St, 89128"
+    },
+    {
+      "field": "hours",
+      "value": "7 a.m. – 11 p.m.",
+      "source": "city",
+      "quote": "7 a.m. – 11 p.m."
+    },
+    {
+      "field": "amenity",
+      "value": "Playground",
+      "source": "city",
+      "quote": "Playground"
+    },
+    {
+      "field": "amenity",
+      "value": "Sports courts",
+      "source": "city",
+      "quote": "Pickleball courts (4)"
+    },
+    {
+      "field": "amenity",
+      "value": "Walking trail",
+      "source": "city",
+      "quote": "Walk/Jog Track"
+    },
+    {
+      "field": "amenity",
+      "value": "Picnic area",
+      "source": "city",
+      "quote": "Reservable picnic area"
+    }
+  ],
+  "suggestions": {}
+}
