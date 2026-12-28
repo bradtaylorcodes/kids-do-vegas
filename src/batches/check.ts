@@ -1,5 +1,6 @@
 import { oldestAge, youngestAge } from '../fields/listing'
 import { slugify } from '../fields/slug'
+import { isWebsiteUrl } from '../fields/website'
 import type { Candidate } from './candidates'
 import { claimsOf, factName, factsByRule, type ByRule } from './claims'
 import type { AgeRange, Batch, Fact, ResearchedListing, Season, Verdict } from './format'
@@ -253,7 +254,12 @@ const checkDetails = (listing: ResearchedListing, input: BatchInput): Problem[] 
     add('not-chosen', `"${listing.candidate}" isn't marked trial in candidates.csv.`)
   }
 
+  if (byRule.splashPadSeason && !isSeason(byRule.splashPadSeason)) {
+    add('invalid', "The batch's splash pad season has a date that does not exist.")
+  }
+
   const { website } = listing
+  if (website && !isWebsiteUrl(website)) add('invalid', `"${website}" isn't a full web address.`)
   if (
     website &&
     !Object.values(listing.sources).some(

@@ -47,8 +47,13 @@ const run = async () => {
 
   const batch = await readBatch(folder)
   const input = { ...batch, today: dateInLasVegas(new Date()) }
-  const { default: config } = await import('../payload.config')
-  const payload = await getPayload({ config })
+  // Connecting must change nothing: Payload would empty the database if this were left on from
+  // elsewhere, and create one whose name was mistyped.
+  process.env.PAYLOAD_DROP_DATABASE = 'false'
+  const config = await (await import('../payload.config')).default
+  const init: typeof config.db.init = (args) =>
+    Object.assign(config.db.init(args), { disableCreateDatabase: true })
+  const payload = await getPayload({ config: { ...config, db: { ...config.db, init } } })
 
   const plan = await planImport(payload, path.basename(path.resolve(folder)), input)
   console.log(`Database: ${values.host ?? 'this computer'}\n`)

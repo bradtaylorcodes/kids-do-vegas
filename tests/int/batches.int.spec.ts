@@ -550,6 +550,12 @@ describe('addresses with a suite', () => {
     expect(compareAddresses(address, suite)).toBe(result)
   })
 
+  it('tells apart buildings that share a suite number', () => {
+    const building = (name: string) => `100 N Oak St, Building ${name} Suite 2, Henderson, NV`
+    expect(compareAddresses(building('A'), building('B'))).toBe('different')
+    expect(compareAddresses(building('A'), building('A'))).toBe('same')
+  })
+
   it('still counts as the same street address when looking for duplicates', () => {
     const inline = identityOf({ name: 'Oak', address: '100 N Oak St Suite 2, Henderson, NV' })
     const bare = identityOf({ name: 'Elm', address: '100 N Oak St, Henderson, NV' })

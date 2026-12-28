@@ -224,6 +224,17 @@ describe('importing a batch', () => {
     ])
   })
 
+  it('leaves out what Payload would refuse, which would stop the whole import', async () => {
+    const input = inputFor([park('Oak Park', '100 N Oak St', { website: 'parks.example.gov/oak' })])
+    input.batch = { ...batch, splashPadSeason: { ...summer, endDay: 31 } }
+    input.pages = new Map([['oak.txt', `${quote} ${website}`]])
+    const { create, skip } = await planImport(payload, 'trial', input)
+
+    expect(create).toEqual([])
+    expect(skip[0].reason).toContain("isn't a full web address")
+    expect(skip[0].reason).toContain('splash pad season has a date that does not exist')
+  })
+
   it('changes nothing when run again, even after the Editor renamed and moved it', async () => {
     await importParks(park())
     const { id, locations } = await onlyDraft()
