@@ -62,4 +62,4 @@ Read on 2026-12-27.
 
 - North Las Vegas's terms, which the Editor needs to read in a browser.
 - Whether the other parks in the 2022 layer for Henderson, North Las Vegas and Boulder City are still open. The six trial parks in Henderson and Boulder City were found in current city sources.
-- Sources for the 5 healthcare or assistance Listings.
+
