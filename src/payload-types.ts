@@ -299,23 +299,6 @@ export interface Listing {
     checkedAgainst?: ('official-website' | 'city-data') | null;
   };
   /**
-   * Where each fact came from when this was imported. Visitors never see this.
-   */
-  evidence?:
-    | {
-        fact: string;
-        value: string;
-        /**
-         * Filled in by a rule you approved. No page says it.
-         */
-        rule?: ('free-unless-fee-stated' | 'all-ages-unless-stated' | 'splash-pad-season') | null;
-        quote?: string | null;
-        url?: string | null;
-        readOn?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  /**
    * The day you last checked this is accurate. Saving doesn’t change it.
    */
   lastVerified?: string | null;
@@ -378,6 +361,23 @@ export interface Listing {
     kind?: boolean | null;
     hidden?: boolean | null;
   };
+  /**
+   * Where each fact came from when this was imported. Visitors never see this.
+   */
+  evidence?:
+    | {
+        fact: string;
+        value: string;
+        /**
+         * Filled in by a rule you approved. No page says it.
+         */
+        rule?: ('free-unless-fee-stated' | 'all-ages-unless-stated' | 'splash-pad-season') | null;
+        quote?: string | null;
+        url?: string | null;
+        readOn?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -732,17 +732,6 @@ export interface ListingsSelect<T extends boolean = true> {
         checkedOn?: T;
         checkedAgainst?: T;
       };
-  evidence?:
-    | T
-    | {
-        fact?: T;
-        value?: T;
-        rule?: T;
-        quote?: T;
-        url?: T;
-        readOn?: T;
-        id?: T;
-      };
   lastVerified?: T;
   translationStatus?: T;
   categories?: T;
@@ -787,6 +776,17 @@ export interface ListingsSelect<T extends boolean = true> {
     | {
         kind?: T;
         hidden?: T;
+      };
+  evidence?:
+    | T
+    | {
+        fact?: T;
+        value?: T;
+        rule?: T;
+        quote?: T;
+        url?: T;
+        readOn?: T;
+        id?: T;
       };
   updatedAt?: T;
   createdAt?: T;

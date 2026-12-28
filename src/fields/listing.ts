@@ -8,7 +8,6 @@ import {
 } from 'payload'
 
 import { monthsAt } from './ages'
-import { evidenceField } from './evidence'
 import { lastVerifiedField } from './lastVerified'
 import { slugField, type GenerateSlug } from './slug'
 import { isResearched, sourceKindOf } from './sourceKind'
@@ -207,7 +206,6 @@ export const listingFields = ({ generateSlug }: { generateSlug?: GenerateSlug } 
       },
     ],
   },
-  evidenceField(),
   lastVerifiedField(),
   translationStatusField(),
 ]

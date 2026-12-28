@@ -6,6 +6,7 @@ import { validations } from 'payload'
 import { isEditor, userIsEditor } from '../access/isEditor'
 import type { Listing } from '../payload-types'
 import { classificationFields, classify, checkTranslatedDetails } from '../fields/classification'
+import { evidenceField } from '../fields/evidence'
 import { dateInLasVegas, lasVegasTimeZone } from '../fields/lasVegasTime'
 import { markVerifiedEndpoint } from '../fields/lastVerified'
 import { listingFields } from '../fields/listing'
@@ -225,5 +226,7 @@ export const Listings: CollectionConfig = {
         },
       ],
     },
+    // Last, so a researched Listing's long list doesn't push its own fields down.
+    evidenceField(),
   ],
 }
