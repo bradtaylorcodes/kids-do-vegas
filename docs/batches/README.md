@@ -21,7 +21,7 @@ pnpm batch:review docs/batches/parks-trial                    # the Editor's rev
 | `listings/*.json` | One researched Listing per file | Yes |
 | `support.json` | Verdicts from the second AI pass | Yes |
 | `results.json` | The latest check | No |
-| `review.json` | The Editor's mark on each fact, notes and time spent | Yes |
+| `review.json` | The Editor's mark on each fact, notes and time spent. This repository is public, so it stays on the Editor's computer | No |
 
 The exact fields are in [`src/batches/format.ts`](../../src/batches/format.ts). An unknown or misspelt field is an error.
 

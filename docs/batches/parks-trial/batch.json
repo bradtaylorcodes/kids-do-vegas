@@ -1,6 +1,24 @@
 {
   "freeUnlessFeeStated": true,
   "allAgesUnlessStated": true,
+  "splashPadSeason": {
+    "startMonth": 5,
+    "startDay": 1,
+    "endMonth": 9,
+    "endDay": 30
+  },
+  "sample": [
+    "ABC Park",
+    "Alyn Beck Memorial Park",
+    "Baker Park",
+    "Battle Born Park",
+    "Community Park (Summerlin)",
+    "Cornerstone Park",
+    "Exploration Peak Park (Mountains Edge)",
+    "Gardens Park (Summerlin)",
+    "Mission Hills Park",
+    "Sunset Park"
+  ],
   "sites": {
     "www.lasvegasnevada.gov": {
       "savedBy": "agent",
@@ -13,6 +31,18 @@
     "www.clarkcountynv.gov": {
       "savedBy": "agent",
       "rules": "Checked 2026-12-26. robots.txt allows everything. Content is copyrighted. Facts only."
+    },
+    "files.lasvegasnevada.gov": {
+      "savedBy": "agent",
+      "rules": "Checked 2026-12-27. The city's file store. No robots.txt (404). The city's website terms apply. Facts only."
+    },
+    "www.bcnv.org": {
+      "savedBy": "agent",
+      "rules": "Checked 2026-12-27. robots.txt allows facility pages and asks for 10 seconds between requests. No website terms are published. Facts only."
+    },
+    "maps.cityofhenderson.com": {
+      "savedBy": "agent",
+      "rules": "Checked 2026-12-27. Henderson's open data service, listed on its open data portal. No robots.txt (404). The licence disclaims accuracy and doesn't restrict reuse."
     }
   }
 }

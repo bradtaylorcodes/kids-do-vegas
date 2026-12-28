@@ -1,5 +1,53 @@
 [
   {
+    "candidate": "ABC Park",
+    "claim": "{\"field\":\"title\",\"value\":\"ABC Park\",\"source\":\"city\",\"quote\":\"ABC Park\"}",
+    "supported": true,
+    "reason": "The page names the facility ABC Park."
+  },
+  {
+    "candidate": "ABC Park",
+    "claim": "{\"field\":\"address\",\"value\":\"801 Adams Blvd, Boulder City, NV 89005\",\"source\":\"city\",\"quote\":\"801 Adams Boulevard Boulder City, NV 89005\"}",
+    "supported": true,
+    "reason": "The park's own listing gives 801 Adams Boulevard, Boulder City, NV 89005."
+  },
+  {
+    "candidate": "ABC Park",
+    "claim": "{\"field\":\"phone\",\"value\":\"(702) 294-0335\",\"source\":\"city\",\"quote\":\"702-294-0335\"}",
+    "supported": true,
+    "reason": "702-294-0335 is listed as the contact with the park's own details."
+  },
+  {
+    "candidate": "ABC Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Playground\",\"source\":\"city\",\"quote\":\"Playground\"}",
+    "supported": true,
+    "reason": "Playground is listed in the features and in the park's description."
+  },
+  {
+    "candidate": "ABC Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Sports courts\",\"source\":\"city\",\"quote\":\"Pickleball Court\"}",
+    "supported": true,
+    "reason": "The page lists a pickleball court and a basketball court at the park."
+  },
+  {
+    "candidate": "ABC Park",
+    "claim": "{\"field\":\"costTier\",\"value\":\"free\",\"rule\":\"no fee stated\"}",
+    "supported": true,
+    "reason": "The page mentions no fee to enter or park; reserving a facility does not count."
+  },
+  {
+    "candidate": "ABC Park",
+    "claim": "{\"field\":\"ageRange\",\"value\":{\"min\":0,\"max\":227},\"rule\":\"no ages stated\"}",
+    "supported": true,
+    "reason": "The page states no age limits for the park as a whole."
+  },
+  {
+    "candidate": "ABC Park",
+    "claim": "{\"field\":\"description\",\"value\":\"Next door to the Boulder City Library, this park has a playground and courts for basketball and pickleball. An art center, youth center and gymnasium are here too, each with its own hours.\"}",
+    "supported": true,
+    "reason": "The page supports the library location, playground, basketball and pickleball courts, art and youth centers, gymnasium and separate hours for each center."
+  },
+  {
     "candidate": "Alexander Villas Park",
     "claim": "{\"field\":\"title\",\"value\":\"Alexander Villas Park\",\"source\":\"locator\",\"quote\":\"Alexander Villas Park\"}",
     "supported": true,
@@ -330,6 +378,54 @@
     "reason": "The page sets no age limit for the park as a whole and says it has features and amenities \"for all ages\"."
   },
   {
+    "candidate": "Bicentennial Park",
+    "claim": "{\"field\":\"title\",\"value\":\"Bicentennial Park\",\"source\":\"city\",\"quote\":\"Bicentennial Park\"}",
+    "supported": true,
+    "reason": "The page names the facility Bicentennial Park."
+  },
+  {
+    "candidate": "Bicentennial Park",
+    "claim": "{\"field\":\"address\",\"value\":\"999 Colorado St, Boulder City, NV 89005\",\"source\":\"city\",\"quote\":\"999 Colorado Street Boulder City, NV 89005\"}",
+    "supported": true,
+    "reason": "The page shows 999 Colorado Street, Boulder City, NV 89005 as the park's own address, separate from City Hall's."
+  },
+  {
+    "candidate": "Bicentennial Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Playground\",\"source\":\"city\",\"quote\":\"a children's play area\"}",
+    "supported": true,
+    "reason": "Playground is listed as a feature and the description mentions a children's play area."
+  },
+  {
+    "candidate": "Bicentennial Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Picnic area\",\"source\":\"city\",\"quote\":\"Picnic Tables\"}",
+    "supported": true,
+    "reason": "Picnic Tables appear in the park's feature list; the \"(optional)\" label also sits on the gazebo, which the description confirms exists, so it doesn't indicate absence."
+  },
+  {
+    "candidate": "Bicentennial Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Restrooms\",\"source\":\"city\",\"quote\":\"Restrooms\"}",
+    "supported": true,
+    "reason": "Restrooms appear in the park's feature list, though marked \"(optional)\" like the gazebo that the description confirms exists."
+  },
+  {
+    "candidate": "Bicentennial Park",
+    "claim": "{\"field\":\"costTier\",\"value\":\"free\",\"rule\":\"no fee stated\"}",
+    "supported": true,
+    "reason": "The page mentions no fee to enter or park, only a link for reserving a city facility."
+  },
+  {
+    "candidate": "Bicentennial Park",
+    "claim": "{\"field\":\"ageRange\",\"value\":{\"min\":0,\"max\":227},\"rule\":\"no ages stated\"}",
+    "supported": true,
+    "reason": "The page states no age limits for the park."
+  },
+  {
+    "candidate": "Bicentennial Park",
+    "claim": "{\"field\":\"description\",\"value\":\"Seven acres of grass and trees make this a good spot for a family picnic. It has a playground, picnic tables, a gazebo and restrooms.\"}",
+    "supported": true,
+    "reason": "The page supports the seven acres of grass and trees, suitability for family get-togethers, playground, picnic tables, gazebo and restrooms."
+  },
+  {
     "candidate": "Bruce Trent Park",
     "claim": "{\"field\":\"title\",\"value\":\"Bruce Trent Park\",\"source\":\"city\",\"quote\":\"Bruce Trent Park\"}",
     "supported": true,
@@ -510,6 +606,60 @@
     "reason": "The page calls it family-friendly and lists the playground, soccer field, picnic facilities, walking path, community center and restrooms."
   },
   {
+    "candidate": "Cornerstone Park",
+    "claim": "{\"field\":\"title\",\"value\":\"Cornerstone Park\",\"source\":\"data\",\"quote\":\"NAME: CORNERSTONE PARK\"}",
+    "supported": true,
+    "reason": "The record's NAME field is Cornerstone Park."
+  },
+  {
+    "candidate": "Cornerstone Park",
+    "claim": "{\"field\":\"address\",\"value\":\"1600 Wigwam Pkwy, Henderson, NV\",\"source\":\"data\",\"quote\":\"ADDRESS: 1600 WIGWAM PKWY\"}",
+    "supported": true,
+    "reason": "The record gives 1600 Wigwam Pkwy, and it comes from the City of Henderson's official site."
+  },
+  {
+    "candidate": "Cornerstone Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Sports courts\",\"source\":\"data\",\"quote\":\"BSKTBALL: Yes, and has lighting\"}",
+    "supported": true,
+    "reason": "The record lists basketball and volleyball, both with lighting, for this existing park."
+  },
+  {
+    "candidate": "Cornerstone Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Picnic area\",\"source\":\"data\",\"quote\":\"PICNIC: Yes\"}",
+    "supported": true,
+    "reason": "The record shows PICNIC: Yes and COV_PICNIC: Yes."
+  },
+  {
+    "candidate": "Cornerstone Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Walking trail\",\"source\":\"data\",\"quote\":\"WALKING: Yes\"}",
+    "supported": true,
+    "reason": "The record shows WALKING: Yes, which indicates a walking feature at the park."
+  },
+  {
+    "candidate": "Cornerstone Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Restrooms\",\"source\":\"data\",\"quote\":\"RESTROOMS: Yes\"}",
+    "supported": true,
+    "reason": "The record shows RESTROOMS: Yes."
+  },
+  {
+    "candidate": "Cornerstone Park",
+    "claim": "{\"field\":\"costTier\",\"value\":\"free\",\"rule\":\"no fee stated\"}",
+    "supported": true,
+    "reason": "The page mentions no entry or parking fee, only that reservations are possible."
+  },
+  {
+    "candidate": "Cornerstone Park",
+    "claim": "{\"field\":\"ageRange\",\"value\":{\"min\":0,\"max\":227},\"rule\":\"no ages stated\"}",
+    "supported": true,
+    "reason": "The page states no age limits for the park."
+  },
+  {
+    "candidate": "Cornerstone Park",
+    "claim": "{\"field\":\"description\",\"value\":\"Come for a walk, a picnic or a game: this regional park has lighted basketball and volleyball courts, covered picnic spots, open grass and restrooms.\"}",
+    "supported": true,
+    "reason": "The record supports the regional park classification, lighted basketball and volleyball, covered picnic areas, open grass, restrooms and walking."
+  },
+  {
     "candidate": "Cougar Creek Park",
     "claim": "{\"field\":\"title\",\"value\":\"Cougar Creek Park\",\"source\":\"locator\",\"quote\":\"Cougar Creek Park\"}",
     "supported": true,
@@ -585,43 +735,61 @@
     "candidate": "Cragin Park",
     "claim": "{\"field\":\"title\",\"value\":\"Cragin Park\",\"source\":\"city\",\"quote\":\"Cragin Park\"}",
     "supported": true,
-    "reason": "The page is headed \"Cragin Park\"."
+    "reason": "The city page is titled Cragin Park."
   },
   {
     "candidate": "Cragin Park",
     "claim": "{\"field\":\"address\",\"value\":\"984 Hinson St, Las Vegas, NV 89107\",\"source\":\"city\",\"quote\":\"984 Hinson St., 89107\"}",
     "supported": true,
-    "reason": "The page gives 984 Hinson St., 89107 for the park, and Las Vegas follows from it being the city's official site."
+    "reason": "The city's park page gives 984 Hinson St., 89107, and Las Vegas follows from the official city site."
   },
   {
     "candidate": "Cragin Park",
     "claim": "{\"field\":\"hours\",\"value\":\"7 a.m. – 11 p.m.\",\"source\":\"city\",\"quote\":\"7 a.m. – 11 p.m.\"}",
-    "supported": false,
-    "reason": "The page lists 7 a.m. – 11 p.m. but also says the park closed for renovation on Aug. 7, 2024, with no notice of reopening, so it contradicts itself."
+    "supported": true,
+    "reason": "The park's own page lists 7 a.m. – 11 p.m., and the Editor confirms the park is open despite the outdated closure notice."
   },
   {
     "candidate": "Cragin Park",
-    "claim": "{\"field\":\"amenity\",\"value\":\"Sports fields\",\"source\":\"city\",\"quote\":\"Baseball/softball field\"}",
-    "supported": false,
-    "reason": "The page says the park is closed and will have the baseball and soccer fields when it opens, so they aren't confirmed to exist for the public now."
+    "claim": "{\"field\":\"amenity\",\"value\":\"Playground\",\"source\":\"report\",\"quote\":\"kinetic playground structures\"}",
+    "supported": true,
+    "reason": "The annual report says the completed renovation includes kinetic playground structures."
+  },
+  {
+    "candidate": "Cragin Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Sports fields\",\"source\":\"report\",\"quote\":\"synthetic turf soccer fields\"}",
+    "supported": true,
+    "reason": "The report lists two synthetic turf soccer fields and a baseball field, and the Editor confirms the park is open."
+  },
+  {
+    "candidate": "Cragin Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Picnic area\",\"source\":\"report\",\"quote\":\"picnic areas\"}",
+    "supported": true,
+    "reason": "The report lists picnic areas among Cragin Park's upgrades."
+  },
+  {
+    "candidate": "Cragin Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Walking trail\",\"source\":\"report\",\"quote\":\"a perimeter walking path\"}",
+    "supported": true,
+    "reason": "The report lists a perimeter walking path at Cragin Park."
   },
   {
     "candidate": "Cragin Park",
     "claim": "{\"field\":\"costTier\",\"value\":\"free\",\"rule\":\"no fee stated\"}",
     "supported": true,
-    "reason": "No fee to enter or park is mentioned; the field reservation and permit references don't count."
+    "reason": "Neither page mentions an entry or parking fee, and field permits or reservations don't count."
   },
   {
     "candidate": "Cragin Park",
     "claim": "{\"field\":\"ageRange\",\"value\":{\"min\":0,\"max\":227},\"rule\":\"no ages stated\"}",
     "supported": true,
-    "reason": "The page sets no age limits for the park."
+    "reason": "Neither page limits the whole park to certain ages."
   },
   {
     "candidate": "Cragin Park",
-    "claim": "{\"field\":\"description\",\"value\":\"A park for ball games, with a baseball field, soccer fields and open space.\"}",
-    "supported": false,
-    "reason": "The page describes the fields as what the park will have when it opens after renovation, not as features available now."
+    "claim": "{\"field\":\"description\",\"value\":\"Freshly renovated, this park has kinetic play structures, two synthetic turf soccer fields and a baseball field with amphitheater seating. There are picnic areas and a walking path around the edge.\"}",
+    "supported": true,
+    "reason": "The report supports the renovation, play structures, soccer fields, baseball field with amphitheater seating, picnic areas and perimeter path."
   },
   {
     "candidate": "Desert Breeze Park",
@@ -700,6 +868,72 @@
     "claim": "{\"field\":\"description\",\"value\":\"Sporty kids have plenty to choose from: a skate park, roller hockey, basketball courts, and fields for soccer, baseball, football and softball. There are playgrounds, a dog park and a walking path too, and a recreation center next door.\"}",
     "supported": true,
     "reason": "The page lists all the named sports facilities, playgrounds, dog park, walking path and an adjacent recreation center."
+  },
+  {
+    "candidate": "Discovery Park",
+    "claim": "{\"field\":\"title\",\"value\":\"Discovery Park\",\"source\":\"data\",\"quote\":\"NAME: DISCOVERY PARK\"}",
+    "supported": true,
+    "reason": "The record's NAME field is DISCOVERY PARK."
+  },
+  {
+    "candidate": "Discovery Park",
+    "claim": "{\"field\":\"address\",\"value\":\"2011 Paseo Verde Pkwy, Henderson, NV\",\"source\":\"data\",\"quote\":\"ADDRESS: 2011 PASEO VERDE PKWY\"}",
+    "supported": true,
+    "reason": "The record gives 2011 Paseo Verde Pkwy, and the data comes from Henderson's official site."
+  },
+  {
+    "candidate": "Discovery Park",
+    "claim": "{\"field\":\"phone\",\"value\":\"(702) 267-5817\",\"source\":\"data\",\"quote\":\"PHONE: 702.267.5817\"}",
+    "supported": true,
+    "reason": "The park's record lists phone 702.267.5817."
+  },
+  {
+    "candidate": "Discovery Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Playground\",\"source\":\"data\",\"quote\":\"PLAYGRND: Yes\"}",
+    "supported": true,
+    "reason": "The record shows PLAYGRND: Yes for an existing park."
+  },
+  {
+    "candidate": "Discovery Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Sports courts\",\"source\":\"data\",\"quote\":\"TENNIS: Yes, and has lighting\"}",
+    "supported": true,
+    "reason": "Tennis, basketball, volleyball and racquetball are all marked Yes."
+  },
+  {
+    "candidate": "Discovery Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Sports fields\",\"source\":\"data\",\"quote\":\"BALLFLDS: Yes\"}",
+    "supported": true,
+    "reason": "Ball fields and football/soccer fields are marked Yes."
+  },
+  {
+    "candidate": "Discovery Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Picnic area\",\"source\":\"data\",\"quote\":\"PICNIC: Yes\"}",
+    "supported": true,
+    "reason": "PICNIC and COV_PICNIC are both marked Yes."
+  },
+  {
+    "candidate": "Discovery Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Restrooms\",\"source\":\"data\",\"quote\":\"RESTROOMS: Yes\"}",
+    "supported": true,
+    "reason": "The record shows RESTROOMS: Yes."
+  },
+  {
+    "candidate": "Discovery Park",
+    "claim": "{\"field\":\"costTier\",\"value\":\"free\",\"rule\":\"no fee stated\"}",
+    "supported": true,
+    "reason": "The page mentions no entry or parking fee."
+  },
+  {
+    "candidate": "Discovery Park",
+    "claim": "{\"field\":\"ageRange\",\"value\":{\"min\":0,\"max\":227},\"rule\":\"no ages stated\"}",
+    "supported": true,
+    "reason": "The page states no age limits for the park."
+  },
+  {
+    "candidate": "Discovery Park",
+    "claim": "{\"field\":\"description\",\"value\":\"A neighborhood park with a playground, ball fields, open grass and covered picnic spots. Lighted courts for basketball, tennis, volleyball and racquetball mean you can play into the evening.\"}",
+    "supported": true,
+    "reason": "The record shows a neighborhood park with a playground, ball fields, open grass, covered picnic areas and lighted basketball, tennis, volleyball and racquetball courts."
   },
   {
     "candidate": "East Las Vegas Family Park",
@@ -978,6 +1212,66 @@
     "reason": "The page supports the colorful playground for younger children, all the listed sports, picnic tables, restrooms and walking path."
   },
   {
+    "candidate": "Hemenway Valley Park",
+    "claim": "{\"field\":\"title\",\"value\":\"Hemenway Valley Park\",\"source\":\"city\",\"quote\":\"Hemenway Valley Park\"}",
+    "supported": true,
+    "reason": "The page is titled Hemenway Valley Park."
+  },
+  {
+    "candidate": "Hemenway Valley Park",
+    "claim": "{\"field\":\"address\",\"value\":\"401 Ville Dr, Boulder City, NV 89005\",\"source\":\"city\",\"quote\":\"401 Ville Drive Boulder City, NV 89005\"}",
+    "supported": true,
+    "reason": "The page lists 401 Ville Drive, Boulder City, NV 89005 for the park."
+  },
+  {
+    "candidate": "Hemenway Valley Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Playground\",\"source\":\"city\",\"quote\":\"playground equipment\"}",
+    "supported": true,
+    "reason": "The page says the park includes playground equipment."
+  },
+  {
+    "candidate": "Hemenway Valley Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Sports courts\",\"source\":\"city\",\"quote\":\"2 lighted tennis courts\"}",
+    "supported": true,
+    "reason": "The park includes basketball courts and 2 lighted tennis courts."
+  },
+  {
+    "candidate": "Hemenway Valley Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Sports fields\",\"source\":\"city\",\"quote\":\"2 lighted softball fields\"}",
+    "supported": true,
+    "reason": "The page lists 2 lighted softball fields in the adjoining flood control basin as part of the park's features."
+  },
+  {
+    "candidate": "Hemenway Valley Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Walking trail\",\"source\":\"city\",\"quote\":\"a nature trail located just northeast of the park\"}",
+    "supported": true,
+    "reason": "The page describes a nature trail just northeast of the park, listed among its features, which visitors can walk."
+  },
+  {
+    "candidate": "Hemenway Valley Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Picnic area\",\"source\":\"city\",\"quote\":\"Picnic Shelters\"}",
+    "supported": true,
+    "reason": "Picnic Shelters are listed among the park's features."
+  },
+  {
+    "candidate": "Hemenway Valley Park",
+    "claim": "{\"field\":\"costTier\",\"value\":\"free\",\"rule\":\"no fee stated\"}",
+    "supported": true,
+    "reason": "The page mentions no fee to enter or park; only a facility reservation link appears."
+  },
+  {
+    "candidate": "Hemenway Valley Park",
+    "claim": "{\"field\":\"ageRange\",\"value\":{\"min\":0,\"max\":227},\"rule\":\"no ages stated\"}",
+    "supported": true,
+    "reason": "The page states no age limits for the park."
+  },
+  {
+    "candidate": "Hemenway Valley Park",
+    "claim": "{\"field\":\"description\",\"value\":\"Watch for bighorn sheep, which come down from the mountains to graze here. There is also playground equipment, a nature trail, tennis and basketball courts, softball fields and a view of Lake Mead.\"}",
+    "supported": true,
+    "reason": "The page supports the bighorn sheep, playground, trail, tennis and basketball courts, softball fields and Lake Mead view."
+  },
+  {
     "candidate": "James Regional Sports Park",
     "claim": "{\"field\":\"title\",\"value\":\"James Regional Sports Park\",\"source\":\"locator\",\"quote\":\"James Regional Sports Park\"}",
     "supported": true,
@@ -1114,6 +1408,78 @@
     "claim": "{\"field\":\"description\",\"value\":\"Two lakes give this historic park its character, and you can fish with a Nevada license. Kids get play areas and summer water play, and there are tennis and basketball courts, soccer and softball fields, and shaded picnic spots.\"}",
     "supported": true,
     "reason": "The pages support the twin lakes, historic status, licensed fishing, play areas, seasonal water play, courts, fields, and picnic and shade structures."
+  },
+  {
+    "candidate": "Mission Hills Park",
+    "claim": "{\"field\":\"title\",\"value\":\"Mission Hills Park\",\"source\":\"data\",\"quote\":\"NAME: MISSION HILLS PARK\"}",
+    "supported": true,
+    "reason": "The record's NAME is MISSION HILLS PARK."
+  },
+  {
+    "candidate": "Mission Hills Park",
+    "claim": "{\"field\":\"address\",\"value\":\"551 Mission Dr, Henderson, NV\",\"source\":\"data\",\"quote\":\"ADDRESS: 551 MISSION DR\"}",
+    "supported": true,
+    "reason": "The record gives 551 MISSION DR, and the data comes from the City of Henderson's official site."
+  },
+  {
+    "candidate": "Mission Hills Park",
+    "claim": "{\"field\":\"phone\",\"value\":\"(702) 267-4230\",\"source\":\"data\",\"quote\":\"PHONE: 702.267.4230\"}",
+    "supported": true,
+    "reason": "The park record lists PHONE 702.267.4230."
+  },
+  {
+    "candidate": "Mission Hills Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Playground\",\"source\":\"data\",\"quote\":\"PLAYGRND: Yes\"}",
+    "supported": true,
+    "reason": "The record shows PLAYGRND: Yes."
+  },
+  {
+    "candidate": "Mission Hills Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Splash pad\",\"source\":\"data\",\"quote\":\"WATERPLAY: Yes\"}",
+    "supported": true,
+    "reason": "The record shows WATERPLAY: Yes, a water play feature."
+  },
+  {
+    "candidate": "Mission Hills Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Sports courts\",\"source\":\"data\",\"quote\":\"BSKTBALL: Yes, and has lighting\"}",
+    "supported": true,
+    "reason": "The record shows lighted basketball and tennis courts."
+  },
+  {
+    "candidate": "Mission Hills Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Sports fields\",\"source\":\"data\",\"quote\":\"BALLFLDS: Yes, and has lighting\"}",
+    "supported": true,
+    "reason": "The record shows BALLFLDS: Yes with lighting."
+  },
+  {
+    "candidate": "Mission Hills Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Picnic area\",\"source\":\"data\",\"quote\":\"PICNIC: Yes\"}",
+    "supported": true,
+    "reason": "The record shows PICNIC: Yes and COV_PICNIC: Yes."
+  },
+  {
+    "candidate": "Mission Hills Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Restrooms\",\"source\":\"data\",\"quote\":\"RESTROOMS: Yes\"}",
+    "supported": true,
+    "reason": "The record shows RESTROOMS: Yes."
+  },
+  {
+    "candidate": "Mission Hills Park",
+    "claim": "{\"field\":\"costTier\",\"value\":\"free\",\"rule\":\"no fee stated\"}",
+    "supported": true,
+    "reason": "The page mentions no fee to enter or park."
+  },
+  {
+    "candidate": "Mission Hills Park",
+    "claim": "{\"field\":\"ageRange\",\"value\":{\"min\":0,\"max\":227},\"rule\":\"no ages stated\"}",
+    "supported": true,
+    "reason": "The page states no age limits for the park."
+  },
+  {
+    "candidate": "Mission Hills Park",
+    "claim": "{\"field\":\"description\",\"value\":\"Kids get a playground and water play, and there are lighted ball fields, basketball courts and tennis courts. Covered picnic spots, open grass and restrooms help stretch out the visit.\"}",
+    "supported": true,
+    "reason": "The record confirms the playground, water play, lighted ball fields, basketball and tennis courts, covered picnic areas, open grass and restrooms."
   },
   {
     "candidate": "Stupak Park",

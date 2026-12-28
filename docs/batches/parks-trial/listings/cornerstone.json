@@ -1,0 +1,55 @@
+{
+  "candidate": "Cornerstone Park",
+  "kind": "place",
+  "categories": ["parks-playgrounds"],
+  "area": "henderson",
+  "website": "https://www.cityofhenderson.com/Home/Components/FacilityDirectory/FacilityDirectory/218/752",
+  "description": "Come for a walk, a picnic or a game: this regional park has lighted basketball and volleyball courts, covered picnic spots, open grass and restrooms.",
+  "sources": {
+    "data": {
+      "url": "https://maps.cityofhenderson.com/arcgis/rest/services/public/OpenDataRecreation/MapServer/6/query?returnGeometry=false&f=json&outFields=*&where=NAME%3D%27CORNERSTONE%20PARK%27",
+      "page": "cornerstone.txt",
+      "readOn": "2026-12-27",
+      "savedBy": "agent"
+    }
+  },
+  "facts": [
+    {
+      "field": "title",
+      "value": "Cornerstone Park",
+      "source": "data",
+      "quote": "NAME: CORNERSTONE PARK"
+    },
+    {
+      "field": "address",
+      "value": "1600 Wigwam Pkwy, Henderson, NV",
+      "source": "data",
+      "quote": "ADDRESS: 1600 WIGWAM PKWY"
+    },
+    {
+      "field": "amenity",
+      "value": "Sports courts",
+      "source": "data",
+      "quote": "BSKTBALL: Yes, and has lighting"
+    },
+    {
+      "field": "amenity",
+      "value": "Picnic area",
+      "source": "data",
+      "quote": "PICNIC: Yes"
+    },
+    {
+      "field": "amenity",
+      "value": "Walking trail",
+      "source": "data",
+      "quote": "WALKING: Yes"
+    },
+    {
+      "field": "amenity",
+      "value": "Restrooms",
+      "source": "data",
+      "quote": "RESTROOMS: Yes"
+    }
+  ],
+  "suggestions": {}
+}
