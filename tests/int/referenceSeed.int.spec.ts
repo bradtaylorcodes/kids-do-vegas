@@ -1,7 +1,12 @@
 import type { Payload } from 'payload'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
-import { referenceAreas, referenceCategories, seedReference } from '../../src/seed/reference'
+import {
+  referenceAmenities,
+  referenceAreas,
+  referenceCategories,
+  seedReference,
+} from '../../src/seed/reference'
 import { clearCollection, getTestPayload } from '../helpers/payload'
 
 let payload: Payload
@@ -17,6 +22,7 @@ afterAll(async () => {
 beforeEach(async () => {
   await clearCollection(payload, 'areas')
   await clearCollection(payload, 'categories')
+  await clearCollection(payload, 'amenities')
 })
 
 const snapshot = async () => {
@@ -101,5 +107,41 @@ describe('the reference seed', () => {
       })
     ).docs
     expect(libraries?.name).toBe('Bibliotecas')
+  })
+
+  const parks = async () =>
+    (
+      await payload.find({
+        collection: 'categories',
+        where: { slug: { equals: 'parks-playgrounds' } },
+        depth: 1,
+        locale: 'es',
+        fallbackLocale: false,
+      })
+    ).docs[0]
+  const amenityNames = async () =>
+    ((await parks()).amenities ?? []).map((a) => (typeof a === 'object' ? a.name : a))
+
+  it('creates the approved Amenities, with Spanish names, and allows them in parks', async () => {
+    await seedReference(payload)
+
+    expect(await amenityNames()).toEqual(referenceAmenities.map(({ name }) => name.es))
+  })
+
+  it('leaves an Amenity the Editor removed from parks out, and adds only a missing one', async () => {
+    await seedReference(payload)
+    const { id, amenities } = await parks()
+    const [playground, splashPad, ...rest] = amenities!.map((a) =>
+      typeof a === 'object' ? a.id : a,
+    )
+    await payload.update({ collection: 'categories', id, data: { amenities: rest } })
+    await payload.delete({ collection: 'amenities', id: splashPad })
+
+    await seedReference(payload)
+
+    const now = (await parks()).amenities!.map((a) => (typeof a === 'object' ? a.id : a))
+    expect(now).not.toContain(playground)
+    expect(await amenityNames()).toContain('Área de chapoteo')
+    expect(now).toHaveLength(rest.length + 1)
   })
 })

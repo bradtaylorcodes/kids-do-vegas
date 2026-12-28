@@ -715,22 +715,12 @@ export const seedSample = async (payload: Payload): Promise<void> => {
         data: { description: copy[locale === 'en' ? 0 : 1] },
       })
   }
-  const splashPad = await payload.create({
-    collection: 'amenities',
-    data: { name: 'Splash pad', slug: 'splash-pad' },
-  })
-  await payload.update({
-    collection: 'amenities',
-    id: splashPad.id,
-    locale: 'es',
-    data: { name: 'Área de chapoteo' },
-  })
-  const parks = idOf(
-    categories,
-    (c) => c.slug === 'parks-playgrounds',
-    'Sample splash pad needs Parks & Playgrounds',
+  const { docs: amenities } = await payload.find({ collection: 'amenities', pagination: false })
+  const splashPad = idOf(
+    amenities,
+    ({ slug }) => slug === 'splash-pad',
+    'Sample splash pad needs the Splash pad Amenity',
   )
-  await payload.update({ collection: 'categories', id: parks, data: { amenities: [splashPad.id] } })
   for (const resource of sampleResources) {
     const title = resource.title.en
     const created = await payload.create({
@@ -746,7 +736,7 @@ export const seedSample = async (payload: Payload): Promise<void> => {
         amenities: resource.splashPad
           ? [
               {
-                amenity: splashPad.id,
+                amenity: splashPad,
                 season: { startMonth: 5, startDay: 1, endMonth: 9, endDay: 30 },
               },
             ]
