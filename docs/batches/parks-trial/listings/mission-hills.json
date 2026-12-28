@@ -1,0 +1,73 @@
+{
+  "candidate": "Mission Hills Park",
+  "kind": "place",
+  "categories": ["parks-playgrounds"],
+  "area": "henderson",
+  "website": "https://www.cityofhenderson.com/Home/Components/FacilityDirectory/FacilityDirectory/257/752",
+  "description": "Kids get a playground and water play, and there are lighted ball fields, basketball courts and tennis courts. Covered picnic spots, open grass and restrooms help stretch out the visit.",
+  "sources": {
+    "data": {
+      "url": "https://maps.cityofhenderson.com/arcgis/rest/services/public/OpenDataRecreation/MapServer/6/query?returnGeometry=false&f=json&outFields=*&where=NAME%3D%27MISSION%20HILLS%20PARK%27",
+      "page": "mission-hills.txt",
+      "readOn": "2026-12-27",
+      "savedBy": "agent"
+    }
+  },
+  "facts": [
+    {
+      "field": "title",
+      "value": "Mission Hills Park",
+      "source": "data",
+      "quote": "NAME: MISSION HILLS PARK"
+    },
+    {
+      "field": "address",
+      "value": "551 Mission Dr, Henderson, NV",
+      "source": "data",
+      "quote": "ADDRESS: 551 MISSION DR"
+    },
+    {
+      "field": "phone",
+      "value": "(702) 267-4230",
+      "source": "data",
+      "quote": "PHONE: 702.267.4230"
+    },
+    {
+      "field": "amenity",
+      "value": "Playground",
+      "source": "data",
+      "quote": "PLAYGRND: Yes"
+    },
+    {
+      "field": "amenity",
+      "value": "Splash pad",
+      "source": "data",
+      "quote": "WATERPLAY: Yes"
+    },
+    {
+      "field": "amenity",
+      "value": "Sports courts",
+      "source": "data",
+      "quote": "BSKTBALL: Yes, and has lighting"
+    },
+    {
+      "field": "amenity",
+      "value": "Sports fields",
+      "source": "data",
+      "quote": "BALLFLDS: Yes, and has lighting"
+    },
+    {
+      "field": "amenity",
+      "value": "Picnic area",
+      "source": "data",
+      "quote": "PICNIC: Yes"
+    },
+    {
+      "field": "amenity",
+      "value": "Restrooms",
+      "source": "data",
+      "quote": "RESTROOMS: Yes"
+    }
+  ],
+  "suggestions": {}
+}

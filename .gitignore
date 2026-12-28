@@ -13,3 +13,8 @@ node_modules/
 *.tsbuildinfo
 next-env.d.ts
 .vercel
+
+# Research batches: saved page text is other sites' content, reviews are private, and results are rebuilt.
+/docs/batches/*/pages/
+/docs/batches/*/results.json
+/docs/batches/*/review.json

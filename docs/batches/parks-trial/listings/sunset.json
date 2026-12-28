@@ -1,0 +1,104 @@
+{
+  "candidate": "Sunset Park",
+  "kind": "place",
+  "categories": ["parks-playgrounds"],
+  "area": "east",
+  "website": "https://parkslocator.clarkcountynv.gov/Search/ParkDetail?parkId=19",
+  "description": "The county's largest park could fill a whole day. It has five playgrounds, a splash pad, a dog park, disc golf and miles of paths. You can fish the pond with a Nevada license, or play tennis, volleyball, basketball or softball.",
+  "sources": {
+    "locator": {
+      "url": "https://parkslocator.clarkcountynv.gov/Search/ParkDetail?parkId=19",
+      "page": "sunset.txt",
+      "readOn": "2026-12-27",
+      "savedBy": "agent"
+    },
+    "county": {
+      "url": "https://www.clarkcountynv.gov/government/departments/parks___recreation/services/area_reservations/sunset-park-webpage",
+      "page": "sunset-county.txt",
+      "readOn": "2026-12-27",
+      "savedBy": "agent"
+    }
+  },
+  "facts": [
+    {
+      "field": "title",
+      "value": "Sunset Park",
+      "source": "locator",
+      "quote": "Sunset Park"
+    },
+    {
+      "field": "address",
+      "value": "2601 E Sunset Rd, Las Vegas, NV 89120",
+      "source": "locator",
+      "quote": "2601 E Sunset Road Las Vegas, NV 89120"
+    },
+    {
+      "field": "phone",
+      "value": "(702) 455-8200",
+      "source": "county",
+      "quote": "(702) 455-8200"
+    },
+    {
+      "field": "hours",
+      "value": "6 a.m. to 11 p.m. daily",
+      "source": "county",
+      "quote": "Park Hours: Daily 6:00am - 11:00pm"
+    },
+    {
+      "field": "amenity",
+      "value": "Playground",
+      "source": "county",
+      "quote": "5 playgrounds"
+    },
+    {
+      "field": "amenity",
+      "value": "Splash pad",
+      "source": "county",
+      "quote": "fitness course, splash pad, disc golf course"
+    },
+    {
+      "field": "amenity",
+      "value": "Walking trail",
+      "source": "county",
+      "quote": "walking and jogging trails"
+    },
+    {
+      "field": "amenity",
+      "value": "Picnic area",
+      "source": "county",
+      "quote": "Group and individual shaded picnic areas"
+    },
+    {
+      "field": "amenity",
+      "value": "Sports courts",
+      "source": "county",
+      "quote": "8 tennis courts"
+    },
+    {
+      "field": "amenity",
+      "value": "Sports fields",
+      "source": "county",
+      "quote": "9 softball fields"
+    },
+    {
+      "field": "amenity",
+      "value": "Dog park",
+      "source": "county",
+      "quote": "a dog park"
+    },
+    {
+      "field": "amenity",
+      "value": "Fishing pond",
+      "source": "county",
+      "quote": "a lake where you can fish for free, with a fishing license"
+    },
+    {
+      "field": "amenity",
+      "value": "Restrooms",
+      "source": "county",
+      "quote": "8 tennis courts & restrooms"
+    }
+  ],
+  "suggestions": {},
+  "conflicts": []
+}

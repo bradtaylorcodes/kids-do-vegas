@@ -1,0 +1,67 @@
+{
+  "candidate": "Battle Born Park",
+  "kind": "place",
+  "categories": ["parks-playgrounds"],
+  "area": "southwest-enterprise",
+  "website": "https://parkslocator.clarkcountynv.gov/Search/ParkDetail?parkId=124",
+  "description": "Kids can cool off at the splash pad, climb on shaded playgrounds or take on the obstacle course. Paved paths wind through the park, with open grass and shaded seating for grown-ups.",
+  "sources": {
+    "county": {
+      "url": "https://parkslocator.clarkcountynv.gov/Search/ParkDetail?parkId=124",
+      "page": "battle-born.txt",
+      "readOn": "2026-12-27",
+      "savedBy": "agent"
+    }
+  },
+  "facts": [
+    {
+      "field": "title",
+      "value": "Battle Born Park",
+      "source": "county",
+      "quote": "Battle Born Park"
+    },
+    {
+      "field": "address",
+      "value": "9959 S Lindell Rd, Las Vegas, NV 89139",
+      "source": "county",
+      "quote": "9959 S Lindell Rd Las Vegas, NV 89139"
+    },
+    {
+      "field": "phone",
+      "value": "(702) 455-8200",
+      "source": "county",
+      "quote": "(702) 455-8200"
+    },
+    {
+      "field": "amenity",
+      "value": "Playground",
+      "source": "county",
+      "quote": "well-maintained covered playgrounds"
+    },
+    {
+      "field": "amenity",
+      "value": "Shaded play area",
+      "source": "county",
+      "quote": "covered playgrounds, offering shade for comfortable enjoyment"
+    },
+    {
+      "field": "amenity",
+      "value": "Splash pad",
+      "source": "county",
+      "quote": "refreshing fun at the exciting splash pad"
+    },
+    {
+      "field": "amenity",
+      "value": "Walking trail",
+      "source": "county",
+      "quote": "paved walking paths that wind through the park"
+    },
+    {
+      "field": "amenity",
+      "value": "Dog park",
+      "source": "county",
+      "quote": "DOG PARK"
+    }
+  ],
+  "suggestions": {}
+}

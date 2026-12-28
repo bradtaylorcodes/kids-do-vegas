@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Review batch</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --line: light-dark(#d5d8dc, #43484e);
+        --soft: light-dark(#f4f5f6, #25282c);
+        --muted: light-dark(#59616b, #a9b0b8);
+        --right: light-dark(#17693a, #7fd6a0);
+        --wrong: light-dark(#8a5200, #f0b45c);
+        --serious: light-dark(#b3261e, #ff9a92);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        color: light-dark(#1c2024, #eceef0);
+        background: light-dark(#fff, #191b1e);
+      }
+      header {
+        padding: 16px 24px;
+        border-bottom: 1px solid var(--line);
+      }
+      h1 {
+        margin: 0 0 4px;
+        font-size: 20px;
+      }
+      h2 {
+        margin: 0;
+        font-size: 24px;
+      }
+      p {
+        margin: 4px 0;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 280px minmax(0, 900px);
+      }
+      nav {
+        position: sticky;
+        top: 0;
+        align-self: start;
+        max-height: 100vh;
+        overflow: auto;
+        padding: 12px;
+      }
+      nav button {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        width: 100%;
+        padding: 8px 12px;
+        border: 0;
+        text-align: left;
+        background: none;
+      }
+      nav button[aria-current='true'] {
+        background: var(--soft);
+        font-weight: 600;
+      }
+      main {
+        padding: 24px;
+      }
+      button,
+      input,
+      textarea {
+        font: inherit;
+        color: inherit;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: transparent;
+      }
+      button {
+        padding: 6px 12px;
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 2px solid light-dark(#0b57d0, #a8c7fa);
+        outline-offset: 2px;
+      }
+      input,
+      textarea {
+        width: 100%;
+        padding: 8px;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .count {
+        color: var(--muted);
+        font-weight: 400;
+        white-space: nowrap;
+      }
+      .notes {
+        margin: 16px 0;
+        padding: 12px 12px 12px 32px;
+        border-radius: 6px;
+        background: var(--soft);
+      }
+      .item {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 4px 24px;
+        margin: 0;
+        padding: 16px 0;
+        border: 0;
+        border-top: 1px solid var(--line);
+      }
+      .value {
+        font-weight: 600;
+        overflow-wrap: anywhere;
+      }
+      blockquote {
+        margin: 4px 0;
+        overflow-wrap: anywhere;
+      }
+      .marks {
+        display: flex;
+        gap: 6px;
+        align-self: start;
+      }
+      .marks button[aria-pressed='true'] {
+        font-weight: 600;
+        border-color: currentColor;
+        box-shadow: inset 0 0 0 1px currentColor;
+      }
+      .right[aria-pressed='true'] {
+        color: var(--right);
+      }
+      .wrong[aria-pressed='true'] {
+        color: var(--wrong);
+      }
+      .serious[aria-pressed='true'],
+      #error {
+        color: var(--serious);
+      }
+      .actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 16px;
+      }
+      .primary {
+        font-weight: 600;
+        border-color: currentColor;
+      }
+      .item input {
+        grid-column: 1 / -1;
+      }
+      @media (max-width: 760px) {
+        .layout,
+        .item {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        nav {
+          position: static;
+          max-height: 240px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Review batch</h1>
+      <p id="score"></p>
+      <p class="muted">
+        Seriously wrong means the wrong place, a closed park or an Amenity that isn't there. Mark
+        anything wrong, then use the button at the end for the rest. Everything saves as you go.
+      </p>
+      <p id="error" role="alert"></p>
+    </header>
+    <div class="layout">
+      <nav aria-label="Listings"></nav>
+      <main></main>
+    </div>
+    <script type="module">
+      const marks = [
+        ['right', 'Right'],
+        ['wrong', 'Wrong'],
+        ['serious', 'Seriously wrong'],
+      ]
+      const idleAfter = 60_000
+
+      /** Page text is untrusted, so it's only ever added as text, never as HTML. */
+      const element = (tag, props = {}, ...children) => {
+        const node = Object.assign(document.createElement(tag), props)
+        node.append(...children)
+        return node
+      }
+
+      const data = await (await fetch('/data')).json()
+      let current = Math.max(
+        0,
+        data.listings.findIndex((listing) => checked(listing) < listing.items.length),
+      )
+      let lastActive = Date.now()
+
+      function checked({ items, review }) {
+        return items.filter(({ id }) => review.marks[id]).length
+      }
+
+      /** Opens the source at the quote, in browsers that support it. */
+      const quoteLink = ({ url, quote }) => {
+        const start = quote?.split(/\s+/).slice(0, 6).join(' ')
+        const text = start && encodeURIComponent(start).replaceAll('-', '%2D')
+        return text && !url.includes('#') ? `${url}#:~:text=${text}` : url
+      }
+
+      const showScore = () => {
+        const { score } = data
+        const percent = (part, whole) => (whole ? `${((100 * part) / whole).toFixed(1)}%` : '–')
+        document.querySelector('#score').textContent = [
+          `Ready: ${score.ready} of ${score.trialListings} (needs two-thirds)`,
+          `Wrong: ${score.wrongFacts} of ${score.checkedFacts} checked, ${percent(score.wrongFacts, score.checkedFacts)} (at most 5%)`,
+          `Serious errors in ready Listings: ${score.seriousErrors} (must be 0)`,
+          `Left to check: ${score.uncheckedFacts}`,
+          `Time: ${Math.round(score.seconds / 60)} min`,
+        ].join(' · ')
+      }
+
+      const showList = () => {
+        document.querySelector('nav').replaceChildren(
+          ...data.listings.map((listing, i) => {
+            const button = element(
+              'button',
+              { type: 'button', onclick: () => open(i) },
+              element('span', {}, listing.candidate),
+              element(
+                'span',
+                { className: 'count' },
+                `${listing.status === 'ready' ? '' : 'needs you · '}${checked(listing)}/${listing.items.length}`,
+              ),
+            )
+            button.setAttribute('aria-current', String(i === current))
+            return button
+          }),
+        )
+      }
+
+      // One save at a time, so an older one can't land after a newer one.
+      let saving = Promise.resolve()
+      const save = (listing = data.listings[current]) => {
+        const body = JSON.stringify({ candidate: listing.candidate, review: listing.review })
+        saving = saving.then(async () => {
+          const error = document.querySelector('#error')
+          try {
+            const response = await fetch('/save', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body,
+            })
+            if (!response.ok) throw new Error(await response.text())
+            data.score = await response.json()
+            error.textContent = ''
+            showScore()
+          } catch (cause) {
+            error.textContent = `Not saved: ${cause.message}. Is the review command still running?`
+          }
+        })
+        return saving
+      }
+
+      const showItem = (listing, item) => {
+        const { marks: saved } = listing.review
+        const note = element('input', {
+          value: saved[item.id]?.note ?? '',
+          placeholder: "What's right instead?",
+          hidden: !saved[item.id] || saved[item.id].mark === 'right',
+          onchange: () => {
+            saved[item.id].note = note.value
+            save(listing)
+          },
+        })
+        note.setAttribute('aria-label', `Note on ${item.label}`)
+        const buttons = marks.map(([mark, text]) => {
+          const button = element('button', { type: 'button', className: mark }, text)
+          button.onclick = () => {
+            if (saved[item.id]?.mark === mark) delete saved[item.id]
+            else saved[item.id] = { ...saved[item.id], mark }
+            refresh()
+            showList()
+            save(listing)
+          }
+          return button
+        })
+        const refresh = () => {
+          buttons.forEach((button, i) =>
+            button.setAttribute('aria-pressed', String(saved[item.id]?.mark === marks[i][0])),
+          )
+          note.hidden = !saved[item.id] || saved[item.id].mark === 'right'
+        }
+        refresh()
+        const details = element(
+          'div',
+          {},
+          element('div', { className: 'muted' }, item.label),
+          element('div', { className: 'value' }, item.value),
+        )
+        if (item.quote) details.append(element('blockquote', {}, `“${item.quote}”`))
+        if (item.basis) details.append(element('p', { className: 'muted' }, item.basis))
+        if (item.url) {
+          const link = { href: quoteLink(item), target: '_blank', rel: 'noreferrer' }
+          details.append(element('a', link, `Open ${new URL(item.url).hostname}`))
+        }
+        const row = element(
+          'div',
+          { className: 'item' },
+          details,
+          element('div', { className: 'marks' }, ...buttons),
+          note,
+        )
+        row.setAttribute('role', 'group')
+        row.setAttribute('aria-label', `${item.label}: ${item.value}`)
+        return row
+      }
+
+      const showListing = () => {
+        const listing = data.listings[current]
+        const main = document.querySelector('main')
+        if (!listing) return main.replaceChildren('No Listings researched yet.')
+        const notes = [
+          ...listing.confirmed,
+          ...listing.problems,
+          ...(listing.byRule.length
+            ? [`Filled in by your rules: ${listing.byRule.join(', ')}`]
+            : []),
+          ...listing.suggestedAmenities.map((name) => `Left out, but possible: ${name}`),
+        ]
+        const note = element('textarea', {
+          id: 'note',
+          rows: 3,
+          value: listing.review.note,
+          onchange: () => {
+            listing.review.note = note.value
+            save(listing)
+          },
+        })
+        const isLast = current === data.listings.length - 1
+        const passRest = () => {
+          const { marks: saved } = listing.review
+          for (const { id } of listing.items) saved[id] ??= { mark: 'right' }
+          if (!isLast) return open(current + 1)
+          save(listing)
+          showList()
+          showListing()
+        }
+        main.replaceChildren(
+          element('h2', {}, listing.candidate),
+          element(
+            'p',
+            { className: 'muted' },
+            listing.status === 'ready' ? 'Ready' : 'Needs you, because:',
+          ),
+          ...(notes.length
+            ? [
+                element(
+                  'ul',
+                  { className: 'notes' },
+                  ...notes.map((text) => element('li', {}, text)),
+                ),
+              ]
+            : []),
+          ...listing.items.map((item) => showItem(listing, item)),
+          element('label', { htmlFor: 'note' }, 'Anything missing, or wrong overall?'),
+          note,
+          element(
+            'p',
+            { className: 'actions' },
+            element(
+              'button',
+              { type: 'button', className: 'primary', onclick: passRest },
+              'Everything else is right',
+            ),
+            element(
+              'button',
+              { type: 'button', hidden: isLast, onclick: () => open(current + 1) },
+              'Skip for now',
+            ),
+          ),
+        )
+      }
+
+      const open = (i) => {
+        save()
+        current = i
+        showList()
+        showListing()
+        scrollTo(0, 0)
+        document.querySelector('nav [aria-current="true"]').scrollIntoView({ block: 'nearest' })
+      }
+
+      for (const type of ['pointermove', 'keydown', 'scroll', 'click']) {
+        addEventListener(type, () => (lastActive = Date.now()), { passive: true })
+      }
+      // Reading a source in another tab counts for up to a minute.
+      setInterval(() => {
+        const listing = data.listings[current]
+        if (listing && Date.now() - lastActive < idleAfter) listing.review.seconds += 1
+      }, 1000)
+      setInterval(() => {
+        if (data.listings.length && Date.now() - lastActive < idleAfter) save()
+      }, 30_000)
+
+      showScore()
+      showList()
+      showListing()
+    </script>
+  </body>
+</html>

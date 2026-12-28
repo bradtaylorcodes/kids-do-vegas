@@ -1,0 +1,67 @@
+{
+  "candidate": "Discovery Park",
+  "kind": "place",
+  "categories": ["parks-playgrounds"],
+  "area": "henderson",
+  "website": "https://www.cityofhenderson.com/Home/Components/FacilityDirectory/FacilityDirectory/222/752",
+  "description": "A neighborhood park with a playground, ball fields, open grass and covered picnic spots. Lighted courts for basketball, tennis, volleyball and racquetball mean you can play into the evening.",
+  "sources": {
+    "data": {
+      "url": "https://maps.cityofhenderson.com/arcgis/rest/services/public/OpenDataRecreation/MapServer/6/query?returnGeometry=false&f=json&outFields=*&where=NAME%3D%27DISCOVERY%20PARK%27",
+      "page": "discovery.txt",
+      "readOn": "2026-12-27",
+      "savedBy": "agent"
+    }
+  },
+  "facts": [
+    {
+      "field": "title",
+      "value": "Discovery Park",
+      "source": "data",
+      "quote": "NAME: DISCOVERY PARK"
+    },
+    {
+      "field": "address",
+      "value": "2011 Paseo Verde Pkwy, Henderson, NV",
+      "source": "data",
+      "quote": "ADDRESS: 2011 PASEO VERDE PKWY"
+    },
+    {
+      "field": "phone",
+      "value": "(702) 267-5817",
+      "source": "data",
+      "quote": "PHONE: 702.267.5817"
+    },
+    {
+      "field": "amenity",
+      "value": "Playground",
+      "source": "data",
+      "quote": "PLAYGRND: Yes"
+    },
+    {
+      "field": "amenity",
+      "value": "Sports courts",
+      "source": "data",
+      "quote": "TENNIS: Yes, and has lighting"
+    },
+    {
+      "field": "amenity",
+      "value": "Sports fields",
+      "source": "data",
+      "quote": "BALLFLDS: Yes"
+    },
+    {
+      "field": "amenity",
+      "value": "Picnic area",
+      "source": "data",
+      "quote": "PICNIC: Yes"
+    },
+    {
+      "field": "amenity",
+      "value": "Restrooms",
+      "source": "data",
+      "quote": "RESTROOMS: Yes"
+    }
+  ],
+  "suggestions": {}
+}

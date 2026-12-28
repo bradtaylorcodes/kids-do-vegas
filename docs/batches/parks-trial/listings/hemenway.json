@@ -1,0 +1,61 @@
+{
+  "candidate": "Hemenway Valley Park",
+  "kind": "place",
+  "categories": ["parks-playgrounds"],
+  "area": "boulder-city",
+  "website": "https://www.bcnv.org/facilities/facility/details/hemenwayvalleypark-10",
+  "description": "Watch for bighorn sheep, which come down from the mountains to graze here. There is also playground equipment, a nature trail, tennis and basketball courts, softball fields and a view of Lake Mead.",
+  "sources": {
+    "city": {
+      "url": "https://www.bcnv.org/facilities/facility/details/hemenwayvalleypark-10",
+      "page": "hemenway.txt",
+      "readOn": "2026-12-27",
+      "savedBy": "agent"
+    }
+  },
+  "facts": [
+    {
+      "field": "title",
+      "value": "Hemenway Valley Park",
+      "source": "city",
+      "quote": "Hemenway Valley Park"
+    },
+    {
+      "field": "address",
+      "value": "401 Ville Dr, Boulder City, NV 89005",
+      "source": "city",
+      "quote": "401 Ville Drive Boulder City, NV 89005"
+    },
+    {
+      "field": "amenity",
+      "value": "Playground",
+      "source": "city",
+      "quote": "playground equipment"
+    },
+    {
+      "field": "amenity",
+      "value": "Sports courts",
+      "source": "city",
+      "quote": "2 lighted tennis courts"
+    },
+    {
+      "field": "amenity",
+      "value": "Sports fields",
+      "source": "city",
+      "quote": "2 lighted softball fields"
+    },
+    {
+      "field": "amenity",
+      "value": "Walking trail",
+      "source": "city",
+      "quote": "a nature trail located just northeast of the park"
+    },
+    {
+      "field": "amenity",
+      "value": "Picnic area",
+      "source": "city",
+      "quote": "Picnic Shelters"
+    }
+  ],
+  "suggestions": {}
+}

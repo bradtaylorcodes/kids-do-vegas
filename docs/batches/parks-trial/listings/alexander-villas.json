@@ -1,0 +1,80 @@
+{
+  "candidate": "Alexander Villas Park",
+  "kind": "place",
+  "categories": ["parks-playgrounds"],
+  "area": "east",
+  "website": "https://parkslocator.clarkcountynv.gov/Search/ParkDetail?parkId=40",
+  "description": "A neighborhood park with a playground, water play, basketball courts and softball fields. There is a walking path and a fitness area too. Picnic areas are first come, first served.",
+  "sources": {
+    "locator": {
+      "url": "https://parkslocator.clarkcountynv.gov/Search/ParkDetail?parkId=40",
+      "page": "alexander-villas.txt",
+      "readOn": "2026-12-27",
+      "savedBy": "agent"
+    }
+  },
+  "facts": [
+    {
+      "field": "title",
+      "value": "Alexander Villas Park",
+      "source": "locator",
+      "quote": "Alexander Villas Park"
+    },
+    {
+      "field": "address",
+      "value": "3620 Lincoln Rd, Las Vegas, NV 89115",
+      "source": "locator",
+      "quote": "3620 Lincoln Road Las Vegas, NV 89115"
+    },
+    {
+      "field": "phone",
+      "value": "(702) 455-8200",
+      "source": "locator",
+      "quote": "(702) 455-8200"
+    },
+    {
+      "field": "amenity",
+      "value": "Playground",
+      "source": "locator",
+      "quote": "a water play park and playground"
+    },
+    {
+      "field": "amenity",
+      "value": "Splash pad",
+      "source": "locator",
+      "quote": "a water play park and playground"
+    },
+    {
+      "field": "amenity",
+      "value": "Sports courts",
+      "source": "locator",
+      "quote": "outdoor basketball courts"
+    },
+    {
+      "field": "amenity",
+      "value": "Sports fields",
+      "source": "locator",
+      "quote": "softball fields"
+    },
+    {
+      "field": "amenity",
+      "value": "Picnic area",
+      "source": "locator",
+      "quote": "Picnic areas are available"
+    },
+    {
+      "field": "amenity",
+      "value": "Walking trail",
+      "source": "locator",
+      "quote": "fitness area and walking path"
+    },
+    {
+      "field": "amenity",
+      "value": "Restrooms",
+      "source": "locator",
+      "quote": "RESTROOM"
+    }
+  ],
+  "suggestions": {},
+  "conflicts": []
+}

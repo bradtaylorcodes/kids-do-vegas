@@ -1,0 +1,86 @@
+{
+  "candidate": "Floyd Lamb Park at Tule Springs",
+  "kind": "place",
+  "categories": ["parks-playgrounds"],
+  "area": "northwest",
+  "website": "https://www.lasvegasnevada.gov/Residents/Parks-Facilities/Floyd-Lamb-Park",
+  "description": "Lakes, wildlife and mountain views surround the historic Tule Springs Ranch. Walk or jog the paths, ride the mountain bike trails and pump track, or fish with a Nevada license. The entry gate takes cards, not cash.",
+  "sources": {
+    "city": {
+      "url": "https://www.lasvegasnevada.gov/Residents/Parks-Facilities/Floyd-Lamb-Park",
+      "page": "floyd-lamb.txt",
+      "readOn": "2026-12-27",
+      "savedBy": "agent"
+    }
+  },
+  "facts": [
+    {
+      "field": "title",
+      "value": "Floyd Lamb Park at Tule Springs",
+      "source": "city",
+      "quote": "Floyd Lamb Park at Tule Springs is a welcome oasis"
+    },
+    {
+      "field": "address",
+      "value": "9200 Tule Springs Rd, Las Vegas, NV 89131",
+      "source": "city",
+      "quote": "9200 Tule Springs Road, 89131"
+    },
+    {
+      "field": "phone",
+      "value": "702-229-8100",
+      "source": "city",
+      "quote": "702-229-8100"
+    },
+    {
+      "field": "hours",
+      "value": "April–September: 8 a.m. to 8 p.m. October–March: 8 a.m. to 5 p.m.",
+      "source": "city",
+      "quote": "in the summer months (April–September) are 8 a.m. to 8 p.m., and in the winter months (October–March) 8 a.m. to 5 p.m."
+    },
+    {
+      "field": "costTier",
+      "value": "paid",
+      "source": "city",
+      "quote": "There is a $6 per vehicle entrance fee"
+    },
+    {
+      "field": "priceNote",
+      "value": "$6 per vehicle, by debit or credit card",
+      "source": "city",
+      "quote": "There is a $6 per vehicle entrance fee that is payable by debit or credit card"
+    },
+    {
+      "field": "amenity",
+      "value": "Walking trail",
+      "source": "city",
+      "quote": "Walking/jogging paths"
+    },
+    {
+      "field": "amenity",
+      "value": "Fishing pond",
+      "source": "city",
+      "quote": "Fishing ponds"
+    },
+    {
+      "field": "amenity",
+      "value": "Picnic area",
+      "source": "city",
+      "quote": "Reservable picnic areas"
+    },
+    {
+      "field": "amenity",
+      "value": "Restrooms",
+      "source": "city",
+      "quote": "Restrooms"
+    },
+    {
+      "field": "amenity",
+      "value": "Sports courts",
+      "source": "city",
+      "quote": "Volleyball court"
+    }
+  ],
+  "suggestions": {},
+  "conflicts": []
+}

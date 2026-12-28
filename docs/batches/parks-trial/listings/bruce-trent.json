@@ -1,0 +1,56 @@
+{
+  "candidate": "Bruce Trent Park",
+  "kind": "place",
+  "categories": ["parks-playgrounds"],
+  "area": "summerlin",
+  "website": "https://www.lasvegasnevada.gov/Residents/Parks-Facilities/Bruce-Trent-Park",
+  "description": "Come on a Wednesday from 2 to 8 p.m. for the weekly farmer's market. The park also has a fitness course and summer water play.",
+  "sources": {
+    "city": {
+      "url": "https://www.lasvegasnevada.gov/Residents/Parks-Facilities/Bruce-Trent-Park",
+      "page": "bruce-trent.txt",
+      "readOn": "2026-12-27",
+      "savedBy": "agent"
+    },
+    "list": {
+      "url": "https://www.lasvegasnevada.gov/Residents/Parks-Facilities",
+      "page": "las-vegas-parks.txt",
+      "readOn": "2026-12-27",
+      "savedBy": "agent"
+    }
+  },
+  "facts": [
+    {
+      "field": "title",
+      "value": "Bruce Trent Park",
+      "source": "city",
+      "quote": "Bruce Trent Park"
+    },
+    {
+      "field": "address",
+      "value": "8851 Vegas Dr, Las Vegas, NV 89128",
+      "source": "city",
+      "quote": "8851 Vegas Drive, 89128"
+    },
+    {
+      "field": "hours",
+      "value": "7 a.m. – 11 p.m.",
+      "source": "city",
+      "quote": "7 a.m. – 11 p.m."
+    },
+    {
+      "field": "amenity",
+      "value": "Splash pad",
+      "season": {
+        "startMonth": 5,
+        "startDay": 1,
+        "endMonth": 9,
+        "endDay": 30
+      },
+      "source": "list",
+      "quote": "Water play features open for the summer by May 1 and close for the winter Sept. 30."
+    }
+  ],
+  "suggestions": {},
+  "conflicts": []
+}
