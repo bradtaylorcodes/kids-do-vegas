@@ -34,9 +34,9 @@
     },
     {
       "field": "hours",
-      "value": "Trails: dawn to dusk daily",
+      "value": "Trails: dawn to dusk daily. Nature Center: Tuesday to Sunday, 9 a.m. to 3 p.m.",
       "source": "county",
-      "quote": "Open Daily Dawn to Dusk"
+      "quote": "Open Daily Dawn to Dusk Park trails are open on holidays. Nature Center: Open Tuesday – Sunday, 9 am to 3 pm"
     },
     {
       "field": "costTier",
@@ -64,10 +64,11 @@
     }
   ],
   "suggestions": {},
-  "conflicts": [
+  "conflicts": [],
+  "editorConfirmed": [
     {
-      "field": "hours",
-      "note": "The Nature Center is open Tuesday to Sunday on the park's own page, but Tuesday to Saturday in the Parks Locator."
+      "note": "The park is open. The Nature Center is open Tuesday to Sunday, 9 a.m. to 3 p.m., and only closed for some holidays.",
+      "on": "2026-12-28"
     }
   ]
 }

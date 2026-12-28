@@ -1645,12 +1645,6 @@
   },
   {
     "candidate": "Wetlands Park",
-    "claim": "{\"field\":\"hours\",\"value\":\"Trails: dawn to dusk daily\",\"source\":\"county\",\"quote\":\"Open Daily Dawn to Dusk\"}",
-    "supported": true,
-    "reason": "The county page says park trails are open daily, dawn to dusk."
-  },
-  {
-    "candidate": "Wetlands Park",
     "claim": "{\"field\":\"costTier\",\"value\":\"free\",\"source\":\"county\",\"quote\":\"Wetlands Park is free to visit.\"}",
     "supported": true,
     "reason": "The county page states that Wetlands Park is free to visit."
@@ -1684,6 +1678,12 @@
     "claim": "{\"field\":\"description\",\"value\":\"Walk miles of paved and unpaved trails and look for the wildlife that lives here. The Nature Center has videos, displays and interactive exhibits about the wetlands.\"}",
     "supported": true,
     "reason": "The locator page supports the paved and unpaved trails, wildlife, and Nature Center videos, displays and interactive exhibits."
+  },
+  {
+    "candidate": "Wetlands Park",
+    "claim": "{\"field\":\"hours\",\"value\":\"Trails: dawn to dusk daily. Nature Center: Tuesday to Sunday, 9 a.m. to 3 p.m.\",\"source\":\"county\",\"quote\":\"Open Daily Dawn to Dusk Park trails are open on holidays. Nature Center: Open Tuesday – Sunday, 9 am to 3 pm\"}",
+    "supported": true,
+    "reason": "The county page says trails are open daily dawn to dusk and the Nature Center is open Tuesday to Sunday, 9 am to 3 pm, which the Editor confirmed despite the locator's out-of-date Tuesday to Saturday."
   },
   {
     "candidate": "Willows Park (Summerlin)",
