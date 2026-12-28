@@ -1,6 +1,8 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { refuseNonLocalDatabase } from '../../src/seed/localDatabase'
+import { refuseImportDatabase, refuseNonLocalDatabase } from '../../src/seed/localDatabase'
+
+afterEach(() => vi.unstubAllEnvs())
 
 describe('the seed only runs against a local database', () => {
   it.each([
@@ -24,5 +26,32 @@ describe('the seed only runs against a local database', () => {
     ['an empty DATABASE_URL', '', /not set/],
   ])('refuses %s', (_case, url, reason) => {
     expect(refuseNonLocalDatabase(url)).toMatch(reason)
+  })
+
+  it('refuses a URL without a host when PGHOST is remote, since pg would connect to that', () => {
+    vi.stubEnv('PGHOST', 'db.example.com')
+    expect(refuseNonLocalDatabase('postgres:///kidsdovegas')).toMatch(/db\.example\.com/)
+    expect(refuseImportDatabase('postgres:///kidsdovegas', undefined)).toMatch(/db\.example\.com/)
+  })
+})
+
+describe('refuseImportDatabase', () => {
+  const local = 'postgres://postgres:postgres@127.0.0.1:5432/kidsdovegas'
+  const remote = 'postgres://user:pass@db.example.com/kidsdovegas'
+
+  it('allows this machine, and another database only when it is named', () => {
+    expect(refuseImportDatabase(local, undefined)).toBeNull()
+    expect(refuseImportDatabase(remote, 'db.example.com')).toBeNull()
+  })
+
+  it.each([
+    [undefined, undefined],
+    [remote, undefined],
+    [remote, 'other.example.com'],
+    [local, 'db.example.com'],
+    [`${local}?host=db.example.com`, undefined],
+    [`${remote}?hostaddr=10.0.0.1`, 'db.example.com'],
+  ])('refuses %s with the host %s', (url, host) => {
+    expect(refuseImportDatabase(url, host)).toMatch(/DATABASE_URL/)
   })
 })

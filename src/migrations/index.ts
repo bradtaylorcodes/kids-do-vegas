@@ -10,6 +10,7 @@ import * as migration_20261213_010426_listing_last_verified_translation_status f
 import * as migration_20261220_011009_translation_cache from './20261220_011009_translation_cache';
 import * as migration_20261221_053127_unified_listings from './20261221_053127_unified_listings';
 import * as migration_20261223_010016_category_description from './20261223_010016_category_description';
+import * as migration_20261228_075322_researched_listings from './20261228_075322_researched_listings';
 
 export const migrations = [
   {
@@ -70,6 +71,11 @@ export const migrations = [
   {
     up: migration_20261223_010016_category_description.up,
     down: migration_20261223_010016_category_description.down,
-    name: '20261223_010016_category_description'
+    name: '20261223_010016_category_description',
+  },
+  {
+    up: migration_20261228_075322_researched_listings.up,
+    down: migration_20261228_075322_researched_listings.down,
+    name: '20261228_075322_researched_listings'
   },
 ];

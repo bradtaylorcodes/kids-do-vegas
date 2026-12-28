@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "batch:check": "tsx src/scripts/checkBatch.ts",
+    "batch:import": "cross-env NODE_ENV=production NODE_OPTIONS=--no-deprecation tsx src/scripts/importBatch.ts",
     "batch:judge": "tsx src/scripts/judgeBatch.ts",
     "batch:review": "tsx src/scripts/reviewBatch.ts",
     "batch:save": "tsx src/scripts/savePage.ts",

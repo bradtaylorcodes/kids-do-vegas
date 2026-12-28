@@ -136,6 +136,24 @@ describe('Last Verified', () => {
 })
 
 describe('Mark verified today', () => {
+  it('gives a researched Listing its first date, which later saves keep', async () => {
+    const { id, lastVerified } = await createResource({
+      source: {
+        kind: 'researched',
+        sourceId: 'trial/Cornerstone Park',
+        checkedOn: longAgo,
+        checkedAgainst: 'official-website',
+      },
+    })
+    expect(lastVerified).toBeNull()
+    const saved = await payload.update({ collection: 'listings', id, data: { costTier: 'paid' } })
+    expect(saved.lastVerified).toBeNull()
+
+    const verified = await markVerifiedToday({ payload, collection: 'listings', id })
+    expect(dateOf(verified.lastVerified)).toBe(today())
+    expect(verified.source.checkedOn).toBe(longAgo)
+  })
+
   it('sets Last Verified to today, for a Resource or an Event', async () => {
     const resource = await createResource()
     const event = await createEvent()

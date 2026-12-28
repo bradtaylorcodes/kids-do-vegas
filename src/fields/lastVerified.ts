@@ -1,23 +1,22 @@
 import { APIError, type DateField, type Endpoint, type Payload, type PayloadRequest } from 'payload'
 
-import { dateInLasVegas } from './lasVegasTime'
+import { dateInLasVegas, dayOnly } from './lasVegasTime'
+import { sourceKindOf } from './sourceKind'
 
 /** Set in a write's `context` to set Last Verified to today. Only `markVerifiedToday` does. */
 export const markVerifiedContextKey = 'markVerifiedToday'
 
-/**
- * Today in Las Vegas, stored at noon UTC so the date reads the same in any US time zone, the
- * way the admin's day-only date picker stores a date.
- */
-export const lastVerifiedToday = (now: Date = new Date()): string =>
-  `${dateInLasVegas(now)}T12:00:00.000Z`
+/** Today in Las Vegas, as a Listing stores a date. */
+export const lastVerifiedToday = (now: Date = new Date()): string => dayOnly(dateInLasVegas(now))
 
-const isHandEntered = (source: unknown): boolean =>
-  (source as { kind?: string } | undefined)?.kind === 'hand-entered'
+/** Whether a person checks this Listing. Collected ones are kept up to date by their Collector. */
+const canBeVerified = (source: unknown): boolean =>
+  ['hand-entered', 'researched'].includes(sourceKindOf(source) ?? '')
 
 /**
- * The date a person last confirmed a hand-entered Listing is accurate. It starts as the day
- * the Listing is created and changes only through "Mark verified today": every other write,
+ * The date a person last confirmed a Listing is accurate. For a hand-entered one it starts as
+ * the day the Listing is created. A researched one starts without it, because no person may
+ * have checked it. After that it changes only through "Mark verified today": every other write,
  * including an ordinary save from the admin, keeps the stored date whatever it sends.
  * Collected Listings have none.
  */
@@ -30,7 +29,7 @@ export const lastVerifiedField = (): DateField => ({
     readOnly: true,
     date: { pickerAppearance: 'dayOnly', displayFormat: 'MMM d, yyyy' },
     description: 'The day you last checked this is accurate. Saving doesn’t change it.',
-    condition: (data) => isHandEntered(data?.source),
+    condition: (data) => canBeVerified(data?.source),
     components: {
       afterInput: ['/components/admin/MarkVerifiedToday#MarkVerifiedToday'],
     },
@@ -39,8 +38,9 @@ export const lastVerifiedField = (): DateField => ({
     beforeChange: [
       ({ context, data, operation, originalDoc }) => {
         const source = data?.source ?? originalDoc?.source
-        if (!isHandEntered(source)) return null
-        if (operation === 'create' || context[markVerifiedContextKey]) return lastVerifiedToday()
+        if (!canBeVerified(source)) return null
+        const enteredNow = operation === 'create' && sourceKindOf(source) === 'hand-entered'
+        if (enteredNow || context[markVerifiedContextKey]) return lastVerifiedToday()
         return (originalDoc?.lastVerified as null | string | undefined) ?? null
       },
     ],
@@ -51,7 +51,7 @@ export const lastVerifiedField = (): DateField => ({
 export type ListingCollection = 'listings'
 
 /**
- * Records that a person checked a hand-entered Listing today: sets its Last Verified to today
+ * Records that a person checked a Listing today: sets its Last Verified to today
  * and changes nothing else. A Listing with unpublished changes keeps them unpublished: the
  * new date goes on the draft, and visitors see it once the draft is published. Refuses a collected Listing with
  * a 400.
@@ -71,8 +71,8 @@ export const markVerifiedToday = async ({
 }) => {
   const access = req ? { req, overrideAccess: false } : {}
   const latest = await payload.findByID({ collection, id, draft: true, depth: 0, ...access })
-  if (!isHandEntered(latest.source)) {
-    throw new APIError('Only a hand-entered Listing has a Last Verified date.', 400)
+  if (!canBeVerified(latest.source)) {
+    throw new APIError('A collected Listing has no Last Verified date.', 400)
   }
   return payload.update({
     collection,

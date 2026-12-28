@@ -100,8 +100,16 @@ export async function DetailPage({ params, kind }: DetailProps & { kind: DetailK
   setRequestLocale(locale)
   const listing = await getListingDetail(kind, slug, locale)
   if (!listing) notFound()
-  const { locations, categories, translationStatus, organization, lastVerified, website, phone } =
-    listing
+  const {
+    locations,
+    categories,
+    translationStatus,
+    organization,
+    lastVerified,
+    checked,
+    website,
+    phone,
+  } = listing
   const [events, t, browse, site] = await Promise.all([
     getEventsAtLocations(
       locations.map((l) => l.id),
@@ -111,6 +119,10 @@ export async function DetailPage({ params, kind }: DetailProps & { kind: DetailK
     getTranslations('Browse'),
     getTranslations('Site'),
   ])
+  const day = (date: string) =>
+    new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: lasVegasTimeZone }).format(
+      new Date(date),
+    )
   const place = kind === 'place'
   const lang = listingLang(locale, translationStatus)
   const { icon, color } = categoryArt(categories[0]?.slug)
@@ -258,7 +270,7 @@ export async function DetailPage({ params, kind }: DetailProps & { kind: DetailK
           </div>
         </div>
       )}
-      {(organization || lastVerified) && (
+      {(organization || lastVerified || checked) && (
         <footer className="flex flex-wrap justify-between gap-3 border-t border-line pt-5 text-label text-muted">
           {organization && (
             <p>
@@ -270,15 +282,21 @@ export async function DetailPage({ params, kind }: DetailProps & { kind: DetailK
               )}
             </p>
           )}
-          {lastVerified && (
-            <time dateTime={lastVerified}>
-              {t('verified', {
-                date: new Intl.DateTimeFormat(locale, {
-                  dateStyle: 'medium',
-                  timeZone: lasVegasTimeZone,
-                }).format(new Date(lastVerified)),
-              })}
-            </time>
+          {(lastVerified || checked) && (
+            <div className="space-y-1">
+              {lastVerified && (
+                <time className="block" dateTime={lastVerified}>
+                  {t('verified', { date: day(lastVerified) })}
+                </time>
+              )}
+              {checked && (
+                <time className="block" dateTime={checked.on}>
+                  {t(checked.cityData ? 'checkedCityData' : 'checkedWebsite', {
+                    date: day(checked.on),
+                  })}
+                </time>
+              )}
+            </div>
           )}
         </footer>
       )}

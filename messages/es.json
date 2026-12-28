@@ -64,7 +64,7 @@
     "description": "Conoce cómo verificamos la información, la traducimos al español y recibimos correcciones de las familias de Las Vegas.",
     "intro": "Kids Do Vegas es una guía gratuita y sin anuncios para las familias del Valle de Las Vegas. Encuentra un parque para una tarde de calor, una hora del cuento cerca de casa o ayuda con el cuidado infantil.",
     "sourcesTitle": "¿De dónde viene la información?",
-    "sources": "Agregamos los lugares y servicios a mano y verificamos los datos con fuentes públicas. Anotamos la fecha en que verificamos por última vez la información de cada lugar o servicio. También recopilamos eventos de los calendarios de las bibliotecas públicas. Los horarios pueden cambiar, así que confirma los detalles con quien organiza la actividad antes de salir.",
+    "sources": "Agregamos algunos lugares y servicios a mano. Otros los investigamos con inteligencia artificial a partir de sitios web oficiales y datos de la ciudad, que deben respaldar cada detalle. Cada página indica cuándo la revisó nuestro equipo editorial o cuándo la comparamos por última vez con su fuente. También recopilamos eventos de los calendarios de las bibliotecas públicas. Los horarios pueden cambiar, así que confirma los detalles con quien organiza la actividad antes de salir.",
     "translationTitle": "¿Cómo funciona la traducción al español?",
     "translation": "Traducimos la información al español de forma automática. Verás un aviso cuando leas una traducción automática. Si la traducción aún no está lista, verás el texto original en inglés.",
     "contactTitle": "¿Tienes preguntas o correcciones?",
@@ -129,7 +129,9 @@
     "visit": "Planea tu visita",
     "about": "Información",
     "offeredBy": "A cargo de",
-    "verified": "Última revisión el {date}"
+    "verified": "Revisado por nuestro equipo editorial el {date}",
+    "checkedWebsite": "Información comparada con el sitio web oficial el {date}",
+    "checkedCityData": "Información comparada con datos de la ciudad el {date}"
   },
   "NotFound": {
     "title": "404 · Perdimos el camino",

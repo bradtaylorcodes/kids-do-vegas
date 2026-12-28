@@ -64,7 +64,7 @@
     "description": "Find out how we check listings, translate them into Spanish and handle corrections from Las Vegas families.",
     "intro": "Kids Do Vegas is a free, ad-free guide for families across the Las Vegas Valley. Find a park for a hot afternoon, a storytime near home or help with childcare.",
     "sourcesTitle": "Where do listings come from?",
-    "sources": "We add places and services by hand and check the details against public sources. We record the date of our last check for each of these listings. We also collect events from public library calendars. Schedules can change, so check with the organizer before you go.",
+    "sources": "Some places and services are added by hand. Others are researched with AI from official websites and city data, which must back up each detail. Each page says when our editor checked it, or when we last checked it against its source. We also collect events from public library calendars. Schedules can change, so check with the organizer before you go.",
     "translationTitle": "How does Spanish translation work?",
     "translation": "We translate listings into Spanish automatically. A note tells you when you’re reading an automatic translation. If a translation isn’t ready yet, you’ll see the original English text.",
     "contactTitle": "Questions or corrections?",
@@ -129,7 +129,9 @@
     "visit": "Plan your visit",
     "about": "About",
     "offeredBy": "Offered by",
-    "verified": "Last checked {date}"
+    "verified": "Checked by our editor on {date}",
+    "checkedWebsite": "Checked against the official website on {date}",
+    "checkedCityData": "Checked against city data on {date}"
   },
   "NotFound": {
     "title": "404 · We lost the trail",

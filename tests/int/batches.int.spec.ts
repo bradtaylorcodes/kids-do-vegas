@@ -7,6 +7,8 @@ import { readCandidates } from '../../src/batches/candidates'
 import { checkBatch, type BatchInput } from '../../src/batches/check'
 import { claimsOf, factClaim } from '../../src/batches/claims'
 import type { Batch, Fact, ResearchedListing } from '../../src/batches/format'
+import { ageText } from '../../src/batches/display'
+import { compareAddresses, identityOf, sameAs } from '../../src/batches/identity'
 import { dataText, pageText } from '../../src/batches/pageText'
 import { readBatch } from '../../src/batches/readBatch'
 import { filledByRule, reviewData, reviewItems, scoreTrial } from '../../src/batches/review'
@@ -516,5 +518,47 @@ describe('the review', () => {
     })
     const misspelt = { ...input, batch: { ...usualBatch, sample: ['Oka Park'] } }
     expect(() => reviewData(misspelt, {})).toThrow('Oka Park')
+  })
+})
+
+describe('ageText', () => {
+  it.each([
+    [0, 227, '0–18'],
+    [6, 71, '6 months–5'],
+    [6, 11, '6 months–11 months'],
+    [0, 11, '0–11 months'],
+    [30, 65, '2 years 6 months–5 years 5 months'],
+    [6, 12, '6 months–12 months'],
+    [6, 23, '6 months–1'],
+    [36, 60, '3–5 years 0 months'],
+  ])('writes %i to %i months as %s', (min, max, text) => {
+    expect(ageText({ min, max })).toBe(text)
+  })
+})
+
+describe('addresses with a suite', () => {
+  const suite = '100 N Oak St, Suite 2, Henderson, NV 89002'
+
+  it.each([
+    ['100 N Oak St Suite 2, Henderson, NV 89002', 'same'],
+    ['100 N Oak St Ste. 2, Henderson, NV', 'same'],
+    ['100 N Oak St #2, Henderson, NV', 'same'],
+    ['100 N Oak St #4, Henderson, NV', 'different'],
+    ['100 N Oak St, Henderson, NV', 'unsure'],
+  ])('compares %s as %s', (address, result) => {
+    expect(compareAddresses(suite, address)).toBe(result)
+    expect(compareAddresses(address, suite)).toBe(result)
+  })
+
+  it('tells apart buildings that share a suite number', () => {
+    const building = (name: string) => `100 N Oak St, Building ${name} Suite 2, Henderson, NV`
+    expect(compareAddresses(building('A'), building('B'))).toBe('different')
+    expect(compareAddresses(building('A'), building('A'))).toBe('same')
+  })
+
+  it('still counts as the same street address when looking for duplicates', () => {
+    const inline = identityOf({ name: 'Oak', address: '100 N Oak St Suite 2, Henderson, NV' })
+    const bare = identityOf({ name: 'Elm', address: '100 N Oak St, Henderson, NV' })
+    expect(sameAs(inline, bare)).toBe('address')
   })
 })

@@ -1,8 +1,16 @@
-import type { Field, NumberField, TextFieldSingleValidation } from 'payload'
+import {
+  validations,
+  type DateFieldValidation,
+  type Field,
+  type NumberField,
+  type SelectFieldSingleValidation,
+  type TextFieldSingleValidation,
+} from 'payload'
 
 import { monthsAt } from './ages'
 import { lastVerifiedField } from './lastVerified'
 import { slugField, type GenerateSlug } from './slug'
+import { isResearched, sourceKindOf } from './sourceKind'
 import { translationStatusField } from './translationStatus'
 import { isWebsiteUrl } from './website'
 
@@ -18,10 +26,18 @@ export const costTiers = [
 export const sourceKinds = [
   { label: 'Hand-entered', value: 'hand-entered' },
   { label: 'Collected', value: 'collected' },
+  { label: 'Researched', value: 'researched' },
 ] as const
 
-const isCollected = (source: unknown): boolean =>
-  (source as { kind?: string } | undefined)?.kind === 'collected'
+/** What a researched Listing's facts were checked against, as visitors are told. */
+export const checkedAgainst = [
+  { label: 'Official website', value: 'official-website' },
+  { label: 'City data', value: 'city-data' },
+] as const
+
+const isCollected = (source: unknown): boolean => sourceKindOf(source) === 'collected'
+
+const importOnlyMessage = 'Only the import can make a Listing researched.'
 
 /** Requires a Source field when the Listing is collected. */
 const neededWhenCollected =
@@ -137,8 +153,9 @@ export const listingFields = ({ generateSlug }: { generateSlug?: GenerateSlug } 
         label: 'ID at the Source',
         type: 'text',
         admin: {
-          condition: (_, siblingData) => isCollected(siblingData),
-          description: 'The ID the Source gives this, so the Collector can find it again.',
+          condition: (_, siblingData) => isCollected(siblingData) || isResearched(siblingData),
+          description:
+            'How a Collector or the research import finds this again. Changing it can cause a duplicate.',
         },
         validate: neededWhenCollected('A collected Listing needs the ID its Source gives it.'),
       },
@@ -156,6 +173,36 @@ export const listingFields = ({ generateSlug }: { generateSlug?: GenerateSlug } 
             'Enter a full web address starting with https://, like "https://lvccld.org".'
           )
         }) satisfies TextFieldSingleValidation,
+      },
+      {
+        name: 'checkedOn',
+        label: 'Checked Date',
+        type: 'date',
+        admin: {
+          condition: (_, siblingData) => isResearched(siblingData),
+          readOnly: true,
+          date: { pickerAppearance: 'dayOnly', displayFormat: 'MMM d, yyyy' },
+          description:
+            'The day the sources were read. Visitors see it. It doesn’t mean a person checked this.',
+        },
+        validate: ((value, options) =>
+          isResearched(options.siblingData) && !value
+            ? importOnlyMessage
+            : validations.date(value, options)) satisfies DateFieldValidation,
+      },
+      {
+        name: 'checkedAgainst',
+        label: 'Checked against',
+        type: 'select',
+        options: [...checkedAgainst],
+        admin: {
+          condition: (_, siblingData) => isResearched(siblingData),
+          readOnly: true,
+        },
+        validate: ((value, options) =>
+          isResearched(options.siblingData) && !value
+            ? importOnlyMessage
+            : validations.select(value, options)) satisfies SelectFieldSingleValidation,
       },
     ],
   },
