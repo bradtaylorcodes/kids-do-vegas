@@ -7,6 +7,7 @@ import { readCandidates } from '../../src/batches/candidates'
 import { checkBatch, type BatchInput } from '../../src/batches/check'
 import { claimsOf, factClaim } from '../../src/batches/claims'
 import type { Batch, Fact, ResearchedListing } from '../../src/batches/format'
+import { ageText } from '../../src/batches/display'
 import { dataText, pageText } from '../../src/batches/pageText'
 import { readBatch } from '../../src/batches/readBatch'
 import { filledByRule, reviewData, reviewItems, scoreTrial } from '../../src/batches/review'
@@ -516,5 +517,17 @@ describe('the review', () => {
     })
     const misspelt = { ...input, batch: { ...usualBatch, sample: ['Oka Park'] } }
     expect(() => reviewData(misspelt, {})).toThrow('Oka Park')
+  })
+})
+
+describe('ageText', () => {
+  it.each([
+    [0, 227, '0–18'],
+    [6, 71, '6 months–5'],
+    [6, 11, '6 months–11 months'],
+    [0, 11, '0–11 months'],
+    [30, 65, '2 years 6 months–5 years 5 months'],
+  ])('writes %i to %i months as %s', (min, max, text) => {
+    expect(ageText({ min, max })).toBe(text)
   })
 })

@@ -173,6 +173,38 @@ describe('importing a batch', () => {
     })
   })
 
+  it('takes the date, link and kind of source from the same page when they differ', async () => {
+    const source = { page: 'oak.txt', savedBy: 'agent' } as const
+    await importParks(
+      park('Oak Park', '100 N Oak St', {
+        sources: {
+          city: { ...source, url: website, readOn: '2026-12-22' },
+          data: { ...source, url: cityData, readOn: '2026-12-20' },
+        },
+        facts: park().facts.map((fact, i) => (i ? fact : { ...fact, source: 'data' })),
+      }),
+    )
+
+    expect((await onlyDraft()).source).toMatchObject({
+      url: cityData,
+      checkedOn: '2026-12-20T12:00:00.000Z',
+      checkedAgainst: 'city-data',
+    })
+  })
+
+  it('creates neither of two files for the same candidate', async () => {
+    const other = { ...park('Elm Park', '5 Elm St'), candidate: 'Oak Park', website: undefined }
+    const input = inputFor([park(), other])
+    input.pages = new Map([['oak.txt', `${quote} 5 Elm St`]])
+    const { create, skip } = await planImport(payload, 'trial', input)
+
+    expect(create).toEqual([])
+    expect(skip.map(({ reason }) => reason)).toEqual([
+      expect.stringContaining('same candidate'),
+      expect.stringContaining('same candidate'),
+    ])
+  })
+
   it('skips a Listing that needs the Editor', async () => {
     const conflicts = [{ field: 'hours', note: 'The pages disagree.' }]
     const { create, skip } = await plan([park('Oak Park', '100 N Oak St', { conflicts })])
@@ -244,23 +276,45 @@ describe('importing a batch', () => {
     })
   })
 
-  it('uses a Location that is already at the address', async () => {
-    const [henderson] = (
-      await payload.find({ collection: 'areas', where: { slug: { equals: 'henderson' } } })
-    ).docs
-    const { id } = await payload.create({
-      collection: 'locations',
-      data: {
-        name: 'Oak Pavilion',
-        address: '100 North Oak Street, Henderson, NV 89002',
-        area: henderson.id,
-      },
+  describe('when a Location is already at the street address', () => {
+    const importNextTo = async (existing: string, address: string) => {
+      const [henderson] = (
+        await payload.find({ collection: 'areas', where: { slug: { equals: 'henderson' } } })
+      ).docs
+      const { id } = await payload.create({
+        collection: 'locations',
+        data: { name: 'Oak Pavilion', address: existing, area: henderson.id },
+      })
+      const addressQuote = `Oak Park, ${address}`
+      const oak = park()
+      oak.facts[1] = { field: 'address', value: address, source: 'city', quote: addressQuote }
+      const input = inputFor([oak])
+      input.pages = new Map([['oak.txt', `${quote} ${addressQuote}`]])
+      return { id, ...(await planImport(payload, 'trial', input)) }
+    }
+
+    it.each([
+      ['100 North Oak Street, Henderson, NV 89002', '100 N Oak St, Henderson, NV'],
+      ['100 N Oak St, Suite 2, Henderson, NV', '100 N Oak St, Ste 2, Henderson, NV 89002'],
+    ])('uses %s for %s', async (existing, address) => {
+      const { id, create } = await importNextTo(existing, address)
+      expect(create).toMatchObject([{ location: id }])
     })
 
-    await importParks(park())
+    it('creates another Location for a different suite', async () => {
+      const address = '100 N Oak St, Suite 4, Henderson, NV 89002'
+      const { create } = await importNextTo('100 N Oak St, Suite 2, Henderson, NV 89002', address)
+      expect(create).toMatchObject([{ location: { address } }])
+    })
 
-    expect((await onlyDraft()).locations).toMatchObject([{ id }])
-    expect((await payload.count({ collection: 'locations' })).totalDocs).toBe(1)
+    it.each([
+      ['100 N Oak St, Henderson, NV 89002', '100 N Oak St, Henderson, NV 89011'],
+      ['100 N Oak St, Suite 2, Henderson, NV 89002', '100 N Oak St, Henderson, NV 89002'],
+    ])('leaves it to the Editor when %s may not be %s', async (existing, address) => {
+      const { create, skip } = await importNextTo(existing, address)
+      expect(create).toEqual([])
+      expect(skip).toMatchObject([{ reason: expect.stringContaining('Oak Pavilion') }])
+    })
   })
 
   it('imports nothing if one Listing fails', async () => {

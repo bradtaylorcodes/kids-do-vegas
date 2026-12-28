@@ -37,8 +37,8 @@ It needs the schema and the Amenities, so deploy first. It uses the database `DA
    ```
 
 2. **Import.** Run the same command with `--write`. It creates everything or, if anything fails, nothing. Running it again skips what is already there.
-3. **Check** a sample of about 10 in the admin. Filter **Listings** by **Source > Kind** is **Researched** and **Status** is **Draft**. Each has its evidence under **Evidence**.
-4. **Publish.** With that filter on, select every Listing (the checkbox in the header, then **Select all** if there is more than one page), then **Publish**. The site updates right away and each Listing is translated into Spanish.
+3. **Check** a sample of about 10 in the admin. Filter **Listings** by **Source > ID at the Source** contains `parks-trial/` (the batch's folder name) and **Status** equals **Draft**. Each has its evidence under **Evidence**. If you find a serious error, publish none of them.
+4. **Publish.** With that filter on, so another batch's drafts aren't included, select every Listing (the checkbox in the header, then **Select all** if there is more than one page). Check that the number selected is the number imported, less any you deleted or already published, then **Publish**. The site updates right away and each Listing is translated into Spanish.
 5. **Check the translations** under **Job Runs**. A failed or unfinished one is retried by the hourly job, 10 at a time.
 
 A deleted import is created again by the next run. To drop one for good, change its `decision` in `candidates.csv`. A preview's copy of the database is deleted with its pull request, so an import there never reaches production.

@@ -35,6 +35,7 @@ const streetWords: Record<string, string> = {
   road: 'rd',
   south: 's',
   street: 'st',
+  suite: 'ste',
   west: 'w',
 }
 
@@ -44,10 +45,26 @@ const streetOf = (address: string): string =>
     .map((word) => streetWords[word] ?? word)
     .join(' ')
 
-/** An address's street and city, to find the same address with or without a ZIP code. */
-export const streetAndCity = (address: string): string => {
+/** An address like "100 N Oak St, Suite 2, Henderson, NV 89002" in comparable parts. */
+const addressParts = (address: string) => {
   const parts = address.split(',')
-  return `${streetOf(address)}, ${normalize(parts.at(-2) ?? '')}`
+  return {
+    streetAndCity: `${streetOf(address)}, ${normalize(parts.at(-2) ?? '')}`,
+    unit: streetOf(parts.slice(1, -2).join(' ')),
+    zip: address.match(/\b(\d{5})(?:-\d{4})?\s*$/)?.[1],
+  }
+}
+
+/**
+ * Whether two addresses are the same place. It's "unsure" when only one has a suite, or when the
+ * ZIP codes disagree. A missing ZIP code is fine.
+ */
+export const compareAddresses = (a: string, b: string): 'same' | 'different' | 'unsure' => {
+  const [one, other] = [addressParts(a), addressParts(b)]
+  if (one.streetAndCity !== other.streetAndCity) return 'different'
+  if (one.unit && other.unit && one.unit !== other.unit) return 'different'
+  const zipsDisagree = one.zip && other.zip && one.zip !== other.zip
+  return one.unit === other.unit && !zipsDisagree ? 'same' : 'unsure'
 }
 
 export type Identity = { name: string; street?: string; phone?: string; website?: string }

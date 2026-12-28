@@ -95,8 +95,9 @@ A separate Claude sees only one Listing's saved pages and its claims, with no to
 - a Listing that needs the Editor
 - one that was imported before, even if the Editor has renamed or changed it since. It's recognised by the batch folder's name and `candidate`, so don't rename either after importing
 - one with the same name, address or website as any Place or Service in the database, including drafts, or the same phone and a similar name
+- one whose address may or may not be an existing Location, because only one has a suite, the ZIP codes disagree or the Area is different
 
-Visitors see the earliest date its sources were read, not the import date. Importing to a preview or production, and publishing, are in [operations.md](../operations.md#importing-a-research-batch). Why a sample is enough: [ADR 0006](../adr/0006-publish-researched-listings-from-a-sample.md).
+Visitors see when and where its facts were read, not the import date. With several sources, that's the one read first. Importing to a preview or production, and publishing, are in [operations.md](../operations.md#importing-a-research-batch). Why a sample is enough: [ADR 0006](../adr/0006-publish-researched-listings-from-a-sample.md).
 
 ## What the checks don't cover
 

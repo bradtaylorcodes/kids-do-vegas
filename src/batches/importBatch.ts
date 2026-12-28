@@ -15,7 +15,7 @@ import { checkBatch, type BatchInput } from './check'
 import { factsByRule } from './claims'
 import { ageText, factLabels, factText, seasonText } from './display'
 import type { Batch, Fact, ResearchedListing } from './format'
-import { identityOf, sameAs, streetAndCity } from './identity'
+import { compareAddresses, identityOf, sameAs } from './identity'
 
 type Evidence = NonNullable<Listing['evidence']>
 type NewListing = Omit<RequiredDataFromCollectionSlug<'listings'>, 'locations'>
@@ -72,8 +72,9 @@ const evidenceFor = (listing: ResearchedListing, batch: Batch): Evidence => {
 }
 
 /**
- * Where a Listing came from, and when its sources were read. With several sources it's the
- * earliest date, so visitors are never told a fact is fresher than it is.
+ * Where a Listing came from, and when it was read. With several sources it's the one read first,
+ * so visitors are never told a fact is fresher than it is. On the same day, a website comes
+ * before city data.
  */
 const sourceFor = (
   listing: ResearchedListing,
@@ -81,16 +82,20 @@ const sourceFor = (
   sourceId: string,
 ): Listing['source'] => {
   const cited = new Set(listing.facts.map(({ source }) => source))
-  const sources = Object.entries(listing.sources)
+  const [first] = Object.entries(listing.sources)
     .filter(([id]) => cited.has(id))
-    .map(([, source]) => source)
-  const onlyCityData = sources.every(({ url }) => batch.sites[new URL(url).hostname]?.cityData)
+    .map(([, { url, readOn }]) => ({
+      url,
+      readOn,
+      cityData: Boolean(batch.sites[new URL(url).hostname]?.cityData),
+    }))
+    .sort((a, b) => a.readOn.localeCompare(b.readOn) || Number(a.cityData) - Number(b.cityData))
   return {
     kind: 'researched',
     sourceId,
-    url: sources[0].url,
-    checkedOn: dayOnly(sources.map(({ readOn }) => readOn).sort()[0]),
-    checkedAgainst: onlyCityData ? 'city-data' : 'official-website',
+    url: first.url,
+    checkedOn: dayOnly(first.readOn),
+    checkedAgainst: first.cityData ? 'city-data' : 'official-website',
   }
 }
 
@@ -203,7 +208,14 @@ export const planImport = async (
     let location: PlannedListing['location']
     if (address) {
       const area = references.areaId(listing.area!)
-      const same = locations.find((l) => streetAndCity(l.address) === streetAndCity(address))
+      const at = (match: ReturnType<typeof compareAddresses>) =>
+        locations.find((l) => compareAddresses(l.address, address) === match)
+      const same = at('same')
+      const unsure = same ? undefined : at('unsure')
+      if (unsure) {
+        skip(`Check whether "${address}" is the Location "${unsure.name}", ${unsure.address}.`)
+        continue
+      }
       if (same && idOf(same.area) !== area) {
         skip(`Its address is already the Location "${same.name}", in a different Area.`)
         continue

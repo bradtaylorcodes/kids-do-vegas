@@ -306,8 +306,14 @@ export const checkBatch = (input: BatchInput): CheckedListing[] => {
       ...checkFacts(listing, input),
       ...checkSupport(listing, input),
       ...identities.flatMap((other, j): Problem[] => {
-        const same = i === j ? undefined : sameAs(identities[i], other)
-        const message = `Has the same ${same} as ${input.listings[j].candidate}.`
+        if (i === j) return []
+        const { candidate } = input.listings[j]
+        if (candidate === listing.candidate) {
+          const message = `Another file is for the same candidate, ${candidate}.`
+          return [{ code: 'duplicate', message }]
+        }
+        const same = sameAs(identities[i], other)
+        const message = `Has the same ${same} as ${candidate}.`
         return same ? [{ code: 'duplicate', message }] : []
       }),
     ]
