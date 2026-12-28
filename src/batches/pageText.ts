@@ -1,5 +1,17 @@
 import { JSDOM } from 'jsdom'
 
+/** Data as text, one "NAME: value" per line, leaving out anything empty. */
+export const dataText = (json: string): string => {
+  const lines: string[] = []
+  const walk = (name: string, value: unknown) => {
+    if (value === null || value === '') return
+    if (typeof value === 'object') Object.entries(value).forEach(([key, item]) => walk(key, item))
+    else lines.push(`${name}: ${String(value)}`)
+  }
+  walk('value', JSON.parse(json))
+  return `${lines.join('\n')}\n`
+}
+
 /**
  * A page's text, one piece per line. Includes image titles and descriptions, because the
  * county's park pages show features only as icons. Scripts never run.

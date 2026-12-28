@@ -43,6 +43,9 @@ export const batchSchema = z.strictObject({
   /** The Editor's rules for public parks (`factsByRule`). */
   freeUnlessFeeStated: z.boolean().default(false),
   allAgesUnlessStated: z.boolean().default(false),
+  splashPadSeason: seasonSchema.optional(),
+  /** The candidates the Editor reviews, drawn at random. Everything researched, if not given. */
+  sample: z.array(text).min(1).optional(),
   sites: z.record(
     text,
     z.strictObject({
@@ -81,6 +84,11 @@ export const listingSchema = z.strictObject({
       amenities: z.array(text).optional(),
     })
     .default({}),
+  /**
+   * What the Editor told us, only ever added on their word. Clears the check that a page says a
+   * place is closed, and the second AI pass takes it as true.
+   */
+  editorConfirmed: z.array(z.strictObject({ note: text, on: text })).default([]),
   conflicts: z.array(z.strictObject({ field: text, note: text })).default([]),
 })
 

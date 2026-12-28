@@ -7,8 +7,9 @@ import { readCandidates } from '../../src/batches/candidates'
 import { checkBatch, type BatchInput } from '../../src/batches/check'
 import { claimsOf, factClaim } from '../../src/batches/claims'
 import type { Batch, Fact, ResearchedListing } from '../../src/batches/format'
-import { pageText } from '../../src/batches/pageText'
+import { dataText, pageText } from '../../src/batches/pageText'
 import { readBatch } from '../../src/batches/readBatch'
+import { filledByRule, reviewData, reviewItems, scoreTrial } from '../../src/batches/review'
 import { judgeBatch } from '../../src/batches/support'
 
 const url = 'https://parks.example.gov/oak'
@@ -51,6 +52,7 @@ const oakPark = (changes: Partial<ResearchedListing> = {}): ResearchedListing =>
   sources: { city: { url, page: 'oak.txt', readOn: '2026-12-27', savedBy: 'agent' } },
   facts: facts(),
   suggestions: {},
+  editorConfirmed: [],
   conflicts: [],
   ...changes,
 })
@@ -226,6 +228,18 @@ describe('checkBatch', () => {
     expect(codes(oakPark(), saying('Office closed Sundays and holidays.'))).toEqual([])
   })
 
+  it('drops the closure notice once the Editor confirms the place is open', () => {
+    const pages = new Map([['oak.txt', `${page}\nThis park is temporarily closed.`]])
+    const editorConfirmed = [{ note: 'It is open.', on: '2026-12-27' }]
+    expect(codes(oakPark({ editorConfirmed }), { pages })).toEqual([])
+  })
+
+  it('accepts a website given on a source page', () => {
+    const website = 'https://oak.example.com'
+    const pages = new Map([['oak.txt', `${page}\nWEBLINK: ${website}`]])
+    expect(codes(oakPark({ website }), { pages })).toEqual([])
+  })
+
   it('needs a second check of every fact as it now stands', () => {
     const verdicts = supported([oakPark()])
     const changed = withFact('costTier', { quote: 'Free entry for ages' })
@@ -262,6 +276,18 @@ describe('checkBatch', () => {
       expect(check([oakPark()], { batch: withRules })[0].byRule).toEqual({})
       expect(check([suggested], { batch: withRules })[0].byRule).toEqual({ costTier: 'free' })
       expect(codes(suggested, { batch: withRules })).toContain('age-suggested')
+    })
+
+    it('gives a splash pad the usual season, but not a pool', () => {
+      const splashPadSeason = { startMonth: 5, startDay: 1, endMonth: 9, endDay: 30 }
+      const batch = { ...usualBatch, splashPadSeason }
+      expect(check([splashPadAllYear()], { batch })[0]).toMatchObject({
+        status: 'ready',
+        byRule: { splashPadSeason },
+      })
+      expect(check([oakPark()], { batch })[0].byRule).toEqual({})
+      const pool = withFact('amenity', { value: 'Swimming pool' })
+      expect(codes(pool, { batch })).toEqual(['no-season'])
     })
 
     it('leaves other Categories alone', () => {
@@ -375,5 +401,120 @@ describe('judgeBatch', () => {
 
   it('fails if a claim gets no verdict', async () => {
     await expect(judgeBatch(input([]), async () => answer(2))).rejects.toThrow(/Oak Park/)
+  })
+})
+
+describe('dataText', () => {
+  it('writes one value per line, without empty ones', () => {
+    const json = '{"features":[{"attributes":{"NAME":"OAK PARK","POOL":null,"DOGPARK":"No"}}]}'
+    expect(dataText(json)).toBe('NAME: OAK PARK\nDOGPARK: No\n')
+  })
+})
+
+describe('the review', () => {
+  const withRules: Batch = { ...usualBatch, freeUnlessFeeStated: true }
+
+  it('lists what visitors would see, leaving out what the rules filled in', () => {
+    const listing = oakPark({ facts: without('costTier') })
+    const items = reviewItems(listing, withRules)
+    expect(items.map(({ label, value }) => `${label}: ${value}`)).toEqual([
+      'Name: Oak Park',
+      'Address: 100 N Oak St, Las Vegas, NV 89101',
+      'Phone: 702-555-0100',
+      'Ages: 0–17',
+      'Amenity: Playground',
+      'Amenity: Splash pad (May 1 – Sep 30)',
+      'Area: downtown-central',
+      `Website: ${url}`,
+      `Description: ${listing.description}`,
+    ])
+    expect(items[0]).toMatchObject({ url, quote: 'Oak Park' })
+    expect(filledByRule(listing, withRules)).toEqual(['Free'])
+    expect(new Set(items.map(({ id }) => id)).size).toBe(items.length)
+  })
+
+  it('counts marks on facts as they now stand', () => {
+    const listing = oakPark()
+    const input: BatchInput = {
+      batch: usualBatch,
+      candidates: [{ decision: 'trial', name: 'Oak Park', area: 'Downtown/Central' }],
+      listings: [listing],
+      pages: new Map([['oak.txt', page]]),
+      verdicts: supported([listing]),
+      today: '2026-12-27',
+    }
+    const [name, address, phone, ...rest] = reviewItems(listing, usualBatch)
+    const review = {
+      'Oak Park': {
+        seconds: 90,
+        note: '',
+        marks: {
+          [name.id]: { mark: 'right' as const },
+          [address.id]: { mark: 'serious' as const },
+          [phone.id]: { mark: 'wrong' as const },
+          'an old fact': { mark: 'wrong' as const },
+        },
+      },
+    }
+    const score = {
+      trialListings: 1,
+      ready: 1,
+      checkedFacts: 3,
+      wrongFacts: 2,
+      seriousErrors: 1,
+      uncheckedFacts: rest.length,
+      seconds: 90,
+    }
+    expect(scoreTrial(input, checkBatch(input), review)).toEqual(score)
+    // Only errors that automatic checks let through count as serious ones for the trial.
+    const doubted = { ...input, verdicts: [] }
+    expect(scoreTrial(doubted, checkBatch(doubted), review)).toMatchObject({
+      ready: 0,
+      seriousErrors: 0,
+    })
+  })
+  it('covers only the sample, but counts every ready Listing', () => {
+    const elmPark = oakPark({
+      candidate: 'Elm Park',
+      website: undefined,
+      facts: [
+        { field: 'title', value: 'Elm Park', source: 'city', quote: 'Elm Park' },
+        {
+          field: 'address',
+          value: '200 S Elm St, Las Vegas, NV 89101',
+          source: 'city',
+          quote: '200 S Elm St, Las Vegas, NV 89101',
+        },
+        { field: 'costTier', value: 'free', source: 'city', quote: 'Free' },
+        { field: 'ageRange', value: { min: 0, max: 215 }, source: 'city', quote: 'ages 0-17' },
+      ],
+      sources: { city: { url, page: 'elm.txt', readOn: '2026-12-27', savedBy: 'agent' } },
+    })
+    const listings = [oakPark(), elmPark]
+    const input: BatchInput = {
+      batch: { ...usualBatch, sample: ['Oak Park'] },
+      candidates: ['Oak Park', 'Elm Park'].map((name) => ({
+        decision: 'trial',
+        name,
+        area: 'Downtown/Central',
+      })),
+      listings,
+      pages: new Map([
+        ['oak.txt', page],
+        ['elm.txt', 'Elm Park\n200 S Elm St, Las Vegas, NV 89101\nFree for ages 0-17'],
+      ]),
+      verdicts: supported(listings),
+      today: '2026-12-27',
+    }
+    const review = { 'Elm Park': { seconds: 60, note: '', marks: {} } }
+    const data = reviewData(input, review)
+    expect(data.listings.map(({ candidate }) => candidate)).toEqual(['Oak Park'])
+    expect(data.score).toMatchObject({
+      ready: 2,
+      uncheckedFacts: reviewItems(listings[0], usualBatch).length,
+      seconds: 0,
+    })
+    const misspelt = { ...input, batch: { ...usualBatch, sample: ['Oka Park'] } }
+    expect(() => reviewData(misspelt, {})).toThrow('Oka Park')
   })
 })

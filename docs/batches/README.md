@@ -6,9 +6,10 @@ Files for finding and drafting Listings with AI ([#96](https://github.com/bradta
 pnpm batch:save docs/batches/parks-trial stupak https://...   # save a page's text as pages/stupak.txt
 pnpm batch:judge docs/batches/parks-trial                     # the second AI pass, writes support.json
 pnpm batch:check docs/batches/parks-trial                     # every automatic check, writes results.json
+pnpm batch:review docs/batches/parks-trial                    # the Editor's review page, writes review.json
 ```
 
-`batch:save` refuses a site that `batch.json` doesn't let the agent use. `batch:judge` runs the `claude` command on your computer, on your account.
+`batch:save` refuses a site that `batch.json` doesn't let the agent use. For a page the Editor saved in a browser, add the file's path after the URL. `batch:judge` runs the `claude` command on your computer, on your account.
 
 `batch:check` prints what's wrong with every researched Listing. A Listing with no problems is `ready`. Any problem makes it `needs-you`.
 
@@ -20,6 +21,7 @@ pnpm batch:check docs/batches/parks-trial                     # every automatic 
 | `listings/*.json` | One researched Listing per file | Yes |
 | `support.json` | Verdicts from the second AI pass | Yes |
 | `results.json` | The latest check | No |
+| `review.json` | The Editor's mark on each fact, notes and time spent | Yes |
 
 The exact fields are in [`src/batches/format.ts`](../../src/batches/format.ts). An unknown or misspelt field is an error.
 
@@ -58,24 +60,32 @@ The exact fields are in [`src/batches/format.ts`](../../src/batches/format.ts). 
 
 - **`candidate`** is the exact name in `candidates.csv`.
 - **Facts** are `title`, `address`, `phone`, `hours`, `schedule`, `costTier`, `priceNote`, `ageRange`, `season` and `amenity`. Only `amenity` can repeat. Leave out anything the page doesn't state.
-- **Splash pads and pools** need a season. The site shows an Amenity without one as open all year, so the check sends those to the Editor.
+- **Splash pads and pools** need a season, stated or by rule. The site shows an Amenity without one as open all year, so the check sends those to the Editor.
 - **Ages** are in months, as Listings store them. 18 years as an oldest age is 227.
 - **`area`** isn't quoted, because it's decided from the address. It must match the candidate list the Editor approved.
-- **`website`** must be the URL of one of the sources.
+- **`website`** must be one of the sources, or an address given on their pages.
+- **`editorConfirmed`** records what the Editor told us, like `{ "note": "The park is open.", "on": "2026-12-27" }`. It clears the closed check, and the second AI pass takes it as true. Never add one the Editor didn't say.
 - **`suggestions`** hold what the agent thinks but no page states. A suggested Age Range keeps a Listing in `needs-you`.
 
 ## Rules for public parks
 
-Park pages rarely say that entry is free or who a park is for. The Editor approved two rules for public parks on 2026-12-27, turned on in `batch.json`:
+Park pages rarely say that entry is free, who a park is for or when a splash pad runs. The Editor approved three rules for public parks on 2026-12-27, turned on in `batch.json`:
 
 - **`freeUnlessFeeStated`**: Free, unless a page we read mentions an entry or parking fee.
 - **`allAgesUnlessStated`**: All Ages, unless a page limits the whole park to certain ages. If the agent doubts it, it suggests an Age Range instead, which the Editor decides.
+- **`splashPadSeason`**: the season for a splash pad whose page gives none. The Editor gave May 1 to September 30 as usual for the valley. The county opened its splash pads earlier than that in 2026.
 
 `results.json` lists these under `byRule`, so they're never shown as quoted facts. Only turn them on for batches of public parks. A fee or age limit that is only on a page we didn't read is missed.
 
 ## The second AI pass
 
-A separate Claude sees only one Listing's saved pages and its claims, with no tools and none of the agent's notes. It says whether the text supports each claim, including the description and the two rules. It catches what the other checks can't, such as City Hall's phone number in the footer of a park's page. Its verdict repeats the claim (`src/batches/claims.ts`), so changing a fact makes the old verdict stop counting. Its instructions are in `src/batches/support.ts`.
+A separate Claude sees only one Listing's saved pages and its claims, with no tools and none of the agent's notes. It says whether the text supports each claim, including the description and the Free and All Ages rules. It catches what the other checks can't, such as City Hall's phone number in the footer of a park's page. Its verdict repeats the claim (`src/batches/claims.ts`), so changing a fact makes the old verdict stop counting. Its instructions are in `src/batches/support.ts`.
+
+## The review
+
+`batch:review` opens a page on your computer that shows each fact beside its quote and a link to its source. Mark anything wrong or seriously wrong (the wrong place, a closed park or an Amenity that isn't there), then choose **Everything else is right**. What your own rules filled in is shown but not reviewed. It saves as you go, counts your time and shows the trial's three pass criteria. A fact that changes has to be checked again.
+
+`sample` in `batch.json` limits the review to those candidates. Draw it at random from the `ready` Listings, so it says something about the rest. For the parks trial, on 2026-12-27, that was one from each Area and a second from three Areas also picked at random. Don't swap a Listing out after seeing it.
 
 ## What the checks don't cover
 

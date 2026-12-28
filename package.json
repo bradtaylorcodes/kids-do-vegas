@@ -6,6 +6,7 @@
   "scripts": {
     "batch:check": "tsx src/scripts/checkBatch.ts",
     "batch:judge": "tsx src/scripts/judgeBatch.ts",
+    "batch:review": "tsx src/scripts/reviewBatch.ts",
     "batch:save": "tsx src/scripts/savePage.ts",
     "build": "cross-env NODE_OPTIONS=\"--no-deprecation --max-old-space-size=8000\" next build",
     "build:deploy": "cross-env NODE_OPTIONS=--no-deprecation payload migrate && pnpm seed:reference && pnpm build",

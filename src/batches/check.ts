@@ -155,7 +155,7 @@ const checkValue = (fact: Fact, amenities: Set<string>): string | undefined => {
 }
 
 const checkSources = (
-  { sources }: ResearchedListing,
+  { sources, editorConfirmed }: ResearchedListing,
   { batch, pages, today }: BatchInput,
 ): Problem[] => {
   const problems: Problem[] = []
@@ -169,7 +169,7 @@ const checkSources = (
     const page = pages.get(source.page)
     if (!page?.trim()) add(`pages/${source.page} is missing or empty.`)
     else {
-      const notice = page.match(closedNotice)?.[0]
+      const notice = editorConfirmed.length ? undefined : page.match(closedNotice)?.[0]
       if (notice) {
         problems.push({
           code: 'closed',
@@ -181,8 +181,9 @@ const checkSources = (
   return problems
 }
 
-const checkFacts = (listing: ResearchedListing, { pages }: BatchInput): Problem[] => {
+const checkFacts = (listing: ResearchedListing, { batch, pages }: BatchInput): Problem[] => {
   const problems: Problem[] = []
+  const { splashPadSeason } = factsByRule(listing, batch)
   const amenities = new Set(listing.categories.flatMap((slug) => approvedAmenities[slug] ?? []))
   const seen = new Set<string>()
   for (const fact of listing.facts) {
@@ -195,7 +196,12 @@ const checkFacts = (listing: ResearchedListing, { pages }: BatchInput): Problem[
     const invalid = checkValue(fact, amenities)
     if (invalid) problems.push({ code: 'invalid', message: invalid })
 
-    if (fact.field === 'amenity' && !fact.season && seasonalAmenities.has(fact.value)) {
+    if (
+      fact.field === 'amenity' &&
+      !fact.season &&
+      seasonalAmenities.has(fact.value) &&
+      !(fact.value === 'Splash pad' && splashPadSeason)
+    ) {
       const message = `The ${name} has no season, so the site would show it as open all year.`
       problems.push({ code: 'no-season', message })
     }
@@ -266,8 +272,14 @@ const checkDetails = (listing: ResearchedListing, input: BatchInput): Problem[] 
     add('not-chosen', `"${listing.candidate}" isn't marked trial in candidates.csv.`)
   }
 
-  if (listing.website && !Object.values(listing.sources).some((s) => s.url === listing.website)) {
-    add('source', 'The website must be the URL of one of the sources.')
+  const { website } = listing
+  if (
+    website &&
+    !Object.values(listing.sources).some(
+      ({ url, page }) => url === website || input.pages.get(page)?.includes(website),
+    )
+  ) {
+    add('source', 'The website must be one of the sources, or given on their pages.')
   }
   if (listing.description) {
     for (const { page } of Object.values(listing.sources)) {

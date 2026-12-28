@@ -1,5 +1,5 @@
 import { oldestAge, youngestAge } from '../fields/listing'
-import type { AgeRange, Batch, Fact, ResearchedListing } from './format'
+import type { AgeRange, Batch, Fact, ResearchedListing, Season } from './format'
 
 /** Something the second AI pass judges. Its verdict repeats `claim` exactly. */
 export type Claim = { name: string; claim: string }
@@ -14,11 +14,11 @@ export const factClaim = (fact: Fact): string => {
 export const descriptionClaim = (description: string): string =>
   JSON.stringify({ field: 'description', value: description })
 
-export type ByRule = { costTier?: 'free'; ageRange?: AgeRange }
+export type ByRule = { costTier?: 'free'; ageRange?: AgeRange; splashPadSeason?: Season }
 
 /**
- * What the Editor's rules for public parks fill in: Free and All Ages, unless a page says
- * otherwise. Only for batches of public parks that turn them on. A stated fact, or an Age Range
+ * What the Editor's rules for public parks fill in: Free, All Ages and the usual splash pad
+ * season, unless a page says otherwise. Only for batches of public parks that turn them on. A stated fact, or an Age Range
  * the agent suggested because it doubts All Ages, comes first.
  */
 export const factsByRule = (listing: ResearchedListing, batch: Batch): ByRule => {
@@ -28,6 +28,10 @@ export const factsByRule = (listing: ResearchedListing, batch: Batch): ByRule =>
     ...(batch.freeUnlessFeeStated && !stated('costTier') ? { costTier: 'free' } : {}),
     ...(batch.allAgesUnlessStated && !stated('ageRange') && !listing.suggestions.ageRange
       ? { ageRange: { min: youngestAge, max: oldestAge } }
+      : {}),
+    ...(batch.splashPadSeason &&
+    listing.facts.some((f) => f.field === 'amenity' && f.value === 'Splash pad' && !f.season)
+      ? { splashPadSeason: batch.splashPadSeason }
       : {}),
   }
 }
