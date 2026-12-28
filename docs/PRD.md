@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft |
-| **Last updated** | 2026-12-20 |
+| **Last updated** | 2026-12-28 |
 | **Related** | [Issues](https://github.com/bradtaylorcodes/kids-do-vegas/issues) · [Glossary](../GLOSSARY.md) · [ADR 0001: Next.js + Payload](./adr/0001-nextjs-and-payload.md) · [ADR 0003: Previews instead of staging](./adr/0003-preview-deployments-instead-of-staging.md) |
 
 Capitalised terms (Place, Service, Area, and so on) are defined in the [Glossary](../GLOSSARY.md).
@@ -28,7 +28,7 @@ Answering "what can we do this Saturday with a 4-year-old, for free, near Hender
 
 1. **One place to look.** Parents find Listings across the whole Las Vegas Valley without visiting each provider's site.
 2. **Answer "what can we do this weekend?"** The calendar is filtered by age, cost, and Area, and highlights Special Events over routine ones.
-3. **Information people can trust.** Listings show when they were last checked, and parents can report errors.
+3. **Information people can trust.** Listings show when a person last checked them, or when they were checked against their source, and parents can report errors.
 4. **Easy for one person to run.** A single editor can keep the site accurate with a few hours a week, because Collectors handle high-volume Event Sources automatically.
 5. **Found through search.** Pages are crawlable and fast, so parents arrive from Google.
 6. **Reach Spanish-speaking families.** Every page is available in Spanish as well as English.
@@ -73,7 +73,7 @@ Items that may come later are tracked as [GitHub Issues](https://github.com/brad
 6. As a parent, I want to see **Regulars** (storytime, open swim) separately, so I know the weekly options without them burying special events.
 7. As a parent, I want to **search** by keyword, so I can find something specific without browsing.
 8. As a parent, I want a **Directions** link for each Location, so I can get there from my phone.
-9. As a parent, I want to see when a Listing was **Last Verified**, so I know whether to trust it.
+9. As a parent, I want to see when a Listing was **Last Verified** by a person or **checked against its source**, so I know whether to trust it.
 10. As a parent, I want to **report a problem** with a Listing (closed, wrong time, wrong price), so others aren't misled.
 11. As a parent, I want to reach an Event's **registration or info page** at the provider, so I can sign up.
 12. As a parent, I want to read the site in **Spanish**.
@@ -104,7 +104,7 @@ Priorities: **P0** = required for launch, **P1** = should have for launch, **P2*
 | PUB-3 | The calendar has a **Regulars** tab or toggle showing routine Events, grouped by title and Location into one card with its schedule summarised (e.g. "Tue & Thu 10am"). Editors can describe routine Service schedules in text. In v1 the Collector supplies Regular Events. | P0 |
 | PUB-4 | The calendar filters by date range, **Age Group** (several allowed), **Cost Tier**, and **Area** (several allowed). Filters are reflected in the URL so they can be shared and indexed. Valley-wide Events match every Area filter. | P0 |
 | PUB-5 | **Things to Do** and **Family Resources** each support Category-first browsing, contextual filters, Area, age and Cost Tier. Valley-wide Listings match every Area. See §6.1.1. | P0 |
-| PUB-6 | A **Place or Service detail page** shows the name, description, Categories, applicable Amenities and seasons, Organization, Locations (with Directions links), schedule text, Age Range, Cost Tier and Price Note, website and phone, Last Verified date, and upcoming Events at its Locations. | P0 |
+| PUB-6 | A **Place or Service detail page** shows the name, description, Categories, applicable Amenities and seasons, Organization, Locations (with Directions links), schedule text, Age Range, Cost Tier and Price Note, website and phone, Last Verified date, Checked Date (Researched Listings), and upcoming Events at its Locations. | P0 |
 | PUB-7 | An **Event detail page** shows the title, Categories, date and time, Location (with Directions), Age Range, Cost Tier and Price Note, Organization, description, and a link to the Source or registration page. Past Events say clearly that they have ended. | P0 |
 | PUB-8 | An **Area page** lists the Places, Services and upcoming Events in that Area. These pages are a main way in from search ("kids activities Henderson"). | P1 |
 | PUB-9 | Every Listing has a **Report a problem** form: a reason (Closed / Wrong time / Wrong price / Other), a free-text field, and an optional email. Submissions create a Problem Report. | P0 |
@@ -125,7 +125,7 @@ Use [prototype A](https://github.com/bradtaylorcodes/kids-do-vegas/tree/prototyp
 | ID | Requirement | Priority |
 |---|---|---|
 | ES-1 | Every public page is available in **English and Spanish**, with a language switch on every page. Each language has its own URL so both can be found through search: English at the root, Spanish under `/es` with translated path segments (`/es/recursos`, `/es/eventos`). Listing, Area, and Category slugs are shared by both languages. | P0 |
-| ES-2 | Every Listing, hand-entered or collected, is **translated into Spanish automatically** when it's published, with no review step. Spanish pages show an "Automatically translated" note. A Listing whose Translation Status is Edited is never re-translated automatically. Until a Listing is translated, its Spanish page shows the English text with a "Not yet translated" note. | P0 |
+| ES-2 | Every Listing, whatever its Source, is **translated into Spanish automatically** when it's published, with no review step. Spanish pages show an "Automatically translated" note. A Listing whose Translation Status is Edited is never re-translated automatically. Until a Listing is translated, its Spanish page shows the English text with a "Not yet translated" note. | P0 |
 | ES-3 | The editor can edit any Listing's Spanish translation in the admin, which sets its Translation Status to Edited. | P0 |
 | ES-4 | Site text (navigation, filters, forms, emails) is translated by hand. | P0 |
 
@@ -185,9 +185,11 @@ This is the target model from [ADR 0005](adr/0005-listings-and-directories.md). 
 | Cost Tier | Free / Paid; required |
 | Price Note | Optional, translatable |
 | Organization | Optional link |
-| Source | Hand-entered, or the Collector name + the Source's ID + the Source URL |
+| Source | Hand-entered; or the Collector name + the Source's ID + the Source URL; or Researched, with its batch, Source URL and Checked Date |
+| Evidence | Researched Listings only: each fact's source URL, quote and date read, or the rule that filled it in. Visible only to the editor |
+| Checked Date | Researched Listings only: when the sources were read, and whether they were the official website or city data. Shown to visitors |
 | Published / draft | |
-| Last Verified | Hand-entered Listings only. Defaults to the creation date; the editor updates it with a "Mark verified today" action, not by saving |
+| Last Verified | Hand-entered and Researched Listings. Defaults to the creation date when hand-entered, and to none when Researched; the editor updates it with a "Mark verified today" action, not by saving |
 | Translation Status | Not translated / Automatic / Edited |
 
 The **type-specific fields**:
@@ -237,7 +239,7 @@ One Next.js app with Payload CMS v3 inside it (TypeScript, Postgres). See [ADR 0
 - **Analytics**: PostHog, cookieless, proxied through the site's domain.
 - **Site text**: `next-intl` with English and Spanish message files in the repo.
 - **Tooling**: pnpm, ESLint, Prettier, Vitest, Playwright (tests plus Playwright MCP for agents), GitHub Actions. `pnpm verify` runs typecheck, lint, unit tests, and end-to-end tests.
-- **Seed data**: a reference seed (launch Areas and Categories) runs in every environment and is safe to re-run; a sample seed of Places, Services and Events in both languages runs only in local development and CI.
+- **Seed data**: a reference seed (launch Areas, Categories and Amenities) runs in every environment and is safe to re-run; a sample seed of Places, Services and Events in both languages runs only in local development and CI.
 - **Rendering**: Place, Service and Area pages are cached and refreshed when an edit is published. The calendar and Event pages are rendered per request (or cached for a few minutes).
 
 ---
@@ -275,7 +277,7 @@ Measured from PostHog, the admin data, and Google Search Console:
 | M2 | **Public directories** | Things to Do and Family Resources, scoped search, this week’s Events on the home page, detail pages, Category and Area pages, About page, Report a problem form with editor email, structured data, sitemap, automatic Spanish translation on publish |
 | M3 | **Library Collector** | The Communico Collector for both library Sources, Special/Regular classification, Collector status view, automatic translation of collected Events |
 | M4 | **Calendar** | Calendar with filters, Regulars view, Event detail pages |
-| M5 | **Content and launch** | Enter about 40 Places and Services, check the launch criteria, remove `noindex`, go live |
+| M5 | **Content and launch** | Fill the directories with Researched Listings, starting with public parks, plus hand-entered ones ([#96](https://github.com/bradtaylorcodes/kids-do-vegas/issues/96)), check the launch criteria, remove `noindex`, go live |
 
 ## 13. After v1
 
@@ -288,6 +290,7 @@ Tracked as [GitHub Issues](https://github.com/bradtaylorcodes/kids-do-vegas/issu
 | The library's Communico endpoint is undocumented and could change or be blocked | Medium | High (the calendar goes stale) | The Collector status view shows failures; keep the Collector isolated so it's easy to fix; ask the library district about official access |
 | Library Regulars swamp the calendar | High | Medium | The Special/Regular split, classification rules, and editor overrides |
 | Hand-entered Listings go stale | High | Medium | The Last Verified date shown to visitors and Problem Reports; the Needs Verification view ([#1](https://github.com/bradtaylorcodes/kids-do-vegas/issues/1)) is the first post-v1 priority |
+| A Researched Listing is wrong, because only a sample of each batch is checked | Medium | Medium | Automatic checks on every fact, a second AI pass, the editor's check of every higher-risk Listing, and Problem Reports ([ADR 0006](./adr/0006-publish-researched-listings-from-a-sample.md)) |
 | Payload v3 → v4 upgrade effort | High (v4 is in beta) | Medium | Stay on v3 stable; plan the upgrade once v4 is stable |
 | Scope creeps back in before launch | Medium | Medium | v1 is an MVP; new ideas become GitHub Issues |
 | Automatic Spanish translations are wrong, including on Healthcare or Family Assistance Listings | Medium | Medium | The "Automatically translated" note, Problem Reports, and the editor can fix any translation; a review queue is an Idea ([#14](https://github.com/bradtaylorcodes/kids-do-vegas/issues/14)) |

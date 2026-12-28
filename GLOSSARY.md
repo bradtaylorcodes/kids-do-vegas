@@ -150,8 +150,20 @@ _Avoid_: Online, virtual, no area
 ### Data
 
 **Source**:
-Where a Listing's data came from: entered by hand, collected from a named feed (e.g. the library district calendar), created through Quick Add, or sent in as a Submission.
+Where a Listing's data came from: entered by hand, collected from a named feed (e.g. the library district calendar), Researched, created through Quick Add, or sent in as a Submission.
 _Avoid_: Origin, provider
+
+**Researched**:
+A Listing drafted by AI from official websites or city data, with Evidence for each fact. It may be published after the Editor checks a sample of its batch ([ADR 0006](docs/adr/0006-publish-researched-listings-from-a-sample.md)).
+_Avoid_: AI-generated, scraped, imported
+
+**Evidence**:
+Where each fact of a Researched Listing came from: a source's URL, quote and the date it was read, or the Editor's rule that filled it in. Only the Editor sees it.
+_Avoid_: Citation, proof
+
+**Checked Date**:
+The date a Researched Listing's sources were read, shown to visitors as "Checked against the official website on…" or "against city data". It doesn't mean a person checked it.
+_Avoid_: Last Verified, last checked, updated at
 
 **Quick Add**:
 Turning a pasted social media post or flyer screenshot into a draft Event with AI, for the editor to review and publish.
@@ -166,8 +178,8 @@ An automated job that pulls Listings from one external Source on a schedule and 
 _Avoid_: Scraper, crawler, importer, sync
 
 **Last Verified**:
-The date a person last confirmed a hand-entered Listing is still accurate. Shown to visitors.
-_Avoid_: Updated at, freshness
+The date a person last confirmed a Listing is still accurate. Shown to visitors. A hand-entered Listing starts with the day it was entered. A Researched one has none until the Editor marks it verified, and a collected one never has one.
+_Avoid_: Updated at, freshness, Checked Date
 
 **Needs Verification**:
 A hand-entered Listing whose Last Verified date is more than 6 months old. It stays visible to visitors.

@@ -24,13 +24,34 @@ curl -H "Authorization: Bearer $CRON_SECRET" \
 
 Locally, the same call works against `http://localhost:$PORT` with the `CRON_SECRET` from `.env`.
 
-## Retiring a launch Area or Category
+## Importing a research batch
 
-The reference seed recreates any launch Area or Category whose slug is missing, so deleting one in the admin only lasts until the next deploy. To retire one for good:
+`pnpm batch:import` creates a batch's `ready` Listings as drafts ([how batches work](batches/README.md)). Run it on the computer that has the batch's saved `pages/`, because it repeats every check first.
 
-1. Remove its entry from `referenceAreas` or `referenceCategories` in `src/seed/reference.ts`, and deploy that change.
+It needs the schema and the Amenities, so deploy first. It uses the database `DATABASE_URL` points at, and refuses one on another computer unless `--host` names it. A preview's host differs from production's: check it in Neon before you run this. It also needs a `PAYLOAD_SECRET`; the local one in `.env` is fine.
+
+1. **Preview.** This only reads:
+
+   ```sh
+   DATABASE_URL='<connection string>' pnpm batch:import docs/batches/parks-trial --host=<database host>
+   ```
+
+2. **Import.** Run the same command with `--write`. It creates everything or, if anything fails, nothing. Running it again skips what is already there.
+3. **Check** a sample of about 10 in the admin. Filter **Listings** by **Source > Kind** is **Researched** and **Status** is **Draft**. Each has its evidence under **Evidence**.
+4. **Publish.** With that filter on, select every Listing (the checkbox in the header, then **Select all** if there is more than one page), then **Publish**. The site updates right away and each Listing is translated into Spanish.
+5. **Check the translations** under **Job Runs**. A failed or unfinished one is retried by the hourly job, 10 at a time.
+
+A deleted import is created again by the next run. To drop one for good, change its `decision` in `candidates.csv`. A preview's copy of the database is deleted with its pull request, so an import there never reaches production.
+
+## Retiring a launch Area, Category or Amenity
+
+The reference seed recreates any launch Area, Category or Amenity whose slug is missing, so deleting one in the admin only lasts until the next deploy. To retire one for good:
+
+1. Remove its entry from `referenceAreas`, `referenceCategories` or `referenceAmenities` in `src/seed/reference.ts`, and deploy that change.
 2. Then delete the record in the production admin. Previews copy production's database, and `pnpm seed` rebuilds local and CI databases from the seed list, so neither brings it back.
 
 Do step 1 first: a deploy between the two steps would recreate the record.
+
+To only stop offering an Amenity for a Category, remove it from the Category in the admin. The seed doesn't put it back.
 
 This is manual for now and should be automated later, for example by having the seed skip records the Editor has deleted.

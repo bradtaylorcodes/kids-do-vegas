@@ -1,12 +1,13 @@
 # Research batches
 
-Files for finding and drafting Listings with AI ([#96](https://github.com/bradtaylorcodes/kids-do-vegas/issues/96)). Each folder is one batch. Nothing here reaches the site or the database.
+Files for finding and drafting Listings with AI ([#96](https://github.com/bradtaylorcodes/kids-do-vegas/issues/96)). Each folder is one batch. Only `batch:import` touches the database, and it only creates drafts.
 
 ```sh
 pnpm batch:save docs/batches/parks-trial stupak https://...   # save a page's text as pages/stupak.txt
 pnpm batch:judge docs/batches/parks-trial                     # the second AI pass, writes support.json
 pnpm batch:check docs/batches/parks-trial                     # every automatic check, writes results.json
 pnpm batch:review docs/batches/parks-trial                    # the Editor's review page, writes review.json
+pnpm batch:import docs/batches/parks-trial                    # shows what an import would create; --write creates it
 ```
 
 `batch:save` refuses a site that `batch.json` doesn't let the agent use. For a page the Editor saved in a browser, add the file's path after the URL. `batch:judge` runs the `claude` command on your computer, on your account.
@@ -16,7 +17,7 @@ pnpm batch:review docs/batches/parks-trial                    # the Editor's rev
 | File | What it holds | In git |
 |---|---|---|
 | `candidates.csv` | The candidate list. The Editor sets `decision` to `trial`, `later` or `drop`. Only `trial` rows are researched | Yes |
-| `batch.json` | Each site the batch may use, what its terms and robots.txt say, and whether the agent or only the Editor may save its pages | Yes |
+| `batch.json` | Each site the batch may use, what its terms and robots.txt say, and whether the agent or only the Editor may save its pages. `cityData` marks a city's open data, so visitors aren't told it was the official website | Yes |
 | `pages/*.txt` | The saved text of each page. It's other sites' content and this repository is public, so it stays on the Editor's computer | No |
 | `listings/*.json` | One researched Listing per file | Yes |
 | `support.json` | Verdicts from the second AI pass | Yes |
@@ -87,7 +88,17 @@ A separate Claude sees only one Listing's saved pages and its claims, with no to
 
 `sample` in `batch.json` limits the review to those candidates. Draw it at random from the `ready` Listings, so it says something about the rest. For the parks trial, on 2026-12-27, that was one from each Area and a second from three Areas also picked at random. Don't swap a Listing out after seeing it.
 
+## The import
+
+`batch:import` runs every check again and creates each `ready` Listing as a draft, with its Location, its evidence and what the rules filled in. Without `--write` it only shows the plan. It skips, and says why:
+
+- a Listing that needs the Editor
+- one that was imported before, even if the Editor has renamed or changed it since. It's recognised by the batch folder's name and `candidate`, so don't rename either after importing
+- one with the same name, address or website as any Place or Service in the database, including drafts, or the same phone and a similar name
+
+Visitors see the earliest date its sources were read, not the import date. Importing to a preview or production, and publishing, are in [operations.md](../operations.md#importing-a-research-batch). Why a sample is enough: [ADR 0006](../adr/0006-publish-researched-listings-from-a-sample.md).
+
 ## What the checks don't cover
 
-- **Listings already on the site.** Duplicates are only looked for within the batch, because these files never touch the database. The import command must compare against the site.
+- **Listings already on the site.** `batch:check` only looks for duplicates within the batch. `batch:import` compares with the database.
 - **How a page was saved.** The quote check is only as good as the saved text. Save pages with `batch:save`, never by having the AI write them out.

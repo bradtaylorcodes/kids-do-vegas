@@ -20,7 +20,8 @@ Sign in to the admin as `editor@kidsdovegas.test` / `local-editor-password` (loc
 | --- | --- |
 | `pnpm dev` | Start the app and admin locally. |
 | `pnpm seed` | Drop the local database, rebuild the schema, and load the reference seed, the sample data (`src/seed/sample.ts`, `src/seed/sampleProblemReports.ts`) and the local Editor. |
-| `pnpm seed:reference` | Create any missing launch Areas and Categories (`src/seed/reference.ts`). Matches by slug and never changes existing records, so it's safe to re-run. Runs on every deploy. |
+| `pnpm seed:reference` | Create any missing launch Areas, Categories and Amenities (`src/seed/reference.ts`). Matches by slug and never changes existing records, so it's safe to re-run. Runs on every deploy. |
+| `pnpm batch:import <folder>` | Show what importing a [research batch](docs/batches/README.md) would do. Add `--write` to create the drafts. Needs `--host` for any database not on this computer. |
 | `pnpm create-editor` | Create the Editor in an empty database, e.g. production before launch. Needs `EDITOR_EMAIL` and `EDITOR_PASSWORD`. Refuses if a user exists. |
 | `pnpm test` | Vitest integration tests against a real Postgres database (`kidsdovegas_test`, created automatically). |
 | `pnpm test:e2e` | Playwright end-to-end tests. Runs `pnpm seed` first, then uses your running `pnpm dev` or starts one. |

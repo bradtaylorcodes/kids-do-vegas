@@ -1,6 +1,6 @@
 # Kids Do Vegas
 
-One Next.js app with Payload CMS v3 inside it, on Postgres. Setup, deploys and configuration are in `README.md`; manual procedures for production and previews (preview databases, triggering jobs, retiring Areas and Categories) are in `docs/operations.md`.
+One Next.js app with Payload CMS v3 inside it, on Postgres. Setup, deploys and configuration are in `README.md`; manual procedures for production and previews (preview databases, triggering jobs, importing research batches, retiring Areas, Categories and Amenities) are in `docs/operations.md`.
 
 ## Development
 
