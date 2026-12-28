@@ -15,7 +15,7 @@ import { firstFreeSlug, slugify, type GenerateSlug } from '../fields/slug'
 import { websiteField } from '../fields/website'
 import { listingHooks } from '../hooks/listingHooks'
 
-export const eventKinds = [
+const eventKinds = [
   { label: 'Special', value: 'special' },
   { label: 'Regular', value: 'regular' },
 ] as const

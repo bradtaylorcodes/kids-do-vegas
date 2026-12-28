@@ -18,7 +18,7 @@ import type { Listing } from '../payload-types'
 import { translatorFor, type ListingText, type Translator } from '../translation/translator'
 
 /** The English text fields of each kind of Listing that automatic translation translates. */
-export const translatableFields = {
+const translatableFields = {
   listings: ['title', 'description', 'priceNote', 'schedule', 'hours'],
 } as const satisfies Record<string, readonly string[]>
 

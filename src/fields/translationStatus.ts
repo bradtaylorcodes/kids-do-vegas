@@ -1,6 +1,6 @@
 import type { FieldHook, SelectField } from 'payload'
 
-export const translationStatuses = [
+const translationStatuses = [
   { label: 'Not translated', value: 'not-translated' },
   { label: 'Automatic', value: 'automatic' },
   { label: 'Edited', value: 'edited' },

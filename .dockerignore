@@ -4,7 +4,6 @@ node_modules
 .env
 .env.*
 !.env.example
-assets
 docs
 test-results
 playwright-report

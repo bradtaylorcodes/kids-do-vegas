@@ -4,10 +4,10 @@ import { dateInLasVegas, dayOnly } from './lasVegasTime'
 import { sourceKindOf } from './sourceKind'
 
 /** Set in a write's `context` to set Last Verified to today. Only `markVerifiedToday` does. */
-export const markVerifiedContextKey = 'markVerifiedToday'
+const markVerifiedContextKey = 'markVerifiedToday'
 
 /** Today in Las Vegas, as a Listing stores a date. */
-export const lastVerifiedToday = (now: Date = new Date()): string => dayOnly(dateInLasVegas(now))
+const lastVerifiedToday = (now: Date = new Date()): string => dayOnly(dateInLasVegas(now))
 
 /** Whether a person checks this Listing. Collected ones are kept up to date by their Collector. */
 const canBeVerified = (source: unknown): boolean =>

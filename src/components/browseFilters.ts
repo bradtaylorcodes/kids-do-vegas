@@ -47,7 +47,7 @@ export const defaultMatch = (path: BrowsePath): 'all' | 'any' =>
 type Season = DirectoryListing['season']
 
 /** Whether a `YYYY-MM-DD` date falls in an annual season. Null is year-round. */
-export function inSeason(season: Season, date: string) {
+function inSeason(season: Season, date: string) {
   if (!season) return true
   const day = (month: number, date: number) => month * 100 + date
   const [, month, date_] = date.split('-').map(Number)
@@ -151,7 +151,7 @@ export const directoryPaths = Object.keys(directories) as Directory[]
 export const isDirectory = (path: BrowsePath): path is Directory =>
   typeof path === 'string' && path in directories
 export const categoryTabs = ['places', 'services', 'events'] as const
-export type CategoryTab = (typeof categoryTabs)[number]
+type CategoryTab = (typeof categoryTabs)[number]
 type CategoryPath = { slug: string; tab?: CategoryTab }
 type AreaPath = { areaSlug: string }
 export type BrowsePath = AreaPath | CategoryPath | Directory | '/events' | '/search'

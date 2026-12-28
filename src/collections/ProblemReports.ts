@@ -9,7 +9,7 @@ export const problemReportReasons = [
   { label: 'Other', value: 'other' },
 ] as const
 
-export const problemReportStatuses = [
+const problemReportStatuses = [
   { label: 'Open', value: 'open' },
   { label: 'Resolved', value: 'resolved' },
   { label: 'Dismissed', value: 'dismissed' },
