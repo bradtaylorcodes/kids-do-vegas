@@ -32,7 +32,6 @@ export const routing = defineRouting({
 })
 
 export type Locale = (typeof routing.locales)[number]
-export type Pathname = keyof typeof routing.pathnames
 
 export const detailPaths = {
   place: '/places/[slug]',

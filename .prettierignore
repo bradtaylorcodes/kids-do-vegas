@@ -8,5 +8,4 @@ pnpm-lock.yaml
 *.md
 
 # Local only, not in git.
-learn/
 .claude/settings.local.json

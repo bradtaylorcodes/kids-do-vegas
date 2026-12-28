@@ -12,7 +12,7 @@ export type Translator = {
 }
 
 /** Claude Haiku 5.5, unless `TRANSLATION_MODEL` names another. */
-export const defaultTranslationModel = 'claude-haiku-5-5'
+const defaultTranslationModel = 'claude-haiku-5-5'
 
 const missingKey = 'Not translated: ANTHROPIC_API_KEY is not set'
 

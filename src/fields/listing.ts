@@ -18,12 +18,12 @@ import { isWebsiteUrl } from './website'
 export const youngestAge = 0
 export const oldestAge = monthsAt(18, 'max')
 
-export const costTiers = [
+const costTiers = [
   { label: 'Free', value: 'free' },
   { label: 'Paid', value: 'paid' },
 ] as const
 
-export const sourceKinds = [
+const sourceKinds = [
   { label: 'Hand-entered', value: 'hand-entered' },
   { label: 'Collected', value: 'collected' },
   { label: 'Researched', value: 'researched' },

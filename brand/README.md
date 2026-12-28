@@ -12,7 +12,7 @@ The [original transparent PNG](logos/primary-reference.png) preserves the approv
 
 ## Favicon
 
-The [multi-size favicon](../src/app/favicon.ico) is the file Next.js serves. Keep both transparent source images when rebuilding it.
+The [multi-size favicon](<../src/app/(frontend)/icon.ico>) is the file Next.js serves. Keep both transparent source images when rebuilding it.
 
 | Source | Sizes in the ICO |
 | --- | --- |

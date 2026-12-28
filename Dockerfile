@@ -1,9 +1,9 @@
 # Runs the app with `next start`, so it can be self-hosted off Vercel (ADR 0001).
 # Needs DATABASE_URL, PAYLOAD_SECRET and CRON_SECRET at runtime, and RESEND_API_KEY
-# to send email (see AGENTS.md, "Email"). Committed migrations and the
+# to send email (see README.md, "Email"). Committed migrations and the
 # reference seed (launch Areas and Categories) run on start.
 # For analytics, build with `--build-arg NEXT_PUBLIC_POSTHOG_KEY=... --build-arg
-# ENABLE_ANALYTICS=1`: public pages render at build time (AGENTS.md, "Analytics"). The
+# ENABLE_ANALYTICS=1`: public pages render at build time (README.md, "Analytics"). The
 # runner keeps both too, for any page rendered per request.
 
 FROM node:24.22.3-alpine AS base
