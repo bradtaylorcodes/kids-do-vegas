@@ -35,22 +35,27 @@ const streetWords: Record<string, string> = {
   road: 'rd',
   south: 's',
   street: 'st',
-  suite: 'ste',
   west: 'w',
 }
 
-/** The street part of an address, however it was abbreviated. */
+/** "Suite 2", "Ste. 2" or "#2" at the end of a street, or on its own. */
+const unitFormat = /(?:^|\s)(?:(?:suite|ste|unit|apt)\b\.?\s*#?|#)\s*([a-z0-9-]+)\s*$/i
+
+/** The street part of an address, however it was abbreviated and without any suite. */
 const streetOf = (address: string): string =>
-  wordsOf(address.split(',')[0])
+  wordsOf(address.split(',')[0].replace(unitFormat, ''))
     .map((word) => streetWords[word] ?? word)
     .join(' ')
 
 /** An address like "100 N Oak St, Suite 2, Henderson, NV 89002" in comparable parts. */
 const addressParts = (address: string) => {
   const parts = address.split(',')
+  // The suite can be its own part or the end of the street.
+  const unitPart = parts.slice(1, -2).join(' ')
+  const unit = (unitPart || parts[0]).match(unitFormat)?.[1] ?? unitPart
   return {
     streetAndCity: `${streetOf(address)}, ${normalize(parts.at(-2) ?? '')}`,
-    unit: streetOf(parts.slice(1, -2).join(' ')),
+    unit: normalize(unit),
     zip: address.match(/\b(\d{5})(?:-\d{4})?\s*$/)?.[1],
   }
 }

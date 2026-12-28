@@ -15,17 +15,16 @@ export const seasonText = ({ startMonth, startDay, endMonth, endDay }: Season): 
     .map(([month, day]) => monthDay.format(Date.UTC(2000, month - 1, day)))
     .join(' – ')
 
-const ageInWords = (months: number): string => {
-  if (months % 12 === 0) return String(months / 12)
-  if (months < 24) return `${months} months`
-  return `${Math.floor(months / 12)} years ${months % 12} months`
-}
+const exactAge = (months: number): string =>
+  months < 24 ? `${months} months` : `${Math.floor(months / 12)} years ${months % 12} months`
 
 /** An Age Range in words: "0–18", or "6 months–5" when it starts partway through a year. */
 export const ageText = ({ min, max }: AgeRange): string => {
-  // Through 5 years 11 months is all of age 5. Under a year, only months make sense.
-  const wholeYear = max % 12 === 11 && max > 11
-  return `${ageInWords(min)}–${wholeYear ? Math.floor(max / 12) : ageInWords(max)}`
+  // A plain number is a whole year: from a birthday, or through its 11th month. Under a year,
+  // only months make sense.
+  const from = min % 12 === 0 ? min / 12 : exactAge(min)
+  const through = max % 12 === 11 && max > 11 ? Math.floor(max / 12) : exactAge(max)
+  return `${from}–${through}`
 }
 
 export const factLabels: Record<Fact['field'], string> = {

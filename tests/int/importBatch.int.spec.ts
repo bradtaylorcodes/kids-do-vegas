@@ -80,8 +80,17 @@ const plan = (listings: ResearchedListing[]) => planImport(payload, 'trial', inp
 const importParks = async (...listings: ResearchedListing[]) =>
   runImport(payload, await plan(listings))
 
-const drafts = async () =>
-  (await payload.find({ collection: 'listings', draft: true, depth: 1, pagination: false })).docs
+/** Only what was imported: other test files can leave versions of Events they deleted. */
+const drafts = async () => {
+  const { docs } = await payload.find({
+    collection: 'listings',
+    where: { 'source.kind': { equals: 'researched' } },
+    draft: true,
+    depth: 1,
+    pagination: false,
+  })
+  return docs
+}
 const onlyDraft = async () => {
   const docs = await drafts()
   expect(docs).toHaveLength(1)
@@ -412,7 +421,9 @@ describe('evidence', () => {
         body: JSON.stringify({ query }),
       }),
     )
-    expect(await response.text()).not.toContain(quote)
+    const body = await response.text()
+    expect(body).toContain('"title":"Oak Park"')
+    expect(body).not.toContain(quote)
   })
 
   it('is there for the Editor, whose saves keep it as it was', async () => {

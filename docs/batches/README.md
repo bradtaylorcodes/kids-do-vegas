@@ -1,6 +1,6 @@
 # Research batches
 
-Files for finding and drafting Listings with AI ([#96](https://github.com/bradtaylorcodes/kids-do-vegas/issues/96)). Each folder is one batch. Only `batch:import` touches the database, and it only creates drafts.
+Files for finding and drafting Listings with AI ([#96](https://github.com/bradtaylorcodes/kids-do-vegas/issues/96)). Each folder is one batch. Don't end a folder's name with another batch's whole name (`henderson-parks-trial`), because the admin finds a batch by text its Source IDs contain. Only `batch:import` touches the database, and it only creates drafts.
 
 ```sh
 pnpm batch:save docs/batches/parks-trial stupak https://...   # save a page's text as pages/stupak.txt
