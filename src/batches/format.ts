@@ -53,6 +53,8 @@ export const batchSchema = z.strictObject({
       savedBy: z.enum(['agent', 'editor']),
       /** What its terms and robots.txt say. */
       rules: text,
+      /** Set for a city's open data rather than its website, which visitors are told. */
+      cityData: z.boolean().optional(),
     }),
   ),
 })

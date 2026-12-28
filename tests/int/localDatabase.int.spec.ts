@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { refuseNonLocalDatabase } from '../../src/seed/localDatabase'
+import { refuseImportDatabase, refuseNonLocalDatabase } from '../../src/seed/localDatabase'
 
 describe('the seed only runs against a local database', () => {
   it.each([
@@ -24,5 +24,26 @@ describe('the seed only runs against a local database', () => {
     ['an empty DATABASE_URL', '', /not set/],
   ])('refuses %s', (_case, url, reason) => {
     expect(refuseNonLocalDatabase(url)).toMatch(reason)
+  })
+})
+
+describe('refuseImportDatabase', () => {
+  const local = 'postgres://postgres:postgres@127.0.0.1:5432/kidsdovegas'
+  const remote = 'postgres://user:pass@db.example.com/kidsdovegas'
+
+  it('allows this machine, and another database only when it is named', () => {
+    expect(refuseImportDatabase(local, undefined)).toBeNull()
+    expect(refuseImportDatabase(remote, 'db.example.com')).toBeNull()
+  })
+
+  it.each([
+    [undefined, undefined],
+    [remote, undefined],
+    [remote, 'other.example.com'],
+    [local, 'db.example.com'],
+    [`${local}?host=db.example.com`, undefined],
+    [`${remote}?hostaddr=10.0.0.1`, 'db.example.com'],
+  ])('refuses %s with the host %s', (url, host) => {
+    expect(refuseImportDatabase(url, host)).toMatch(/DATABASE_URL/)
   })
 })

@@ -2,8 +2,8 @@ import { z } from 'zod'
 
 import { checkBatch, type BatchInput, type CheckedListing } from './check'
 import { claimsOf, factsByRule } from './claims'
-import { ageText, seasonText } from './display'
-import type { Fact, ResearchedListing } from './format'
+import { ageText, factLabels, factText, seasonText } from './display'
+import type { ResearchedListing } from './format'
 
 /** What the Editor decided about one fact. "serious" is a wrong place, a closed park or an invented Amenity. */
 const markSchema = z.strictObject({
@@ -41,42 +41,14 @@ export type ReviewItem = {
   basis?: string
 }
 
-const labels: Record<Fact['field'], string> = {
-  title: 'Name',
-  address: 'Address',
-  phone: 'Phone',
-  hours: 'Hours',
-  schedule: 'Schedule',
-  priceNote: 'Price Note',
-  costTier: 'Cost',
-  ageRange: 'Ages',
-  season: 'Season',
-  amenity: 'Amenity',
-}
-
-const valueText = (fact: Fact): string => {
-  switch (fact.field) {
-    case 'costTier':
-      return fact.value === 'free' ? 'Free' : 'Paid'
-    case 'ageRange':
-      return ageText(fact.value)
-    case 'season':
-      return seasonText(fact.value)
-    case 'amenity':
-      return fact.season ? `${fact.value} (${seasonText(fact.season)})` : fact.value
-    default:
-      return fact.value
-  }
-}
-
 /** What visitors would see that the Editor hasn't already settled by approving a rule. */
 export const reviewItems = (listing: ResearchedListing, batch: BatchInput['batch']) => {
   const claims = claimsOf(listing, batch)
   const claimNamed = (name: string) => claims.find((claim) => claim.name === name)!.claim
   const items: ReviewItem[] = listing.facts.map((fact, i) => ({
     id: claims[i].claim,
-    label: labels[fact.field],
-    value: valueText(fact),
+    label: factLabels[fact.field],
+    value: factText(fact),
     url: listing.sources[fact.source]?.url,
     quote: fact.quote,
   }))

@@ -15,3 +15,23 @@ export const refuseNonLocalDatabase = (databaseUrl: string | undefined): string 
   if (!host || host.startsWith('/') || localHosts.includes(host)) return null
   return `DATABASE_URL points at "${host}", not a local database.`
 }
+
+/**
+ * Why the research import must not run against `databaseUrl`, or null if it may. This machine is
+ * always fine. Any other database, production included, has to be named in `host`, so a leftover
+ * DATABASE_URL is never enough.
+ */
+export const refuseImportDatabase = (
+  databaseUrl: string | undefined,
+  host: string | undefined,
+): string | null => {
+  const refusal = refuseNonLocalDatabase(databaseUrl)
+  if (!refusal) return host ? `DATABASE_URL points at this computer, not "${host}".` : null
+  if (!databaseUrl) return refusal
+  const { host: actual, hostaddr } = parse(databaseUrl) as {
+    host?: string | null
+    hostaddr?: string
+  }
+  if (hostaddr) return refusal
+  return host === actual ? null : `${refusal} To use it anyway, add --host=${actual}.`
+}
