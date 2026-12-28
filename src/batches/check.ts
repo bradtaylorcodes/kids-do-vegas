@@ -3,6 +3,7 @@ import { slugify } from '../fields/slug'
 import type { Candidate } from './candidates'
 import { claimsOf, factName, factsByRule, type ByRule } from './claims'
 import type { AgeRange, Batch, Fact, ResearchedListing, Season, Verdict } from './format'
+import { identityOf, normalize, phoneDigits, sameAs, wordsOf, type Identity } from './identity'
 import { siteProblem } from './sites'
 import {
   approvedAmenities,
@@ -51,23 +52,10 @@ export type BatchInput = {
   today: string
 }
 
-/** Text made comparable: one kind of space, quote mark and dash, and lowercase. */
-const normalize = (value: string): string =>
-  value
-    .normalize('NFKC')
-    .replace(/[‘’]/g, "'")
-    .replace(/[“”]/g, '"')
-    .replace(/[‐-―]/g, '-')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .toLowerCase()
-
 const longestQuote = 300
 
 /** This many words in a row shared with a page counts as copying it. */
 const copiedWords = 10
-
-const wordsOf = (value: string): string[] => normalize(value).match(/[\p{L}\p{N}']+/gu) ?? []
 
 const copiesFrom = (description: string, page: string): string | undefined => {
   const words = wordsOf(description)
@@ -103,13 +91,6 @@ const isSeason = (season: Season): boolean =>
 const isAgeRange = ({ min, max }: AgeRange): boolean =>
   [min, max].every((age) => Number.isInteger(age) && age >= youngestAge && age <= oldestAge) &&
   min <= max
-
-/** A US phone number's ten digits, or undefined if it isn't one. */
-const phoneDigits = (value: string): string | undefined =>
-  value
-    .match(/^(?:\+?1[ .-]?)?\(?([2-9]\d{2})\)?[ .-]?([2-9]\d{2})[ .-]?(\d{4})$/)
-    ?.slice(1)
-    .join('')
 
 /** A full address in the service area. The ZIP code can be left out, as some pages do. */
 const addressFormat =
@@ -304,57 +285,20 @@ const checkSupport = (listing: ResearchedListing, { batch, verdicts }: BatchInpu
       : []
   })
 
-const streetWords: Record<string, string> = {
-  avenue: 'ave',
-  boulevard: 'blvd',
-  circle: 'cir',
-  court: 'ct',
-  drive: 'dr',
-  east: 'e',
-  highway: 'hwy',
-  lane: 'ln',
-  north: 'n',
-  parkway: 'pkwy',
-  place: 'pl',
-  road: 'rd',
-  south: 's',
-  street: 'st',
-  west: 'w',
-}
-
-/** What identifies a Listing, in a form that ignores how it was written. */
-const identityOf = (listing: ResearchedListing) => {
+const listingIdentity = (listing: ResearchedListing): Identity => {
   const value = (field: 'address' | 'phone' | 'title') =>
     listing.facts.find((fact) => fact.field === field)?.value as string | undefined
-  const street = value('address')?.split(',')[0]
-  return {
-    // Without a bracketed note: "Willows Park (Summerlin)" is "Willows Park".
-    name: slugify((value('title') ?? listing.candidate).replace(/\(.*?\)/g, '')),
-    street:
-      street &&
-      wordsOf(street)
-        .map((word) => streetWords[word] ?? word)
-        .join(' '),
-    phone: phoneDigits(value('phone') ?? ''),
-    website: listing.website?.replace(/\/$/, '').toLowerCase(),
-  }
-}
-
-type Identity = ReturnType<typeof identityOf>
-
-/** Why two Listings look like the same one, or undefined if they don't. */
-const sameAs = (a: Identity, b: Identity): string | undefined => {
-  if (a.name === b.name) return 'name'
-  if (a.street && a.street === b.street) return 'address'
-  if (a.website && a.website === b.website) return 'website'
-  // One department's phone number covers all its parks, so it only counts with a similar name.
-  const similar = a.name.includes(b.name) || b.name.includes(a.name)
-  return a.phone && a.phone === b.phone && similar ? 'phone and a similar name' : undefined
+  return identityOf({
+    name: value('title') ?? listing.candidate,
+    address: value('address'),
+    phone: value('phone'),
+    website: listing.website,
+  })
 }
 
 /** Runs every automatic check on a batch and sorts its Listings into ready or needs you. */
 export const checkBatch = (input: BatchInput): CheckedListing[] => {
-  const identities = input.listings.map(identityOf)
+  const identities = input.listings.map(listingIdentity)
   return input.listings.map((listing, i) => {
     const problems = [
       ...checkDetails(listing, input),
