@@ -44,7 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-// A placeholder until M2 designs the Event page. An Event that has ended still shows.
+// A placeholder until M3 finishes the Event page (PRD PUB-7). An Event that has ended still shows.
 export default async function EventPage({ params }: Props) {
   const { locale: param, slug } = await params
   const locale = param as Locale
