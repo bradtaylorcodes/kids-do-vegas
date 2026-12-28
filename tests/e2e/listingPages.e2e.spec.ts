@@ -229,7 +229,7 @@ test('a park shows hours and a separate splash pad season', async ({ page }) => 
     'href',
     /destination=1600%20Wigwam/,
   )
-  await expect(main).toContainText('Last checked')
+  await expect(main).toContainText('Checked by our editor on')
   await page.goto('/es/lugares/cornerstone-park')
   await expect(main).toContainText('Área de chapoteo')
   await expect(main).toContainText('Todo el año')

@@ -21,7 +21,7 @@ export const getListingDetail = cachedRead(
       overrideAccess: false,
     })
     if (!listing) return null
-    const { organization } = listing
+    const { organization, source } = listing
     return {
       id: listing.id,
       kind,
@@ -33,6 +33,10 @@ export const getListingDetail = cachedRead(
       website: listing.website,
       phone: listing.phone,
       lastVerified: listing.lastVerified,
+      checked:
+        source.kind === 'researched' && source.checkedOn
+          ? { on: source.checkedOn, cityData: source.checkedAgainst === 'city-data' }
+          : null,
       organization:
         organization && typeof organization === 'object'
           ? { name: organization.name, website: organization.website }

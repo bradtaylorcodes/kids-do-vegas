@@ -279,20 +279,42 @@ export interface Listing {
   priceNote?: string | null;
   organization?: (number | null) | Organization;
   source: {
-    kind: 'hand-entered' | 'collected';
+    kind: 'hand-entered' | 'collected' | 'researched';
     /**
      * The Collector that keeps this up to date.
      */
     collector?: string | null;
     /**
-     * The ID the Source gives this, so the Collector can find it again.
+     * How a Collector or the research import finds this again. Changing it can cause a duplicate.
      */
     sourceId?: string | null;
     /**
      * Where this came from. Required when collected.
      */
     url?: string | null;
+    /**
+     * The day the sources were read. Visitors see it. It doesn’t mean a person checked this.
+     */
+    checkedOn?: string | null;
+    checkedAgainst?: ('official-website' | 'city-data') | null;
   };
+  /**
+   * Where each fact came from when this was imported. Visitors never see this.
+   */
+  evidence?:
+    | {
+        fact: string;
+        value: string;
+        /**
+         * Filled in by a rule you approved. No page says it.
+         */
+        rule?: ('free-unless-fee-stated' | 'all-ages-unless-stated' | 'splash-pad-season') | null;
+        quote?: string | null;
+        url?: string | null;
+        readOn?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   /**
    * The day you last checked this is accurate. Saving doesn’t change it.
    */
@@ -707,6 +729,19 @@ export interface ListingsSelect<T extends boolean = true> {
         collector?: T;
         sourceId?: T;
         url?: T;
+        checkedOn?: T;
+        checkedAgainst?: T;
+      };
+  evidence?:
+    | T
+    | {
+        fact?: T;
+        value?: T;
+        rule?: T;
+        quote?: T;
+        url?: T;
+        readOn?: T;
+        id?: T;
       };
   lastVerified?: T;
   translationStatus?: T;

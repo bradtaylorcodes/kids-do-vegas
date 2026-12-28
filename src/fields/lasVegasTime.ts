@@ -12,6 +12,12 @@ const dateFormat = new Intl.DateTimeFormat('en-CA', {
 export const dateInLasVegas = (instant: Date | string): string =>
   dateFormat.format(new Date(instant))
 
+/**
+ * A date like "2026-12-03" stored at noon UTC, so it reads the same in any US time zone, the
+ * way the admin's day-only date picker stores a date.
+ */
+export const dayOnly = (date: string): string => `${date}T12:00:00.000Z`
+
 /** The date some days after a Las Vegas date: ("2026-12-30", 3) → "2027-01-02". */
 export const daysAfter = (date: string, days: number): string => {
   const noon = new Date(`${date}T12:00:00.000Z`)
