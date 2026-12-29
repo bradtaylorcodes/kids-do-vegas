@@ -4,10 +4,9 @@
  */
 import { readFile, rename, writeFile } from 'node:fs/promises'
 import { createServer, type IncomingMessage } from 'node:http'
-import path from 'node:path'
 
-import { readBatch } from '../batches/readBatch'
-import { reviewData, reviewSchema, savedReviewSchema, type Review } from '../batches/review'
+import { readBatch, readReview, reviewFile } from '../batches/readBatch'
+import { reviewData, savedReviewSchema } from '../batches/review'
 import { dateInLasVegas } from '../fields/lasVegasTime'
 
 const port = Number(process.env.PORT ?? 4096)
@@ -17,29 +16,20 @@ if (!folder) {
   console.error('Give the batch folder, like docs/batches/parks-trial.')
   process.exit(1)
 }
-const reviewFile = path.join(folder, 'review.json')
-
-const readReview = async (): Promise<Review> => {
-  try {
-    return reviewSchema.parse(JSON.parse(await readFile(reviewFile, 'utf8')))
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return {}
-    throw error
-  }
-}
+const file = reviewFile(folder)
 
 const load = async () =>
   reviewData(
     { ...(await readBatch(folder)), today: dateInLasVegas(new Date()) },
-    await readReview(),
+    await readReview(folder),
   )
 
 const save = async (body: string) => {
   const { candidate, review } = savedReviewSchema.parse(JSON.parse(body))
-  const all = { ...(await readReview()), [candidate]: review }
+  const all = { ...(await readReview(folder)), [candidate]: review }
   // Written beside the file, then moved, so stopping partway never loses earlier work.
-  await writeFile(`${reviewFile}.tmp`, `${JSON.stringify(all, null, 2)}\n`)
-  await rename(`${reviewFile}.tmp`, reviewFile)
+  await writeFile(`${file}.tmp`, `${JSON.stringify(all, null, 2)}\n`)
+  await rename(`${file}.tmp`, file)
   return (await load()).score
 }
 

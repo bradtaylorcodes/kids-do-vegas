@@ -16,6 +16,7 @@ import { factsByRule } from './claims'
 import { ageText, factLabels, factText, seasonText } from './display'
 import type { Batch, Fact, ResearchedListing } from './format'
 import { compareAddresses, identityOf, sameAs } from './identity'
+import { isApproved, type Review } from './review'
 
 type Evidence = NonNullable<Listing['evidence']>
 type NewListing = Omit<RequiredDataFromCollectionSlug<'listings'>, 'locations'>
@@ -158,7 +159,7 @@ const readExisting = async (payload: Payload, sourceIds: string[]) => {
 /**
  * Works out what importing a batch would do. Reads the database and changes nothing.
  *
- * Only `ready` Listings are created. One that was imported before is skipped, whatever the Editor
+ * Only `ready` Listings are created, and higher-risk ones the Editor approved. One that was imported before is skipped, whatever the Editor
  * has done to it since, and so is one that looks like any Place or Service already there.
  */
 export const planImport = async (
@@ -166,6 +167,8 @@ export const planImport = async (
   /** The batch folder's name, which with the candidate's name identifies each Listing. */
   batchName: string,
   input: BatchInput,
+  /** The Editor's marks, which a higher-risk Listing can't be created without. */
+  review: Review = {},
 ): Promise<ImportPlan> => {
   const { batch, listings } = input
   const results = checkBatch(input)
@@ -187,12 +190,15 @@ export const planImport = async (
       skip('Already imported.')
       continue
     }
-    if (results[i].status !== 'ready') {
-      skip(`Needs you: ${results[i].problems.map(({ message }) => message).join(' ')}`)
+    const { problems } = results[i]
+    const onlyHigherRisk = problems.every(({ code }) => code === 'higher-risk')
+    if (problems.length && !(onlyHigherRisk && isApproved(listing, batch, review))) {
+      const how = onlyHigherRisk ? ' In batch:review, mark everything right and leave no note.' : ''
+      skip(`Needs you: ${problems.map(({ message }) => message).join(' ')}${how}`)
       continue
     }
 
-    // A ready Listing always has a title, and a cost and Age Range, stated or by rule.
+    // With no other problems, a Listing always has a title, and a cost and Age Range, stated or by rule.
     const title = factOf(listing, 'title')!.value
     const address = factOf(listing, 'address')?.value
     const phone = factOf(listing, 'phone')?.value

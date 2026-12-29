@@ -228,6 +228,7 @@ describe('checkBatch', () => {
     const saying = (text: string) => ({ pages: new Map([['oak.txt', `${page}\n${text}`]]) })
     expect(codes(oakPark(), saying('This park is temporarily closed.'))).toEqual(['closed'])
     expect(codes(oakPark(), saying('Office closed Sundays and holidays.'))).toEqual([])
+    expect(codes(oakPark(), saying('Closed for lunch 12 p.m. to 1 p.m.'))).toEqual([])
   })
 
   it('drops the closure notice once the Editor confirms the place is open', () => {
@@ -368,6 +369,10 @@ describe('pageText', () => {
     const html = `<body><!-- old --><script>var a = 1</script><style>p {}</style>
       <p>Playground &amp;\n trail</p><img alt="" title="DOG PARK"><img alt="Pool" title="Pool"></body>`
     expect(pageText(html)).toBe('Playground & trail\nDOG PARK\nPool\n')
+  })
+
+  it('reads a page whose styles are broken', () => {
+    expect(pageText('<style>p{left:calc(@)</style><p>Clinic</p>')).toBe('Clinic\n')
   })
 })
 

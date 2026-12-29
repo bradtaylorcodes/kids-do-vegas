@@ -1,0 +1,24 @@
+{
+  "sites": {
+    "www.southernnevadahealthdistrict.org": {
+      "savedBy": "agent",
+      "rules": "Checked 2026-12-28. robots.txt allows public pages, but not addresses with a query string. The disclaimer covers accuracy and liability, not reuse. Facts only."
+    },
+    "vmsn.org": {
+      "savedBy": "agent",
+      "rules": "Checked 2026-12-28. robots.txt allows everything. No website terms found. Facts only."
+    },
+    "www.dss.nv.gov": {
+      "savedBy": "agent",
+      "rules": "Checked 2026-12-28. robots.txt allows public pages. No website terms found. Facts only."
+    },
+    "nevadawic.org": {
+      "savedBy": "agent",
+      "rules": "Checked 2026-12-28. robots.txt allows everything. No website terms found. Facts only."
+    },
+    "www.threesquare.org": {
+      "savedBy": "agent",
+      "rules": "Checked 2026-12-28. robots.txt allows public pages. The legal notice covers accuracy and liability, not reuse. Facts only."
+    }
+  }
+}

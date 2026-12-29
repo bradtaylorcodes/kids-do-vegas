@@ -1,6 +1,7 @@
 /**
  * `pnpm batch:import docs/batches/parks-trial`: shows what importing a research batch would do.
- * With `--write` it then creates each ready Listing as a draft, with its Location. It never
+ * With `--write` it then creates each ready Listing, and each higher-risk one the Editor marked all
+ * right in `batch:review`, as a draft with its Location. It never
  * changes or publishes an existing Listing, so it's safe to run again.
  *
  * It uses the database on this computer unless `--host` names the one DATABASE_URL points at.
@@ -14,7 +15,7 @@ import { parseArgs } from 'node:util'
 import { getPayload } from 'payload'
 
 import { planImport, runImport, type PlannedListing } from '../batches/importBatch'
-import { readBatch } from '../batches/readBatch'
+import { readBatch, readReview } from '../batches/readBatch'
 import { dateInLasVegas } from '../fields/lasVegasTime'
 import { refuseImportDatabase } from '../seed/localDatabase'
 
@@ -55,7 +56,8 @@ const run = async () => {
     Object.assign(config.db.init(args), { disableCreateDatabase: true })
   const payload = await getPayload({ config: { ...config, db: { ...config.db, init } } })
 
-  const plan = await planImport(payload, path.basename(path.resolve(folder)), input)
+  const batchName = path.basename(path.resolve(folder))
+  const plan = await planImport(payload, batchName, input, await readReview(folder))
   console.log(`Database: ${values.host ?? 'this computer'}\n`)
   for (const planned of plan.create) console.log(`${describe(planned).join('\n')}\n`)
   for (const { candidate, reason } of plan.skip) console.log(`Skipping ${candidate}. ${reason}`)

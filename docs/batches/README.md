@@ -90,9 +90,9 @@ A separate Claude sees only one Listing's saved pages and its claims, with no to
 
 ## The import
 
-`batch:import` runs every check again and creates each `ready` Listing as a draft, with its Location, its evidence and what the rules filled in. Without `--write` it only shows the plan. It skips, and says why:
+`batch:import` runs every check again and creates each `ready` Listing as a draft, with its Location, its evidence and what the rules filled in. A healthcare, family assistance or childcare Listing is never `ready`. It's created once that is its only problem, everything about it is marked right in `batch:review` and it has no note there. `review.json` isn't in git, so import on the computer you reviewed on. Without `--write` it only shows the plan. It skips, and says why:
 
-- a Listing that needs the Editor
+- any other Listing that needs the Editor
 - one that was imported before, even if the Editor has renamed or changed it since. It's recognised by the batch folder's name and `candidate`, so don't rename either after importing
 - one with the same name, address or website as any Place or Service in the database, including drafts, or the same phone and a similar name
 - one whose address may or may not be an existing Location, because only one has a suite, the ZIP codes disagree or the Area is different

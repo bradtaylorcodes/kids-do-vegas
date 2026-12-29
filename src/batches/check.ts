@@ -69,7 +69,7 @@ const copiesFrom = (description: string, page: string): string | undefined => {
 }
 
 const closedNotice =
-  /\b(?:(?:permanently|temporarily|currently|indefinitely) closed|closed (?:for|until|to the public|due to)|under construction|coming soon|opening soon)\b/i
+  /\b(?:(?:permanently|temporarily|currently|indefinitely) closed|closed (?:for(?! lunch)|until|to the public|due to)|under construction|coming soon|opening soon)\b/i
 
 const isDate = (value: string): boolean => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false

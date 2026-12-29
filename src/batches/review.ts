@@ -78,6 +78,23 @@ export const filledByRule = (listing: ResearchedListing, batch: BatchInput['batc
   ]
 }
 
+/**
+ * Whether the Editor marked everything about a Listing right, as it now stands. A note says
+ * something is missing or wrong, so it has to be dealt with and removed first.
+ */
+export const isApproved = (
+  listing: ResearchedListing,
+  batch: BatchInput['batch'],
+  review: Review,
+): boolean => {
+  const reviewed = review[listing.candidate]
+  return (
+    Boolean(reviewed) &&
+    !reviewed.note.trim() &&
+    reviewItems(listing, batch).every(({ id }) => reviewed.marks[id]?.mark === 'right')
+  )
+}
+
 const inReview = ({ batch, listings }: BatchInput) => {
   const { sample } = batch
   if (!sample) return () => true

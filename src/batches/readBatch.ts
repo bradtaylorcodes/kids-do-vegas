@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { readCandidates } from './candidates'
 import type { BatchInput } from './check'
 import { batchSchema, listingSchema, supportSchema } from './format'
+import { reviewSchema, type Review } from './review'
 
 const isMissing = (error: unknown) => (error as NodeJS.ErrnoException).code === 'ENOENT'
 
@@ -30,6 +31,15 @@ const filesIn = async (folder: string, extension: string): Promise<string[]> => 
     throw error
   }
 }
+
+export const reviewFile = (folder: string): string => path.join(folder, 'review.json')
+
+/** The Editor's marks so far, which are only on the computer they reviewed on. */
+export const readReview = async (folder: string): Promise<Review> =>
+  readJson(reviewFile(folder), reviewSchema).catch((error) => {
+    if (isMissing(error)) return {}
+    throw error
+  })
 
 /** Reads a batch folder. Throws, naming the file, if one doesn't follow the format. */
 export const readBatch = async (folder: string): Promise<Omit<BatchInput, 'today'>> => {

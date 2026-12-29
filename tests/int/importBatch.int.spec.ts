@@ -7,6 +7,7 @@ import type { BatchInput } from '../../src/batches/check'
 import { claimsOf } from '../../src/batches/claims'
 import type { Batch, Fact, ResearchedListing } from '../../src/batches/format'
 import { planImport, runImport } from '../../src/batches/importBatch'
+import { reviewItems, type Review } from '../../src/batches/review'
 import { getListingDetail } from '../../src/data/details'
 import { markVerifiedToday } from '../../src/fields/lastVerified'
 import type { Listing } from '../../src/payload-types'
@@ -222,6 +223,61 @@ describe('importing a batch', () => {
     expect(skip).toEqual([
       { candidate: 'Oak Park', reason: expect.stringContaining('The pages disagree.') },
     ])
+  })
+
+  describe('a higher-risk Listing', () => {
+    const clinic = (changes: Partial<ResearchedListing> = {}) =>
+      park('Oak Clinic', '100 N Oak St', {
+        categories: ['healthcare'],
+        description: 'A clinic for children.',
+        facts: [
+          { field: 'title', value: 'Oak Clinic', source: 'city', quote },
+          { field: 'address', value: '100 N Oak St, Henderson, NV', source: 'city', quote },
+          { field: 'costTier', value: 'free', source: 'city', quote },
+          { field: 'ageRange', value: { min: 0, max: 227 }, source: 'city', quote },
+        ],
+        ...changes,
+      })
+    /** The Editor's review, with every item marked right. */
+    const reviewOf = (listing: ResearchedListing): Review => ({
+      [listing.candidate]: {
+        seconds: 60,
+        note: '',
+        marks: Object.fromEntries(
+          reviewItems(listing, batch).map(({ id }) => [id, { mark: 'right' as const }]),
+        ),
+      },
+    })
+    const planReviewed = (listing: ResearchedListing, review?: Review) =>
+      planImport(payload, 'trial', inputFor([listing]), review)
+
+    it('is created as a draft once the Editor marks everything right', async () => {
+      const listing = clinic()
+      await runImport(payload, await planReviewed(listing, reviewOf(listing)))
+
+      expect(await onlyDraft()).toMatchObject({ title: 'Oak Clinic', _status: 'draft' })
+    })
+
+    it('is skipped until everything is marked right, with nothing left to fix', async () => {
+      const listing = clinic()
+      const { marks, ...rest } = reviewOf(listing)['Oak Clinic']
+      const [first, ...others] = Object.entries(marks)
+      const withMarks = (entries: typeof others): Review => ({
+        'Oak Clinic': { ...rest, marks: Object.fromEntries(entries) },
+      })
+      const changed = clinic({ description: 'A clinic for teens.' })
+      const conflicted = clinic({ conflicts: [{ field: 'hours', note: 'The pages disagree.' }] })
+
+      const plans = [
+        await planReviewed(listing),
+        await planReviewed(listing, withMarks(others)),
+        await planReviewed(listing, withMarks([[first[0], { mark: 'wrong' }], ...others])),
+        await planReviewed(changed, reviewOf(listing)),
+        await planReviewed(listing, { 'Oak Clinic': { ...rest, marks, note: 'Add the fee.' } }),
+        await planReviewed(conflicted, reviewOf(conflicted)),
+      ]
+      expect(plans.map(({ create }) => create)).toEqual(plans.map(() => []))
+    })
   })
 
   it('leaves out what Payload would refuse, which would stop the whole import', async () => {

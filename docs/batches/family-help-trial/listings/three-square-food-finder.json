@@ -1,0 +1,47 @@
+{
+  "candidate": "Three Square Food Finder",
+  "kind": "service",
+  "categories": ["family-assistance"],
+  "website": "https://www.threesquare.org/get-help/find-food",
+  "description": "Use the online map from Southern Nevada's food bank to find food pantries, drive-thru food distributions and places serving meals. If you'd rather talk to someone, call the Three Square Center.",
+  "sources": {
+    "food": {
+      "url": "https://www.threesquare.org/get-help/find-food",
+      "page": "threesquare-find.txt",
+      "readOn": "2026-12-28",
+      "savedBy": "agent"
+    },
+    "contact": {
+      "url": "https://www.threesquare.org/contact-us",
+      "page": "threesquare-contact.txt",
+      "readOn": "2026-12-28",
+      "savedBy": "agent"
+    }
+  },
+  "facts": [
+    {
+      "field": "title",
+      "value": "Three Square Food Finder",
+      "source": "food",
+      "quote": "clicking the link below to our Food Finder Map"
+    },
+    {
+      "field": "phone",
+      "value": "702-765-4030",
+      "source": "contact",
+      "quote": "For questions about food assistance, call the Three Square Center to speak with an advocate at 702 765-4030"
+    },
+    {
+      "field": "schedule",
+      "value": "Phone help: Monday to Friday, 9 a.m. to 5 p.m., except holidays.",
+      "source": "contact",
+      "quote": "702 765-4030 . Office hours: Monday – Friday from 9:00 a.m. to 5:00 p.m. Hours are subject to change due to holidays."
+    }
+  ],
+  "suggestions": {
+    "ageRange": {
+      "min": 0,
+      "max": 227
+    }
+  }
+}

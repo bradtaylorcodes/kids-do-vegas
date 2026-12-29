@@ -15,7 +15,7 @@ How to judge:
 - The value must be about this place. A site's header, menu or footer often has the address, phone or hours of City Hall or a department. A department's number shown with the place's own details is fine.
 - "address": written differently is fine. If the page gives no city, accept the city whose official site it is.
 - "amenity": the feature must exist here now, for the public. It can go by another name: a "water play feature" is a splash pad, a "walk/jog track" is a walking trail, and shaded seating is not a shaded play area. If a page contradicts itself, it isn't supported. A season must be stated for this place or for a list that includes it.
-- "ageRange" (in months): must be about the whole place, not one playground.
+- "ageRange" (in months): must be about the whole place, not one playground. The guide's ages stop at 18 (227 months), so a place for children of every age and adults is 0 to 227.
 - "ageRange" with the rule "no ages stated": supported if no page limits the whole place to certain ages. Ages for one playground, class or program don't matter.
 - "costTier" with the rule "no fee stated": supported if no page mentions paying to enter or park. Fees for reservations, permits, classes or rentals don't matter.
 - "description": every statement must be supported by some page.

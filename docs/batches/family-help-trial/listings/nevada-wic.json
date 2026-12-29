@@ -1,0 +1,50 @@
+{
+  "candidate": "Nevada WIC",
+  "kind": "service",
+  "categories": ["family-assistance"],
+  "website": "https://nevadawic.org/eligibility/",
+  "description": "Healthy food, nutrition advice and breastfeeding support for children under 5 and for people who are pregnant, breastfeeding or have just had a baby. Household income limits apply, and you don't need to be a U.S. citizen. Any parent or guardian can apply for a child by calling a local WIC clinic.",
+  "sources": {
+    "eligibility": {
+      "url": "https://nevadawic.org/eligibility/",
+      "page": "wic-eligibility.txt",
+      "readOn": "2026-12-28",
+      "savedBy": "agent"
+    },
+    "about": {
+      "url": "https://nevadawic.org/about/",
+      "page": "wic-about.txt",
+      "readOn": "2026-12-28",
+      "savedBy": "agent"
+    },
+    "income": {
+      "url": "https://nevadawic.org/eligibility/income-guidelines-for-eligibility/",
+      "page": "wic-income.txt",
+      "readOn": "2026-12-28",
+      "savedBy": "agent"
+    }
+  },
+  "facts": [
+    {
+      "field": "title",
+      "value": "Nevada WIC",
+      "source": "eligibility",
+      "quote": "Nevada WIC"
+    },
+    {
+      "field": "costTier",
+      "value": "free",
+      "source": "about",
+      "quote": "It’s free for moms, dads, grandparents, foster parents and all Nevada families who qualify."
+    },
+    {
+      "field": "ageRange",
+      "value": {
+        "min": 0,
+        "max": 59
+      },
+      "source": "eligibility",
+      "quote": "WIC supports children from birth until their 5th birthday"
+    }
+  ]
+}
