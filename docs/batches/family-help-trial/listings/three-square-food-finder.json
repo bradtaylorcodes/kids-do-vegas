@@ -26,6 +26,12 @@
       "quote": "clicking the link below to our Food Finder Map"
     },
     {
+      "field": "organization",
+      "value": "Three Square Food Bank",
+      "source": "food",
+      "quote": "Three Square Food Bank (Three Square) is registered with the Secretary of State"
+    },
+    {
       "field": "phone",
       "value": "702-765-4030",
       "source": "contact",

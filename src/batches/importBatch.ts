@@ -19,7 +19,7 @@ import { compareAddresses, identityOf, sameAs } from './identity'
 import { isApproved, type Review } from './review'
 
 type Evidence = NonNullable<Listing['evidence']>
-type NewListing = Omit<RequiredDataFromCollectionSlug<'listings'>, 'locations'>
+type NewListing = Omit<RequiredDataFromCollectionSlug<'listings'>, 'locations' | 'organization'>
 type NewLocation = Pick<Location, 'name' | 'address'> & { area: number }
 
 export type PlannedListing = {
@@ -27,6 +27,8 @@ export type PlannedListing = {
   data: NewListing
   /** An existing Location's id, or the Location to create. A Service may have none. */
   location?: number | NewLocation
+  /** An existing Organization's id, or the name of one to create. */
+  organization?: number | string
 }
 
 export type ImportPlan = {
@@ -175,11 +177,11 @@ export const planImport = async (
   const sourceIdOf = ({ candidate }: ResearchedListing) => `${batchName}/${candidate}`
   const references = await readReferences(payload)
   const existing = await readExisting(payload, listings.map(sourceIdOf))
-  const { docs: locations } = await payload.find({
-    collection: 'locations',
-    depth: 0,
-    pagination: false,
-  })
+  const everything = { depth: 0, pagination: false } as const
+  const [{ docs: locations }, { docs: organizations }] = await Promise.all([
+    payload.find({ collection: 'locations', ...everything }),
+    payload.find({ collection: 'organizations', ...everything }),
+  ])
 
   const plan: ImportPlan = { create: [], skip: [] }
   for (const [i, listing] of listings.entries()) {
@@ -229,6 +231,10 @@ export const planImport = async (
       location = same?.id ?? { name: title, address, area }
     }
 
+    const runBy = factOf(listing, 'organization')?.value
+    const organization =
+      runBy && (organizations.find(({ name }) => slugify(name) === slugify(runBy))?.id ?? runBy)
+
     const byRule = factsByRule(listing, batch)
     const categories = references.categoriesFor(listing.categories)
     const allowed = allowedAmenityIds(categories)
@@ -245,6 +251,7 @@ export const planImport = async (
     plan.create.push({
       candidate,
       location,
+      organization,
       data: {
         kind,
         title,
@@ -269,12 +276,23 @@ export const planImport = async (
   return plan
 }
 
-/** Creates a plan's Listings and Locations, all of them or, if anything fails, none. */
+/** Creates a plan's Listings, Locations and Organizations, all of them or, if anything fails, none. */
 export const runImport = async (payload: Payload, { create }: ImportPlan): Promise<void> => {
   const req = await createLocalReq({}, payload)
   await initTransaction(req)
+  // Several Listings can share an Organization that is new.
+  const newOrganizations = new Map<string, number>()
+  const organizationIdFor = async (organization: PlannedListing['organization']) => {
+    if (typeof organization !== 'string') return organization
+    const key = slugify(organization)
+    const id =
+      newOrganizations.get(key) ??
+      (await payload.create({ collection: 'organizations', data: { name: organization }, req })).id
+    newOrganizations.set(key, id)
+    return id
+  }
   try {
-    for (const { candidate, data, location } of create) {
+    for (const { candidate, data, location, organization } of create) {
       try {
         const locationId =
           typeof location === 'object'
@@ -283,7 +301,11 @@ export const runImport = async (payload: Payload, { create }: ImportPlan): Promi
         await payload.create({
           collection: 'listings',
           // Not `draft: true`, which skips validation: whatever is imported can be published.
-          data: { ...data, locations: locationId === undefined ? [] : [locationId] },
+          data: {
+            ...data,
+            locations: locationId === undefined ? [] : [locationId],
+            organization: await organizationIdFor(organization),
+          },
           locale: 'en',
           req,
         })

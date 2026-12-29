@@ -108,6 +108,12 @@
     "reason": "The pages show childhood and school vaccines at the main facility, appointments with no walk-ins, one parent or guardian per minor, and a referral or prescription request for commercial HMO patients."
   },
   {
+    "candidate": "Southern Nevada Health District Immunization Clinic",
+    "claim": "{\"field\":\"organization\",\"value\":\"Southern Nevada Health District\",\"source\":\"clinic\",\"quote\":\"Immunization Clinic – Southern Nevada Health District\"}",
+    "supported": true,
+    "reason": "The clinic page is titled and branded as the Southern Nevada Health District's Immunization Clinic and says SNHD clinics provide its immunization services, so the District runs it."
+  },
+  {
     "candidate": "Three Square Food Finder",
     "claim": "{\"field\":\"title\",\"value\":\"Three Square Food Finder\",\"source\":\"food\",\"quote\":\"clicking the link below to our Food Finder Map\"}",
     "supported": true,
@@ -130,6 +136,60 @@
     "claim": "{\"field\":\"description\",\"value\":\"Use the online map from Southern Nevada's food bank to find food pantries, drive-thru food distributions and places serving meals. If you'd rather talk to someone, call the Three Square Center.\"}",
     "supported": true,
     "reason": "The pages call Three Square Southern Nevada's only food bank, say its map locates drive-thru distributions, pantries and meal sites, and invite callers to the Three Square Center."
+  },
+  {
+    "candidate": "Three Square Food Finder",
+    "claim": "{\"field\":\"organization\",\"value\":\"Three Square Food Bank\",\"source\":\"food\",\"quote\":\"Three Square Food Bank (Three Square) is registered with the Secretary of State\"}",
+    "supported": true,
+    "reason": "The find-food page presents Three Square Food Bank's own food assistance service and describes it as Southern Nevada's only food bank."
+  },
+  {
+    "candidate": "Volunteers in Medicine of Southern Nevada (Paradise Park Clinic)",
+    "claim": "{\"field\":\"title\",\"value\":\"Volunteers in Medicine of Southern Nevada: Paradise Park Clinic\",\"source\":\"contact\",\"quote\":\"Paradise Park Clinic 4770 Harrison Drive\"}",
+    "supported": true,
+    "reason": "The contact page lists a Paradise Park Clinic under Volunteers in Medicine of Southern Nevada."
+  },
+  {
+    "candidate": "Volunteers in Medicine of Southern Nevada (Paradise Park Clinic)",
+    "claim": "{\"field\":\"organization\",\"value\":\"Volunteers in Medicine of Southern Nevada\",\"source\":\"contact\",\"quote\":\"Volunteers in Medicine of Southern Nevada has provided compassionate care to our local community since 2010.\"}",
+    "supported": true,
+    "reason": "The pages present Volunteers in Medicine of Southern Nevada as the organization running the Paradise Park clinic."
+  },
+  {
+    "candidate": "Volunteers in Medicine of Southern Nevada (Paradise Park Clinic)",
+    "claim": "{\"field\":\"address\",\"value\":\"4770 Harrison Dr, Las Vegas, NV 89121\",\"source\":\"contact\",\"quote\":\"Paradise Park Clinic 4770 Harrison Drive Las Vegas, NV 89121\"}",
+    "supported": true,
+    "reason": "The contact page gives 4770 Harrison Drive, Las Vegas, NV 89121 for Paradise Park Clinic."
+  },
+  {
+    "candidate": "Volunteers in Medicine of Southern Nevada (Paradise Park Clinic)",
+    "claim": "{\"field\":\"phone\",\"value\":\"702-967-0530\",\"source\":\"contact\",\"quote\":\"Las Vegas, NV 89121 Phone: 702-967-0530\"}",
+    "supported": true,
+    "reason": "702-967-0530 is listed directly under the Paradise Park Clinic."
+  },
+  {
+    "candidate": "Volunteers in Medicine of Southern Nevada (Paradise Park Clinic)",
+    "claim": "{\"field\":\"hours\",\"value\":\"Monday 9:30 a.m. to 5 p.m., Tuesday to Friday 9 a.m. to 5 p.m.\",\"source\":\"contact\",\"quote\":\"Paradise Park Clinic Hours: Mon 9:30am-5pm, Tue-Fri 9am-5pm\"}",
+    "supported": true,
+    "reason": "The page footer states these hours specifically for the Paradise Park Clinic."
+  },
+  {
+    "candidate": "Volunteers in Medicine of Southern Nevada (Paradise Park Clinic)",
+    "claim": "{\"field\":\"costTier\",\"value\":\"free\",\"source\":\"about\",\"quote\":\"As a nonprofit health organization, VMSN provides care and support at no cost to these individuals\"}",
+    "supported": true,
+    "reason": "The about page says VMSN provides care at no cost, and no page mentions a patient fee."
+  },
+  {
+    "candidate": "Volunteers in Medicine of Southern Nevada (Paradise Park Clinic)",
+    "claim": "{\"field\":\"ageRange\",\"value\":{\"min\":0,\"max\":227},\"source\":\"patients\",\"quote\":\"Our Ruffin Family and Paradise Park clinics provide our patients with adult and pediatric preventative, chronic, and acute primary medical care.\"}",
+    "supported": true,
+    "reason": "The clinic provides both adult and pediatric care, children 17 and under can enroll, and no page sets a minimum or maximum age."
+  },
+  {
+    "candidate": "Volunteers in Medicine of Southern Nevada (Paradise Park Clinic)",
+    "claim": "{\"field\":\"description\",\"value\":\"Checkups, vaccines and other medical care, plus dental cleanings, for children and adults with no health insurance of any kind, including Medicaid and Nevada Check Up. Household income must be within 250% of the federal poverty level. To enroll a child, call 702-444-7034 after 9 a.m.\"}",
+    "supported": true,
+    "reason": "The patient services page supports the services (including dental at Paradise Park), insurance and income rules, and the phone number and time for enrolling a child."
   },
   {
     "candidate": "Volunteers in Medicine of Southern Nevada (Ruffin Family Clinic)",
@@ -166,5 +226,17 @@
     "claim": "{\"field\":\"description\",\"value\":\"Medical and dental care for children and adults with no health insurance of any kind, including Medicaid and Nevada Check Up. Household income must be within 250% of the federal poverty level. To enroll a child, call 702-444-7034 after 9 a.m.\"}",
     "supported": true,
     "reason": "The patient services page supports the care offered, the insurance and income rules, and calling 702-444-7034 after 9 a.m. to enroll a child."
+  },
+  {
+    "candidate": "Volunteers in Medicine of Southern Nevada (Ruffin Family Clinic)",
+    "claim": "{\"field\":\"organization\",\"value\":\"Volunteers in Medicine of Southern Nevada\",\"source\":\"contact\",\"quote\":\"Volunteers in Medicine of Southern Nevada has provided compassionate care to our local community since 2010.\"}",
+    "supported": true,
+    "reason": "The pages show Volunteers in Medicine of Southern Nevada operates the Ruffin Family and Paradise Park clinics and provides the care."
+  },
+  {
+    "candidate": "Volunteers in Medicine of Southern Nevada (Ruffin Family Clinic)",
+    "claim": "{\"field\":\"costTier\",\"value\":\"free\",\"source\":\"about\",\"quote\":\"As a nonprofit health organization, VMSN provides care and support at no cost to these individuals\"}",
+    "supported": true,
+    "reason": "The About page says VMSN provides care at no cost to its patients (who must meet insurance and income eligibility rules), and no page lists a fee."
   }
 ]

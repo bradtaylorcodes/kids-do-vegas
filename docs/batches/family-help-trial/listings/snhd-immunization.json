@@ -33,6 +33,12 @@
       "quote": "Immunization Clinic – Southern Nevada Health District"
     },
     {
+      "field": "organization",
+      "value": "Southern Nevada Health District",
+      "source": "clinic",
+      "quote": "Immunization Clinic – Southern Nevada Health District"
+    },
+    {
       "field": "address",
       "value": "280 S Decatur Blvd, Las Vegas, NV 89107",
       "source": "facility",

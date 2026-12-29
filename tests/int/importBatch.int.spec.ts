@@ -103,6 +103,7 @@ const clearAll = async () => {
     'payload-jobs',
     'translation-cache',
     'listings',
+    'organizations',
     'locations',
     'categories',
     'amenities',
@@ -213,6 +214,40 @@ describe('importing a batch', () => {
       expect.stringContaining('same candidate'),
       expect.stringContaining('same candidate'),
     ])
+  })
+
+  it('links each Listing to its Organization, creating one only if it is new', async () => {
+    const runBy = (name: string, street: string, organization: string) =>
+      park(name, street, {
+        facts: [
+          ...park(name, street).facts,
+          { field: 'organization', value: organization, source: 'city', quote },
+        ],
+      })
+    const existing = await payload.create({
+      collection: 'organizations',
+      data: { name: 'Henderson Parks' },
+    })
+    const input = inputFor([
+      runBy('Oak Park', '100 N Oak St', 'Henderson parks'),
+      runBy('Elm Park', '5 Elm St', 'Friends of the Parks'),
+      runBy('Ash Park', '6 Ash St', 'Friends of the Parks'),
+    ])
+    input.pages = new Map([['oak.txt', `${quote} 5 Elm St 6 Ash St`]])
+    input.listings.forEach(({ facts }, i) => {
+      if (i) facts[1].quote = `${quote} 5 Elm St 6 Ash St`
+    })
+    input.verdicts = inputFor(input.listings).verdicts
+    await runImport(payload, await planImport(payload, 'trial', input))
+
+    const { docs } = await payload.find({ collection: 'organizations', sort: 'name' })
+    expect(docs.map(({ name }) => name)).toEqual(['Friends of the Parks', 'Henderson Parks'])
+    const linked = (await drafts()).map(({ title, organization }) => [title, organization])
+    expect(Object.fromEntries(linked)).toMatchObject({
+      'Oak Park': { id: existing.id },
+      'Elm Park': { id: docs[0].id },
+      'Ash Park': { id: docs[0].id },
+    })
   })
 
   it('skips a Listing that needs the Editor', async () => {

@@ -17,6 +17,12 @@
       "page": "vmsn-contact.txt",
       "readOn": "2026-12-28",
       "savedBy": "agent"
+    },
+    "about": {
+      "url": "https://vmsn.org/about-us/",
+      "page": "vmsn-about.txt",
+      "readOn": "2026-12-28",
+      "savedBy": "agent"
     }
   },
   "facts": [
@@ -25,6 +31,12 @@
       "value": "Volunteers in Medicine of Southern Nevada: Ruffin Family Clinic",
       "source": "contact",
       "quote": "Ruffin Family Clinic 1240 N. Martin Luther King Blvd."
+    },
+    {
+      "field": "organization",
+      "value": "Volunteers in Medicine of Southern Nevada",
+      "source": "contact",
+      "quote": "Volunteers in Medicine of Southern Nevada has provided compassionate care to our local community since 2010."
     },
     {
       "field": "address",
@@ -43,6 +55,12 @@
       "value": "Monday 9 a.m. to 5 p.m., Tuesday 9 a.m. to 7:30 p.m., Wednesday to Friday 9 a.m. to 5 p.m.",
       "source": "contact",
       "quote": "Ruffin Family Clinic Hours: Mon 9am-5pm, Tue 9am-7:30pm, Wed-Fri 9am-5pm"
+    },
+    {
+      "field": "costTier",
+      "value": "free",
+      "source": "about",
+      "quote": "As a nonprofit health organization, VMSN provides care and support at no cost to these individuals"
     },
     {
       "field": "ageRange",

@@ -1,7 +1,7 @@
 /**
  * `pnpm batch:import docs/batches/parks-trial`: shows what importing a research batch would do.
  * With `--write` it then creates each ready Listing, and each higher-risk one the Editor marked all
- * right in `batch:review`, as a draft with its Location. It never
+ * right in `batch:review`, as a draft with its Location and Organization. It never
  * changes or publishes an existing Listing, so it's safe to run again.
  *
  * It uses the database on this computer unless `--host` names the one DATABASE_URL points at.
@@ -24,10 +24,12 @@ const fail = (message: string): never => {
   process.exit(1)
 }
 
-const describe = ({ data, location }: PlannedListing): string[] => [
+const describe = ({ data, location, organization }: PlannedListing): string[] => [
   data.title,
   ...(typeof location === 'object' ? [`  New Location: ${location.address}`] : []),
   ...(typeof location === 'number' ? [`  Existing Location ${location}`] : []),
+  ...(typeof organization === 'string' ? [`  New Organization: ${organization}`] : []),
+  ...(typeof organization === 'number' ? [`  Existing Organization ${organization}`] : []),
   ...(data.evidence ?? []).map(
     ({ fact, value, rule }) => `  ${fact}: ${value}${rule ? ' (by rule)' : ''}`,
   ),

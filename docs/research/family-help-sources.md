@@ -1,10 +1,10 @@
 # Sources for the healthcare and assistance trial
 
-Research for the 5 higher-risk Listings in [#96](https://github.com/bradtaylorcodes/kids-do-vegas/issues/96). All sources were read on 2026-12-27. Only official provider or agency pages are allowed. This is a reading of published terms, not legal advice.
+Research for the 6 higher-risk Listings in [#96](https://github.com/bradtaylorcodes/kids-do-vegas/issues/96). All sources were read on 2026-12-27. Only official provider or agency pages are allowed. This is a reading of published terms, not legal advice.
 
 ## Listings
 
-The Editor approved all five on 2026-12-28. They are in [`candidates.csv`](../batches/family-help-trial/candidates.csv).
+The Editor approved the first five on 2026-12-28, then asked for Volunteers in Medicine's second clinic. All six are in [`candidates.csv`](../batches/family-help-trial/candidates.csv).
 
 | Listing | Category | robots.txt | Terms |
 |---|---|---|---|
@@ -21,7 +21,9 @@ Nothing found restricts taking facts. Use facts only, as with the parks.
 - **The Health District's hours differ by service.** Its [main facility page](https://www.southernnevadahealthdistrict.org/about-us/maps/southern-nevada-health-district-main-facility/) gives 7 a.m. to 6 p.m. for the building but 7 a.m. to 5 p.m. for immunizations, Monday to Thursday, with no walk-ins.
 - **Volunteers in Medicine is only for people without any insurance** whose household income is within 250% of the federal poverty level. Its [patient page](https://vmsn.org/patient-services/) gives adults and children different ways to enroll.
 - **WIC's clinic finder loads its list separately,** so saved page text has no clinic addresses. The Listing would cover the program and link to the finder.
-- **Two costs aren't stated.** The pages read for Volunteers in Medicine and the Three Square Food Finder don't say whether they're free, so their cost is blank. Three Square only says one of its programs, TEFAP, is "at no cost".
+- **Volunteers in Medicine is free.** Its [About page](https://vmsn.org/about-us/) says it "provides care and support at no cost". Its patient page doesn't mention cost.
+- **Volunteers in Medicine has two clinics,** Ruffin Family and Paradise Park, with different addresses and hours. They're separate Listings with the same Organization.
+- **The Food Finder's cost isn't stated.** Three Square only says that one of its programs, TEFAP, is "at no cost", so the cost is blank.
 - **WIC gives no general phone number.** The 1-800 number on its contact page is only for "Verification of Certification", so it's left out.
 - **The vaccine fee is from an older page.** The Health District's [Vaccines for Children page](https://www.southernnevadahealthdistrict.org/community-health-center/immunization-clinic/vaccines-for-children-program/) was updated in October 2024 and gives a fee set in 2014.
 
