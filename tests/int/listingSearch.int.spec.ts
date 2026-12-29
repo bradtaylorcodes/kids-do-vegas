@@ -1,19 +1,18 @@
 import type { Payload } from 'payload'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
-import {
-  browseLink,
-  readFilters,
-  type Directory,
-  type Query,
-} from '../../src/components/browseFilters'
+import { browseLink } from '../../src/components/browseLinks'
+import type { Directory } from '../../src/data/directories'
 import {
   directoryPageSize,
-  searchDirectory,
-  searchCategory,
   searchArea,
-} from '../../src/data/directory'
+  searchCategory,
+  searchDirectory,
+  searchEvents,
+  type Query,
+} from '../../src/data/listingSearch'
 import { fromYears } from '../../src/fields/ages'
+import { lasVegasTime } from '../../src/fields/lasVegasTime'
 import type { Amenity, Area, Category, Listing, Location } from '../../src/payload-types'
 import { clearCollection, getTestPayload } from '../helpers/payload'
 
@@ -107,7 +106,7 @@ const titles = async (
   const params = new URLSearchParams(query)
   const parsed: Query = {}
   for (const key of params.keys()) parsed[key] = params.getAll(key)
-  const result = await searchDirectory(locale, path, readFilters(parsed), page)
+  const result = await searchDirectory(locale, path, { ...parsed, page: String(page) })
   return result.items.map((item) => item.title)
 }
 
@@ -146,12 +145,10 @@ describe('the Category filter', () => {
   })
 
   it('offers only the Amenities of the chosen Category and its family', async () => {
-    const filters = readFilters({ category: 'healthcare' })
-    expect((await searchDirectory('en', '/resources', filters)).amenities).toEqual([])
-    const park = readFilters({ category: 'playgrounds' })
-    expect((await searchDirectory('en', '/things-to-do', park)).amenities).toEqual([
-      { slug: 'splash-pad', name: 'Splash pad' },
-    ])
+    const clinics = await searchDirectory('en', '/resources', { category: 'healthcare' })
+    expect(clinics.amenities).toEqual([])
+    const parks = await searchDirectory('en', '/things-to-do', { category: 'playgrounds' })
+    expect(parks.amenities).toEqual([{ slug: 'splash-pad', name: 'Splash pad' }])
   })
 })
 
@@ -196,24 +193,34 @@ describe('ages', () => {
 })
 
 describe('links to filtered views', () => {
-  it('ignores numeric ages in old links and retains named groups', () => {
-    const filters = readFilters({ age: ['9', 'teen', '3', 'teen'], free: '1' })
-    expect(browseLink('/resources', filters).query).toEqual({ age: ['teen'], free: '1' })
-    expect(readFilters({ age: '9' }).age).toEqual([])
+  /** The query a Directory's own links carry when it was opened with this one. */
+  const linked = async (path: Directory, query: Query) =>
+    browseLink(path, (await searchDirectory('en', path, query)).filters).query
+
+  it('ignores numeric ages in old links and retains named groups', async () => {
+    expect(await linked('/resources', { age: ['9', 'teen', '3', 'teen'], free: '1' })).toEqual({
+      age: ['teen'],
+      free: '1',
+    })
+    expect(await linked('/resources', { age: '9' })).toEqual({})
   })
 
-  it('leave out the age match unless it changes the results', () => {
-    const query = (path: Directory, filters: Query) => browseLink(path, readFilters(filters)).query
-    expect(query('/things-to-do', { category: 'parks', match: 'all' })).toEqual({
+  it('take the age default of the Directory they lead to', async () => {
+    const { filters } = await searchDirectory('en', '/things-to-do', { age: ['baby', 'teen'] })
+    expect(browseLink('/resources', filters).query).toEqual({ age: ['baby', 'teen'] })
+  })
+
+  it('leave out the age match unless it changes the results', async () => {
+    expect(await linked('/things-to-do', { category: 'parks', match: 'all' })).toEqual({
       category: 'parks',
     })
-    expect(query('/things-to-do', { age: 'preschool', match: 'any' })).toEqual({
+    expect(await linked('/things-to-do', { age: 'preschool', match: 'any' })).toEqual({
       age: ['preschool'],
     })
-    expect(query('/resources', { age: ['preschool', 'elementary'], match: 'any' })).toEqual({
+    expect(await linked('/resources', { age: ['preschool', 'elementary'], match: 'any' })).toEqual({
       age: ['preschool', 'elementary'],
     })
-    expect(query('/resources', { age: ['preschool', 'elementary'], match: 'all' })).toEqual({
+    expect(await linked('/resources', { age: ['preschool', 'elementary'], match: 'all' })).toEqual({
       age: ['preschool', 'elementary'],
       match: 'all',
     })
@@ -319,15 +326,15 @@ it('groups Category matches across Directories, counting parent and child matche
     ['Past', -48],
   ] as const)
     await listing({ kind: 'event', title, startsAt: at(hour), endsAt: at(hour + 1), locations: [] })
-  const result = await searchCategory('en', 'parks', readFilters({}))
+  const result = await searchCategory('en', 'parks', {})
   expect(result.total).toBe(4)
   expect(result.groups.map((g) => g.preview.map((l) => l.title))).toEqual([
     ['Both'],
     ['Help'],
     ['Soon', 'Later'],
   ])
-  const child = await searchCategory('en', 'playgrounds', readFilters({ amenity: 'splash-pad' }))
-  expect(child.groups.map((g) => g.listings.length)).toEqual([0, 0])
+  const child = await searchCategory('en', 'playgrounds', { amenity: 'splash-pad' })
+  expect(child.groups.map((g) => g.total)).toEqual([0, 0])
   expect(child.amenities.map((a) => a.slug)).toEqual(['splash-pad'])
 })
 
@@ -342,9 +349,9 @@ it('previews three verified Places ahead of unverified ones without changing tab
     },
   })
   for (const title of ['D', 'C', 'B']) await listing({ title })
-  const { groups } = await searchCategory('en', 'parks', readFilters({}))
+  const { groups, selected } = await searchCategory('en', 'parks', { tab: 'places' })
   expect(groups[0].preview.map((l) => l.title)).toEqual(['B', 'C', 'D'])
-  expect(groups[0].listings.map((l) => l.title)).toEqual(['A', 'B', 'C', 'D'])
+  expect(selected?.items.map((l) => l.title)).toEqual(['A', 'B', 'C', 'D'])
 })
 
 describe('Area pages', () => {
@@ -358,10 +365,10 @@ describe('Area pages', () => {
     })
     await service({ title: 'Hotline', costTier: 'free' })
     await service({ title: 'Teen advice', ages: { min: 13, max: 18 }, costTier: 'free' })
-    const results = await searchArea('en', 'henderson', readFilters({}))
+    const results = await searchArea('en', 'henderson', {})
     expect(results.local.items.map((l) => l.title)).toEqual(['Clinic', 'Park'])
     expect(results.valley.map((l) => l.title)).toEqual(['Hotline', 'Teen advice'])
-    const filtered = await searchArea('en', 'henderson', readFilters({ age: 'baby', free: '1' }))
+    const filtered = await searchArea('en', 'henderson', { age: 'baby', free: '1' })
     expect(filtered.local.items.map((l) => l.title)).toEqual(['Park'])
     expect(filtered.valley.map((l) => l.title)).toEqual(['Hotline'])
   })
@@ -384,14 +391,65 @@ describe('Area pages', () => {
     await event('Elsewhere', 5, { locations: [inEast.id] })
     await event('Ended', -2)
     await event('Later', 24 * 15)
-    const titles = async () =>
-      (await searchArea('en', 'henderson', readFilters({}))).events.map((e) => e.title)
+    const titles = async () => (await searchArea('en', 'henderson', {})).events.map((e) => e.title)
     expect(await titles()).toEqual([])
     for (let i = 7; i >= 1; i--) await event('Show ' + i, 24 * i)
     expect(await titles()).toEqual(['Show 1', 'Show 2', 'Show 3', 'Show 4', 'Show 5', 'Show 6'])
     await event('Teen night', 24 * 8, { costTier: 'free', ages: { min: 13, max: 18 } })
     await event('Family day', 24 * 9, { costTier: 'free' })
-    const filtered = await searchArea('en', 'henderson', readFilters({ free: '1', age: 'baby' }))
+    const filtered = await searchArea('en', 'henderson', { free: '1', age: 'baby' })
     expect(filtered.events.map((e) => e.title)).toEqual(['Family day'])
+  })
+})
+
+describe('the Events page', () => {
+  // A Thursday, so the weekend is the 6th and 7th.
+  const now = lasVegasTime('2027-03-04', '09:00')
+  const event = (title: string, [from, start]: string[], [to, end]: string[], data: Data = {}) =>
+    listing({
+      kind: 'event',
+      title,
+      startsAt: lasVegasTime(from, start).toISOString(),
+      endsAt: lasVegasTime(to, end).toISOString(),
+      ...data,
+    })
+  const found = async (query: Query) =>
+    (await searchEvents('en', query, now)).items.map((e) => e.title)
+
+  it('shows an Event on every day it runs', async () => {
+    await event('Exhibit', ['2027-03-01', '10:00'], ['2027-03-04', '17:00'])
+    await event('Festival', ['2027-03-05', '10:00'], ['2027-03-07', '17:00'])
+    await event('Next month', ['2027-04-01', '10:00'], ['2027-04-01', '11:00'])
+
+    expect(await found({})).toEqual(['Exhibit', 'Festival', 'Next month'])
+    expect(await found({ day: 'week' })).toEqual(['Exhibit', 'Festival'])
+    expect(await found({ day: 'weekend' })).toEqual(['Festival'])
+    expect(await found({ day: '2027-03-04' })).toEqual(['Exhibit'])
+    expect(await found({ day: '2027-03-06' })).toEqual(['Festival'])
+  })
+
+  it('ends an Event that stops at midnight on the day before', async () => {
+    await event('Late show', ['2027-03-05', '19:00'], ['2027-03-06', '00:00'])
+    await event('At midnight', ['2027-03-06', '00:00'], ['2027-03-06', '00:00'])
+
+    expect(await found({ day: '2027-03-05' })).toEqual(['Late show'])
+    expect(await found({ day: '2027-03-06' })).toEqual(['At midnight'])
+  })
+
+  it('ignores filters the page has no control for', async () => {
+    await event('Park day', ['2027-03-05', '10:00'], ['2027-03-05', '11:00'])
+    const query = {
+      category: 'healthcare',
+      amenity: 'splash-pad',
+      date: '2027-03-20',
+      day: '2026-01-01',
+    }
+    const { items, filters } = await searchEvents(
+      'en',
+      { ...query, free: '0', area: 'henderson' },
+      now,
+    )
+    expect(items.map((e) => e.title)).toEqual(['Park day'])
+    expect(browseLink('/events', filters).query).toEqual({ area: 'henderson' })
   })
 })

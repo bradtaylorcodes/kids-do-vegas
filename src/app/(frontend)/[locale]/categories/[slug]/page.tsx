@@ -6,16 +6,11 @@ import { cache } from 'react'
 import { BrowseControls } from '@/components/BrowseControls'
 import { JsonLd } from '@/components/JsonLd'
 import { ListingGrid } from '@/components/ListingGrid'
-import {
-  browseLink,
-  directories,
-  paginate,
-  readFilters,
-  type Query,
-} from '@/components/browseFilters'
+import { browseLink } from '@/components/browseLinks'
 import { categoryArt } from '@/components/categoryLook'
+import { directoryLook } from '@/components/directoryLook'
 import { getAreas, getCategories, getCategoryDescription } from '@/data/browse'
-import { directoryPageSize, searchCategory } from '@/data/directory'
+import { searchCategory, type Query } from '@/data/listingSearch'
 import { localeAlternates } from '@/i18n/metadata'
 import { Link } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
@@ -27,27 +22,24 @@ const categoryPage = cache(async (locale: Locale, slug: string, queryJson: strin
   const categories = await getCategories(locale)
   const category = categories.find((c) => c.slug === slug)
   if (!category) notFound()
-  const query: Query = JSON.parse(queryJson)
   const [t, intro, results] = await Promise.all([
     getTranslations({ locale, namespace: 'CategoryPage' }),
     getCategoryDescription(locale, slug),
-    searchCategory(locale, slug, readFilters({ ...query, category: undefined, day: undefined })),
+    searchCategory(locale, slug, JSON.parse(queryJson)),
   ])
-  const selected = results.groups.find((g) => g.tab === query.tab)
-  const listingPage = selected && paginate(selected.listings, Number(query.page), directoryPageSize)
   const description = intro || t('intro', { name: category.name })
-  const path = { slug, tab: selected?.tab }
-  return { category, categories, description, selected, listingPage, path, t, ...results }
+  const path = { slug, tab: results.selected?.tab }
+  return { category, categories, description, path, t, ...results }
 })
 
 export async function generateMetadata({ params, searchParams }: Props) {
   const { locale, slug } = await params
-  const { category, description, listingPage, path, t, filters } = await categoryPage(
+  const { category, description, selected, path, t, filters } = await categoryPage(
     locale,
     slug,
     JSON.stringify(await searchParams),
   )
-  const page = listingPage?.page ?? 1
+  const page = selected?.page ?? 1
   const browse = await getTranslations({ locale, namespace: 'Browse' })
   const title = path.tab ? t('tabTitle', { name: category.name, tab: t(path.tab) }) : category.name
   const { query } = browseLink(path, page > 1 ? filters : {}, page)
@@ -68,19 +60,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   const { locale, slug } = await params
   setRequestLocale(locale)
   const [
-    {
-      category,
-      categories,
-      description,
-      selected,
-      listingPage,
-      path,
-      t,
-      filters,
-      amenities,
-      groups,
-      total,
-    },
+    { category, categories, description, selected, path, t, filters, amenities, groups, total },
     areas,
   ] = await Promise.all([
     categoryPage(locale, slug, JSON.stringify(await searchParams)),
@@ -93,12 +73,12 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   const [site, browse] = await Promise.all([getTranslations('Site'), getTranslations('Browse')])
   const breadcrumbs = breadcrumbList(locale, [
     { name: site('name'), href: '/' },
-    ...(directory ? [{ name: browse(directories[directory].filteredTitle), href: directory }] : []),
+    ...(directory ? [{ name: browse(directoryLook[directory].title), href: directory }] : []),
     ...categoryCrumbs(category, parent),
   ])
   const tabs = [
     { tab: undefined, count: total },
-    ...groups.map((g) => ({ tab: g.tab, count: g.listings.length })),
+    ...groups.map((g) => ({ tab: g.tab, count: g.total })),
   ]
   return (
     <>
@@ -158,27 +138,27 @@ export default async function CategoryPage({ params, searchParams }: Props) {
               ))}
             </nav>
           )}
-          {selected && listingPage ? (
+          {selected ? (
             <section>
               <h2>{t(selected.tab)}</h2>
               <ListingGrid
-                listings={listingPage.items}
+                listings={selected.items}
                 path={path}
                 filters={filters}
-                page={listingPage.page}
-                pages={listingPage.pages}
+                page={selected.page}
+                pages={selected.pages}
               />
             </section>
           ) : (
             groups
-              .filter((g) => g.listings.length)
-              .map(({ tab, preview, listings }) => (
+              .filter((g) => g.total)
+              .map(({ tab, preview, total: found }) => (
                 <section key={tab}>
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <h2>
-                      {t(tab === 'events' ? 'upcoming' : tab)} · {listings.length}
+                      {t(tab === 'events' ? 'upcoming' : tab)} · {found}
                     </h2>
-                    {listings.length > preview.length && (
+                    {found > preview.length && (
                       <Link href={browseLink({ slug, tab }, filters)}>{t(`more.${tab}`)} →</Link>
                     )}
                   </div>

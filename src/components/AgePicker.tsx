@@ -3,7 +3,8 @@
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
 
-import { ageGroups, type AgeGroup, type Filters } from './browseFilters'
+import type { Filters } from '@/data/listingSearch'
+import { ageGroups, type AgeGroup } from '@/fields/ages'
 
 export function AgePicker({
   initial,

@@ -56,7 +56,6 @@ test.describe('Bilingual public shell', () => {
     for (const [path, heading] of [
       ['/es/recursos', 'Recursos familiares'],
       ['/es/que-hacer', 'Qué hacer'],
-      ['/es/buscar', 'Resultados de búsqueda'],
       ['/es/eventos', 'Eventos'],
       ['/es/areas', 'Áreas'],
     ]) {

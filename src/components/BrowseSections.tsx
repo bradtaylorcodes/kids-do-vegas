@@ -2,10 +2,12 @@ import Image from 'next/image'
 import { getTranslations } from 'next-intl/server'
 
 import type { AreaSummary, CategorySummary } from '@/data/browse'
+import { inDirectory, type Directory } from '@/data/directories'
+import type { Filters } from '@/data/listingSearch'
 import { Link } from '@/i18n/navigation'
 
 import { CategoryTile } from './CategoryTile'
-import { inDirectory, directories, type Directory, type Filters } from './browseFilters'
+import { directoryLook } from './directoryLook'
 
 export function Pin() {
   return (
@@ -42,7 +44,7 @@ export async function CategoryBand({
   filters: Filters
 }) {
   const t = await getTranslations('Browse')
-  const { filteredTitle, band, mascot } = directories[path]
+  const { title, band, mascot } = directoryLook[path]
   const visibleCategories = topCategories(categories, path)
   return (
     <section className={`relative py-16 ${band}`}>
@@ -55,7 +57,7 @@ export async function CategoryBand({
             alt=""
             className="h-auto w-18 sm:w-23.5"
           />
-          <h1>{t(filteredTitle)}</h1>
+          <h1>{t(title)}</h1>
         </div>
         <div
           className={`grid grid-cols-2 gap-2.5 sm:gap-3.5 ${visibleCategories.length === 4 ? 'xl:grid-cols-4' : 'sm:grid-cols-3'}`}

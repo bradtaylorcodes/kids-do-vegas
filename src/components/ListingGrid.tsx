@@ -3,6 +3,7 @@ import Image from 'next/image'
 import { getLocale, getTranslations } from 'next-intl/server'
 
 import type { EventSummary, DirectoryListing } from '@/data/browse'
+import type { Filters } from '@/data/listingSearch'
 import { lasVegasTimeZone } from '@/fields/lasVegasTime'
 import { Link } from '@/i18n/navigation'
 
@@ -10,7 +11,7 @@ import { Pin } from './BrowseSections'
 import { categoryArt } from './categoryLook'
 import { FreeTag } from './FreeTag'
 import { listingLang, TranslationNote } from './TranslationNote'
-import { browseLink, type BrowsePath, type Filters } from './browseFilters'
+import { browseLink, type BrowsePath } from './browseLinks'
 
 const mascots = [
   { icon: 'tortoise', color: 'bg-tile-green' },

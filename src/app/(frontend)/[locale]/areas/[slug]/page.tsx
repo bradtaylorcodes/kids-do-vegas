@@ -6,9 +6,9 @@ import { cache } from 'react'
 import { BrowseControls } from '@/components/BrowseControls'
 import { JsonLd } from '@/components/JsonLd'
 import { ListingGrid } from '@/components/ListingGrid'
-import { browseLink, readFilters, type Query } from '@/components/browseFilters'
+import { browseLink } from '@/components/browseLinks'
 import { getAreas } from '@/data/browse'
-import { searchArea } from '@/data/directory'
+import { searchArea, type Query } from '@/data/listingSearch'
 import { localeAlternates } from '@/i18n/metadata'
 import { Link } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
@@ -19,14 +19,12 @@ type Props = { params: Promise<{ locale: Locale; slug: string }>; searchParams: 
 const areaPage = cache(async (locale: Locale, slug: string, queryJson: string) => {
   const area = (await getAreas()).find((a) => a.slug === slug)
   if (!area) notFound()
-  const { age, match, free, page }: Query = JSON.parse(queryJson)
-  const filters = readFilters({ age, match, free })
   const [t, results] = await Promise.all([
     getTranslations({ locale, namespace: 'AreasPage' }),
-    searchArea(locale, slug, filters, Number(page)),
+    searchArea(locale, slug, JSON.parse(queryJson)),
   ])
   const description = slug === 'day-trips' ? t('trips') : t('intro', { name: area.name })
-  return { area, t, description, filters, path: { areaSlug: slug }, ...results }
+  return { area, t, description, path: { areaSlug: slug }, ...results }
 })
 
 export async function generateMetadata({ params, searchParams }: Props) {

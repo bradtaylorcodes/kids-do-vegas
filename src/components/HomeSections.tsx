@@ -2,14 +2,15 @@ import Image from 'next/image'
 import { getTranslations } from 'next-intl/server'
 
 import { getHomeEvents, type CategorySummary } from '@/data/browse'
+import type { Directory } from '@/data/directories'
 import { lasVegasTimeZone } from '@/fields/lasVegasTime'
 import { Link } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
 
 import { topCategories } from './BrowseSections'
 import { listingLang, TranslationNote } from './TranslationNote'
-import { directories, type Directory } from './browseFilters'
 import { categoryArt } from './categoryLook'
+import { directoryLook } from './directoryLook'
 
 export async function HomeCategories({
   path,
@@ -20,7 +21,7 @@ export async function HomeCategories({
 }) {
   const t = await getTranslations('HomePage')
   const browse = await getTranslations('Browse')
-  const title = browse(directories[path].filteredTitle)
+  const title = browse(directoryLook[path].title)
   const outings = path === '/things-to-do'
   const band = outings
     ? 'rounded-t-[50%_32px] bg-outings-light md:bg-outings'
