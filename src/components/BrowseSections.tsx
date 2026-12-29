@@ -127,14 +127,23 @@ export async function AreaLinks({ areas }: { areas: AreaSummary[] }) {
         </div>
         <AreaChips areas={areas} pins />
       </div>
-      <Image
-        src="/art/area-skyline.webp"
-        width={2172}
-        height={724}
-        sizes="100vw"
-        alt=""
-        className="mx-auto mt-6 h-auto w-full max-w-[2172px] [mask-image:linear-gradient(transparent,black_5%,black_95%,transparent)]"
-      />
+      <picture>
+        <source
+          type="image/avif"
+          sizes="100vw"
+          srcSet={[960, 1440, 1920, 2880, 4320]
+            .map((width) => `/art/area-skyline-${width}.avif ${width}w`)
+            .join(', ')}
+        />
+        <Image
+          src="/art/area-skyline.webp"
+          width={2172}
+          height={724}
+          sizes="100vw"
+          alt=""
+          className="mt-6 h-auto w-full [mask-image:linear-gradient(transparent,black_5%,black_95%,transparent)]"
+        />
+      </picture>
     </section>
   )
 }
