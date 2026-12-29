@@ -100,6 +100,15 @@ A separate Claude sees only one Listing's saved pages and its claims, with no to
 
 Visitors see when and where its facts were read, not the import date. With several sources, that's the one read first. Importing to a preview or production, and publishing, are in [operations.md](../operations.md#importing-a-research-batch). Why a sample is enough: [ADR 0006](../adr/0006-publish-researched-listings-from-a-sample.md).
 
+## After the import
+
+Once a Listing is imported, the database holds the real version, with its evidence, and the Editor's changes are made there. A batch is finished when every `trial` candidate is imported and published, or changed to `later` or `drop`. Then:
+
+- **Delete `listings/` and `support.json`**, so an out-of-date copy of the facts isn't mistaken for the real one. Git history keeps them.
+- **Keep `candidates.csv`**, which holds the Editor's decisions and the candidates for later batches, and **`batch.json`**, which records what each site allows.
+
+Rechecks ([#96](https://github.com/bradtaylorcodes/kids-do-vegas/issues/96), Stage 3) start from the evidence in the database, not these files.
+
 ## What the checks don't cover
 
 - **Listings already on the site.** `batch:check` only looks for duplicates within the batch. `batch:import` compares with the database.
