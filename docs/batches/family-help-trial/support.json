@@ -1,0 +1,242 @@
+[
+  {
+    "candidate": "Nevada Check Up",
+    "claim": "{\"field\":\"title\",\"value\":\"Nevada Check Up\",\"source\":\"state\",\"quote\":\"Nevada Check Up\"}",
+    "supported": true,
+    "reason": "The page is titled Nevada Check Up."
+  },
+  {
+    "candidate": "Nevada Check Up",
+    "claim": "{\"field\":\"phone\",\"value\":\"775-684-3660\",\"source\":\"state\",\"quote\":\"Contact Us 775-684-3660\"}",
+    "supported": true,
+    "reason": "775-684-3660 is listed under Contact Us for Nevada Check Up."
+  },
+  {
+    "candidate": "Nevada Check Up",
+    "claim": "{\"field\":\"costTier\",\"value\":\"paid\",\"source\":\"state\",\"quote\":\"Quarterly Nevada Check Up premiums are either $25, $50, or $80 based on gross income and are charged per family (not per child).\"}",
+    "supported": true,
+    "reason": "The page says enrollees pay a quarterly premium, with an exemption for certain Native members."
+  },
+  {
+    "candidate": "Nevada Check Up",
+    "claim": "{\"field\":\"priceNote\",\"value\":\"$25, $50 or $80 every three months per family, based on income. No co-payments. No premium for members of federally recognized Tribes and Alaska Natives.\",\"source\":\"state\",\"quote\":\"Enrollees are not required to pay co-payments, deductibles, or other charges for covered services. Quarterly Nevada Check Up premiums are either $25, $50, or $80 based on gross income and are charged per family (not per child).\"}",
+    "supported": true,
+    "reason": "The page states the $25, $50 or $80 quarterly per-family premiums based on income, no co-payments, and the Tribal and Alaska Native exemption."
+  },
+  {
+    "candidate": "Nevada Check Up",
+    "claim": "{\"field\":\"ageRange\",\"value\":{\"min\":0,\"max\":227},\"source\":\"state\",\"quote\":\"uninsured children (birth through 18)\"}",
+    "supported": true,
+    "reason": "The program covers children from birth through 18, which is 0 to 227 months."
+  },
+  {
+    "candidate": "Nevada Check Up",
+    "claim": "{\"field\":\"description\",\"value\":\"Low-cost health insurance from the state for uninsured children in lower-income families. Children may qualify even if their parents don't. Apply online through Access Nevada or in person at a Division of Social Services office.\"}",
+    "supported": true,
+    "reason": "The page supports low-cost state coverage for uninsured low-income children, that kids may qualify when parents don't, and applying via Access Nevada or in person at an office (called DWSS, with locations listed under the Division of Social Services)."
+  },
+  {
+    "candidate": "Nevada WIC",
+    "claim": "{\"field\":\"title\",\"value\":\"Nevada WIC\",\"source\":\"eligibility\",\"quote\":\"Nevada WIC\"}",
+    "supported": true,
+    "reason": "The pages are titled and branded Nevada WIC."
+  },
+  {
+    "candidate": "Nevada WIC",
+    "claim": "{\"field\":\"costTier\",\"value\":\"free\",\"source\":\"about\",\"quote\":\"It’s free for moms, dads, grandparents, foster parents and all Nevada families who qualify.\"}",
+    "supported": true,
+    "reason": "The About page says WIC is free for all Nevada families who qualify."
+  },
+  {
+    "candidate": "Nevada WIC",
+    "claim": "{\"field\":\"ageRange\",\"value\":{\"min\":0,\"max\":59},\"source\":\"eligibility\",\"quote\":\"WIC supports children from birth until their 5th birthday\"}",
+    "supported": true,
+    "reason": "The pages say WIC serves children from birth up to their 5th birthday (0–59 months), alongside pregnant women and new mothers."
+  },
+  {
+    "candidate": "Nevada WIC",
+    "claim": "{\"field\":\"description\",\"value\":\"Healthy food, nutrition advice and breastfeeding support for children under 5 and for people who are pregnant, breastfeeding or have just had a baby. Household income limits apply, and you don't need to be a U.S. citizen. Any parent or guardian can apply for a child by calling a local WIC clinic.\"}",
+    "supported": true,
+    "reason": "The pages support the services, who is served, the income limits, no citizenship requirement, and that caregivers meeting the criteria can apply for a child by calling a clinic for an appointment."
+  },
+  {
+    "candidate": "Southern Nevada Health District Immunization Clinic",
+    "claim": "{\"field\":\"title\",\"value\":\"Southern Nevada Health District Immunization Clinic\",\"source\":\"clinic\",\"quote\":\"Immunization Clinic – Southern Nevada Health District\"}",
+    "supported": true,
+    "reason": "The clinic page is titled Immunization Clinic – Southern Nevada Health District."
+  },
+  {
+    "candidate": "Southern Nevada Health District Immunization Clinic",
+    "claim": "{\"field\":\"address\",\"value\":\"280 S Decatur Blvd, Las Vegas, NV 89107\",\"source\":\"facility\",\"quote\":\"280 S. Decatur Blvd. Las Vegas, NV 89107\"}",
+    "supported": true,
+    "reason": "The Main Facility page gives 280 S. Decatur Blvd., Las Vegas, NV 89107, and the clinic page lists immunizations at the Main Public Health Center."
+  },
+  {
+    "candidate": "Southern Nevada Health District Immunization Clinic",
+    "claim": "{\"field\":\"phone\",\"value\":\"(702) 759-0850\",\"source\":\"facility\",\"quote\":\"Immunizations – (702) 759-0850\"}",
+    "supported": true,
+    "reason": "(702) 759-0850 is listed for Immunizations on the facility page and as the contact on the clinic page."
+  },
+  {
+    "candidate": "Southern Nevada Health District Immunization Clinic",
+    "claim": "{\"field\":\"hours\",\"value\":\"Monday to Thursday, 7 a.m. to 5 p.m. By appointment only.\",\"source\":\"facility\",\"quote\":\"Adult and childhood Monday – Thursday 7 a.m. – 5 p.m. Travel vaccines Monday – Thursday 7 a.m. – 2 p.m. Click here for an appointment. Walk-ins not accepted.\"}",
+    "supported": true,
+    "reason": "The facility page gives adult and childhood immunizations as Monday–Thursday 7 a.m.–5 p.m., with appointments and no walk-ins (travel vaccines end earlier, at 2 p.m.)."
+  },
+  {
+    "candidate": "Southern Nevada Health District Immunization Clinic",
+    "claim": "{\"field\":\"costTier\",\"value\":\"paid\",\"source\":\"vfc\",\"quote\":\"The Health District charges an administrative fee (effective Aug 1, 2014) of $22 per person for one vaccine and $10 for each additional vaccine.\"}",
+    "supported": true,
+    "reason": "The VFC page says the Health District charges an administrative fee per vaccine."
+  },
+  {
+    "candidate": "Southern Nevada Health District Immunization Clinic",
+    "claim": "{\"field\":\"priceNote\",\"value\":\"Children in the Vaccines for Children program: $22 for one vaccine and $10 for each extra one, waived if you can't afford it. The vaccines themselves are free.\",\"source\":\"vfc\",\"quote\":\"The Health District charges an administrative fee (effective Aug 1, 2014) of $22 per person for one vaccine and $10 for each additional vaccine.\"}",
+    "supported": true,
+    "reason": "The VFC page gives the Health District's $22 and $10 fees, says eligible children's vaccines are free, and says the per-shot fee must be excused if the family can't afford it."
+  },
+  {
+    "candidate": "Southern Nevada Health District Immunization Clinic",
+    "claim": "{\"field\":\"ageRange\",\"value\":{\"min\":0,\"max\":227},\"source\":\"clinic\",\"quote\":\"ensuring that infants, children and adults are immunized\"}",
+    "supported": true,
+    "reason": "The clinic page says it immunizes infants, children and adults, including people 65 and older, with no age limit on the clinic as a whole."
+  },
+  {
+    "candidate": "Southern Nevada Health District Immunization Clinic",
+    "claim": "{\"field\":\"description\",\"value\":\"Get school and childhood vaccines at the Health District's main building. You need an appointment, and only one parent or guardian can come in with a child. If you have private HMO insurance, bring a referral or prescription.\"}",
+    "supported": true,
+    "reason": "The pages show childhood and school vaccines at the main facility, appointments with no walk-ins, one parent or guardian per minor, and a referral or prescription request for commercial HMO patients."
+  },
+  {
+    "candidate": "Southern Nevada Health District Immunization Clinic",
+    "claim": "{\"field\":\"organization\",\"value\":\"Southern Nevada Health District\",\"source\":\"clinic\",\"quote\":\"Immunization Clinic – Southern Nevada Health District\"}",
+    "supported": true,
+    "reason": "The clinic page is titled and branded as the Southern Nevada Health District's Immunization Clinic and says SNHD clinics provide its immunization services, so the District runs it."
+  },
+  {
+    "candidate": "Three Square Food Finder",
+    "claim": "{\"field\":\"title\",\"value\":\"Three Square Food Finder\",\"source\":\"food\",\"quote\":\"clicking the link below to our Food Finder Map\"}",
+    "supported": true,
+    "reason": "The page is Three Square's Find Food page and links to its Food Finder Map."
+  },
+  {
+    "candidate": "Three Square Food Finder",
+    "claim": "{\"field\":\"phone\",\"value\":\"702-765-4030\",\"source\":\"contact\",\"quote\":\"For questions about food assistance, call the Three Square Center to speak with an advocate at 702 765-4030\"}",
+    "supported": true,
+    "reason": "The contact page gives 702 765-4030 as the Call Center number for food assistance questions."
+  },
+  {
+    "candidate": "Three Square Food Finder",
+    "claim": "{\"field\":\"schedule\",\"value\":\"Phone help: Monday to Friday, 9 a.m. to 5 p.m., except holidays.\",\"source\":\"contact\",\"quote\":\"702 765-4030 . Office hours: Monday – Friday from 9:00 a.m. to 5:00 p.m. Hours are subject to change due to holidays.\"}",
+    "supported": true,
+    "reason": "The Call Center lists Monday to Friday, 9 a.m. to 5 p.m., and the page says the call center closes on listed holidays."
+  },
+  {
+    "candidate": "Three Square Food Finder",
+    "claim": "{\"field\":\"description\",\"value\":\"Use the online map from Southern Nevada's food bank to find food pantries, drive-thru food distributions and places serving meals. If you'd rather talk to someone, call the Three Square Center.\"}",
+    "supported": true,
+    "reason": "The pages call Three Square Southern Nevada's only food bank, say its map locates drive-thru distributions, pantries and meal sites, and invite callers to the Three Square Center."
+  },
+  {
+    "candidate": "Three Square Food Finder",
+    "claim": "{\"field\":\"organization\",\"value\":\"Three Square Food Bank\",\"source\":\"food\",\"quote\":\"Three Square Food Bank (Three Square) is registered with the Secretary of State\"}",
+    "supported": true,
+    "reason": "The find-food page presents Three Square Food Bank's own food assistance service and describes it as Southern Nevada's only food bank."
+  },
+  {
+    "candidate": "Volunteers in Medicine of Southern Nevada (Paradise Park Clinic)",
+    "claim": "{\"field\":\"title\",\"value\":\"Volunteers in Medicine of Southern Nevada: Paradise Park Clinic\",\"source\":\"contact\",\"quote\":\"Paradise Park Clinic 4770 Harrison Drive\"}",
+    "supported": true,
+    "reason": "The contact page lists a Paradise Park Clinic under Volunteers in Medicine of Southern Nevada."
+  },
+  {
+    "candidate": "Volunteers in Medicine of Southern Nevada (Paradise Park Clinic)",
+    "claim": "{\"field\":\"organization\",\"value\":\"Volunteers in Medicine of Southern Nevada\",\"source\":\"contact\",\"quote\":\"Volunteers in Medicine of Southern Nevada has provided compassionate care to our local community since 2010.\"}",
+    "supported": true,
+    "reason": "The pages present Volunteers in Medicine of Southern Nevada as the organization running the Paradise Park clinic."
+  },
+  {
+    "candidate": "Volunteers in Medicine of Southern Nevada (Paradise Park Clinic)",
+    "claim": "{\"field\":\"address\",\"value\":\"4770 Harrison Dr, Las Vegas, NV 89121\",\"source\":\"contact\",\"quote\":\"Paradise Park Clinic 4770 Harrison Drive Las Vegas, NV 89121\"}",
+    "supported": true,
+    "reason": "The contact page gives 4770 Harrison Drive, Las Vegas, NV 89121 for Paradise Park Clinic."
+  },
+  {
+    "candidate": "Volunteers in Medicine of Southern Nevada (Paradise Park Clinic)",
+    "claim": "{\"field\":\"phone\",\"value\":\"702-967-0530\",\"source\":\"contact\",\"quote\":\"Las Vegas, NV 89121 Phone: 702-967-0530\"}",
+    "supported": true,
+    "reason": "702-967-0530 is listed directly under the Paradise Park Clinic."
+  },
+  {
+    "candidate": "Volunteers in Medicine of Southern Nevada (Paradise Park Clinic)",
+    "claim": "{\"field\":\"hours\",\"value\":\"Monday 9:30 a.m. to 5 p.m., Tuesday to Friday 9 a.m. to 5 p.m.\",\"source\":\"contact\",\"quote\":\"Paradise Park Clinic Hours: Mon 9:30am-5pm, Tue-Fri 9am-5pm\"}",
+    "supported": true,
+    "reason": "The page footer states these hours specifically for the Paradise Park Clinic."
+  },
+  {
+    "candidate": "Volunteers in Medicine of Southern Nevada (Paradise Park Clinic)",
+    "claim": "{\"field\":\"costTier\",\"value\":\"free\",\"source\":\"about\",\"quote\":\"As a nonprofit health organization, VMSN provides care and support at no cost to these individuals\"}",
+    "supported": true,
+    "reason": "The about page says VMSN provides care at no cost, and no page mentions a patient fee."
+  },
+  {
+    "candidate": "Volunteers in Medicine of Southern Nevada (Paradise Park Clinic)",
+    "claim": "{\"field\":\"ageRange\",\"value\":{\"min\":0,\"max\":227},\"source\":\"patients\",\"quote\":\"Our Ruffin Family and Paradise Park clinics provide our patients with adult and pediatric preventative, chronic, and acute primary medical care.\"}",
+    "supported": true,
+    "reason": "The clinic provides both adult and pediatric care, children 17 and under can enroll, and no page sets a minimum or maximum age."
+  },
+  {
+    "candidate": "Volunteers in Medicine of Southern Nevada (Paradise Park Clinic)",
+    "claim": "{\"field\":\"description\",\"value\":\"Checkups, vaccines and other medical care, plus dental cleanings, for children and adults with no health insurance of any kind, including Medicaid and Nevada Check Up. Household income must be within 250% of the federal poverty level. To enroll a child, call 702-444-7034 after 9 a.m.\"}",
+    "supported": true,
+    "reason": "The patient services page supports the services (including dental at Paradise Park), insurance and income rules, and the phone number and time for enrolling a child."
+  },
+  {
+    "candidate": "Volunteers in Medicine of Southern Nevada (Ruffin Family Clinic)",
+    "claim": "{\"field\":\"title\",\"value\":\"Volunteers in Medicine of Southern Nevada: Ruffin Family Clinic\",\"source\":\"contact\",\"quote\":\"Ruffin Family Clinic 1240 N. Martin Luther King Blvd.\"}",
+    "supported": true,
+    "reason": "The contact page lists the Ruffin Family Clinic under Volunteers in Medicine of Southern Nevada."
+  },
+  {
+    "candidate": "Volunteers in Medicine of Southern Nevada (Ruffin Family Clinic)",
+    "claim": "{\"field\":\"address\",\"value\":\"1240 N Martin Luther King Blvd, Las Vegas, NV 89106\",\"source\":\"contact\",\"quote\":\"Ruffin Family Clinic 1240 N. Martin Luther King Blvd. Las Vegas, NV 89106\"}",
+    "supported": true,
+    "reason": "The contact page gives this address for the Ruffin Family Clinic."
+  },
+  {
+    "candidate": "Volunteers in Medicine of Southern Nevada (Ruffin Family Clinic)",
+    "claim": "{\"field\":\"phone\",\"value\":\"702-967-0530\",\"source\":\"contact\",\"quote\":\"Las Vegas, NV 89106 Phone: 702-967-0530\"}",
+    "supported": true,
+    "reason": "702-967-0530 is listed directly in the Ruffin Family Clinic's details."
+  },
+  {
+    "candidate": "Volunteers in Medicine of Southern Nevada (Ruffin Family Clinic)",
+    "claim": "{\"field\":\"hours\",\"value\":\"Monday 9 a.m. to 5 p.m., Tuesday 9 a.m. to 7:30 p.m., Wednesday to Friday 9 a.m. to 5 p.m.\",\"source\":\"contact\",\"quote\":\"Ruffin Family Clinic Hours: Mon 9am-5pm, Tue 9am-7:30pm, Wed-Fri 9am-5pm\"}",
+    "supported": true,
+    "reason": "Both pages state these hours specifically for the Ruffin Family Clinic."
+  },
+  {
+    "candidate": "Volunteers in Medicine of Southern Nevada (Ruffin Family Clinic)",
+    "claim": "{\"field\":\"ageRange\",\"value\":{\"min\":0,\"max\":227},\"source\":\"patients\",\"quote\":\"we provide child and adult oral hygiene, examinations, and in-house imaging\"}",
+    "supported": true,
+    "reason": "The pages say the clinic serves both children (17 and under) and adults (18 and older) with no minimum age, which covers 0 to 227 months."
+  },
+  {
+    "candidate": "Volunteers in Medicine of Southern Nevada (Ruffin Family Clinic)",
+    "claim": "{\"field\":\"description\",\"value\":\"Medical and dental care for children and adults with no health insurance of any kind, including Medicaid and Nevada Check Up. Household income must be within 250% of the federal poverty level. To enroll a child, call 702-444-7034 after 9 a.m.\"}",
+    "supported": true,
+    "reason": "The patient services page supports the care offered, the insurance and income rules, and calling 702-444-7034 after 9 a.m. to enroll a child."
+  },
+  {
+    "candidate": "Volunteers in Medicine of Southern Nevada (Ruffin Family Clinic)",
+    "claim": "{\"field\":\"organization\",\"value\":\"Volunteers in Medicine of Southern Nevada\",\"source\":\"contact\",\"quote\":\"Volunteers in Medicine of Southern Nevada has provided compassionate care to our local community since 2010.\"}",
+    "supported": true,
+    "reason": "The pages show Volunteers in Medicine of Southern Nevada operates the Ruffin Family and Paradise Park clinics and provides the care."
+  },
+  {
+    "candidate": "Volunteers in Medicine of Southern Nevada (Ruffin Family Clinic)",
+    "claim": "{\"field\":\"costTier\",\"value\":\"free\",\"source\":\"about\",\"quote\":\"As a nonprofit health organization, VMSN provides care and support at no cost to these individuals\"}",
+    "supported": true,
+    "reason": "The About page says VMSN provides care at no cost to its patients (who must meet insurance and income eligibility rules), and no page lists a fee."
+  }
+]

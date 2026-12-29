@@ -26,7 +26,7 @@ Locally, the same call works against `http://localhost:$PORT` with the `CRON_SEC
 
 ## Importing a research batch
 
-`pnpm batch:import` creates a batch's `ready` Listings as drafts ([how batches work](batches/README.md)). Run it on the computer that has the batch's saved `pages/`, because it repeats every check first.
+`pnpm batch:import` creates a batch's `ready` Listings, and higher-risk ones the Editor marked all right, as drafts ([how batches work](batches/README.md)). Run it on the computer that has the batch's saved `pages/` and `review.json`, because it repeats every check first.
 
 It needs the schema and the Amenities, so deploy first. It uses the database `DATABASE_URL` points at, and refuses one on another computer unless `--host` names it. A preview's host differs from production's: check it in Neon before you run this. It also needs a `PAYLOAD_SECRET`; the local one in `.env` is fine.
 

@@ -29,6 +29,7 @@ export const ageText = ({ min, max }: AgeRange): string => {
 
 export const factLabels: Record<Fact['field'], string> = {
   title: 'Name',
+  organization: 'Organization',
   address: 'Address',
   phone: 'Phone',
   hours: 'Hours',

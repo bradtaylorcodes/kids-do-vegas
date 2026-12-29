@@ -60,7 +60,8 @@ The exact fields are in [`src/batches/format.ts`](../../src/batches/format.ts). 
 ```
 
 - **`candidate`** is the exact name in `candidates.csv`.
-- **Facts** are `title`, `address`, `phone`, `hours`, `schedule`, `costTier`, `priceNote`, `ageRange`, `season` and `amenity`. Only `amenity` can repeat. Leave out anything the page doesn't state.
+- **Facts** are `title`, `organization`, `address`, `phone`, `hours`, `schedule`, `costTier`, `priceNote`, `ageRange`, `season` and `amenity`. Only `amenity` can repeat. Leave out anything the page doesn't state.
+- **`organization`** is who runs it, when that's a larger group than the Listing, such as the Health District for its immunization clinic. A Listing covers one place or service a family would look for, so another clinic is another Listing.
 - **Splash pads and pools** need a season, stated or by rule. The site shows an Amenity without one as open all year, so the check sends those to the Editor.
 - **Ages** are in months, as Listings store them. 18 years as an oldest age is 227.
 - **`area`** isn't quoted, because it's decided from the address. It must match the candidate list the Editor approved.
@@ -90,9 +91,9 @@ A separate Claude sees only one Listing's saved pages and its claims, with no to
 
 ## The import
 
-`batch:import` runs every check again and creates each `ready` Listing as a draft, with its Location, its evidence and what the rules filled in. Without `--write` it only shows the plan. It skips, and says why:
+`batch:import` runs every check again and creates each `ready` Listing as a draft, with its Location, its Organization, its evidence and what the rules filled in. A healthcare, family assistance or childcare Listing is never `ready`. It's created once that is its only problem, everything about it is marked right in `batch:review` and it has no note there. `review.json` isn't in git, so import on the computer you reviewed on. Without `--write` it only shows the plan. An Organization is matched by name, and a new one is created with only its name, so check the plan for one that's already there under another name, and add its website in the admin. It skips, and says why:
 
-- a Listing that needs the Editor
+- any other Listing that needs the Editor
 - one that was imported before, even if the Editor has renamed or changed it since. It's recognised by the batch folder's name and `candidate`, so don't rename either after importing
 - one with the same name, address or website as any Place or Service in the database, including drafts, or the same phone and a similar name
 - one whose address may or may not be an existing Location, because only one has a suite, the ZIP codes disagree or the Area is different

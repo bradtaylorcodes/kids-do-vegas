@@ -22,6 +22,8 @@ const evidence = { source: text, quote: text }
 
 const factSchema = z.discriminatedUnion('field', [
   z.strictObject({ field: z.literal('title'), value: text, ...evidence }),
+  // Who runs it, when that's a larger group than the Listing itself.
+  z.strictObject({ field: z.literal('organization'), value: text, ...evidence }),
   z.strictObject({ field: z.literal('address'), value: text, ...evidence }),
   z.strictObject({ field: z.literal('phone'), value: text, ...evidence }),
   z.strictObject({ field: z.literal('hours'), value: text, ...evidence }),

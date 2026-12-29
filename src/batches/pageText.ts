@@ -14,10 +14,12 @@ export const dataText = (json: string): string => {
 
 /**
  * A page's text, one piece per line. Includes image titles and descriptions, because the
- * county's park pages show features only as icons. Scripts never run.
+ * county's park pages show features only as icons. Scripts never run and styles are never read.
  */
 export const pageText = (html: string): string => {
-  const { document, NodeFilter } = new JSDOM(html).window
+  const { DOMParser, NodeFilter } = new JSDOM().window
+  // Not `new JSDOM(html)`, which reads the page's styles and throws on some broken ones.
+  const document = new DOMParser().parseFromString(html, 'text/html')
   document.querySelectorAll('script, style, noscript, template').forEach((node) => node.remove())
   const walker = document.createTreeWalker(document, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT)
   const lines: string[] = []
