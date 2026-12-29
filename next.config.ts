@@ -44,7 +44,7 @@ const nextConfig: NextConfig = {
       { source: `${ingestPath}/:path*`, destination: `${posthogIngestHost}/:path*` },
     ]
   },
-  // Nothing is indexed until launch (M5): previews and the empty production site included.
+  // Nothing is indexed until launch: previews and the empty production site included.
   async headers() {
     return [{ source: '/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex' }] }]
   },

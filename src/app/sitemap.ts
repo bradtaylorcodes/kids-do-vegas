@@ -8,7 +8,7 @@ import { detailPaths, routing } from '@/i18n/routing'
 // the database has a schema, and `SITE_URL` may only be set where the site runs.
 export const dynamic = 'force-dynamic'
 
-/** Every page to index, in both languages. Events and their calendar join in M4. */
+/** Every page to index, in both languages. Events join with the full calendar, after launch. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [areas, categories, listings] = await Promise.all([
     getAreas(),

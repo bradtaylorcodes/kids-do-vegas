@@ -8,7 +8,7 @@
 
 Capitalised terms (Place, Service, Area, and so on) are defined in the [Glossary](../GLOSSARY.md).
 
-v1 is a minimum viable product: the smallest useful directory and calendar, in English and Spanish, that we can launch and then improve.
+v1 is a minimum viable product: the smallest useful directory and Events listing, in English and Spanish, that we can launch and then improve. The full calendar follows launch (§12).
 
 ---
 
@@ -93,16 +93,16 @@ Items that may come later are tracked as [GitHub Issues](https://github.com/brad
 
 ## 6. Functional requirements
 
-Priorities: **P0** = required for launch, **P1** = should have for launch, **P2** = nice to have.
+Priorities: **P0** = required for launch, **P1** = should have for launch, **P2** = nice to have. **M5** = built after launch, with the full calendar (§12).
 
 ### 6.1 Public site
 
 | ID | Requirement | Priority |
 |---|---|---|
 | PUB-1 | **Home page** offers Things to Do search, links to Categories and Areas, and up to three Special Events this week. Filters live on the results pages. | P0 |
-| PUB-2 | **Calendar** lists upcoming Special Events by date. Default range: the next 14 days. | P0 |
-| PUB-3 | The calendar has a **Regulars** tab or toggle showing routine Events, grouped by title and Location into one card with its schedule summarised (e.g. "Tue & Thu 10am"). Editors can describe routine Service schedules in text. In v1 the Collector supplies Regular Events. | P0 |
-| PUB-4 | The calendar filters by date range, **Age Group** (several allowed), **Cost Tier**, and **Area** (several allowed). Filters are reflected in the URL so they can be shared and indexed. Valley-wide Events match every Area filter. | P0 |
+| PUB-2 | The **Events page** lists upcoming Events by date and keeps Special Events apart from Regular ones, so storytimes don't bury them. Parents can filter by day, this weekend or this week, and by **Age Group** (several allowed), **Area** and Free. | P0 |
+| PUB-3 | The **calendar** has a **Regulars** tab or toggle showing routine Events, grouped by title and Location into one card with its schedule summarised (e.g. "Tue & Thu 10am"). Editors can describe routine Service schedules in text. In v1 the Collector supplies Regular Events. | M5 |
+| PUB-4 | The calendar opens on Special Events in the next 14 days, and filters by any date range, **Age Group** (several allowed), **Cost Tier**, and **Area** (several allowed). Filters are reflected in the URL so they can be shared and indexed. Valley-wide Events match every Area filter. | M5 |
 | PUB-5 | **Things to Do** and **Family Resources** each support Category-first browsing, contextual filters, Area, age and Cost Tier. Valley-wide Listings match every Area. See §6.1.1. | P0 |
 | PUB-6 | A **Place or Service detail page** shows the name, description, Categories, applicable Amenities and seasons, Organization, Locations (with Directions links), schedule text, Age Range, Cost Tier and Price Note, website and phone, Last Verified date, Checked Date (Researched Listings), and upcoming Events at its Locations. | P0 |
 | PUB-7 | An **Event detail page** shows the title, Categories, date and time, Location (with Directions), Age Range, Cost Tier and Price Note, Organization, description, and a link to the Source or registration page. Past Events say clearly that they have ended. | P0 |
@@ -246,8 +246,9 @@ One Next.js app with Payload CMS v3 inside it (TypeScript, Postgres). See [ADR 0
 
 ## 10. Launch criteria
 
-- [ ] About **40 published Places and Services** spread across every Area and every launch Category: Parks & Playgrounds, Libraries, Museums & Attractions, Indoor Play, Sports & Swim, Music & Arts, Healthcare, Family Assistance, Childcare and Education.
-- [ ] The library Collector has run successfully for **7 days in a row**, and the calendar shows at least 2 weeks of Events.
+- [ ] At least **5 published Places and Services in every launch Category**: Parks & Playgrounds, Libraries, Museums & Attractions, Indoor Play, Sports & Swim, Music & Arts, Healthcare, Family Assistance, Childcare and Education.
+- [ ] At least **5 published Places and Services in every Area**, including Day Trips. A Listing counts towards its Categories and its Areas; a Valley-wide one counts only towards its Categories.
+- [ ] The library Collector has run successfully for **7 days in a row**, and the Events page shows at least 2 weeks of Events.
 - [ ] Every published Listing has a **Spanish translation**.
 - [ ] Each Directory returns scoped search results in both languages.
 - [ ] PostHog is recording visits.
@@ -275,9 +276,11 @@ Measured from PostHog, the admin data, and Google Search Console:
 |---|---|---|
 | M1 | **Foundation** | Next.js + Payload project, Neon Postgres with preview branches, Dockerfile, Vercel deploy and cron, domain registration, PostHog, Resend, the admin collections for the data model in §7, English/Spanish routing, hand-translated site text, reference and sample seeds, and agent tooling (Playwright, Playwright MCP, `pnpm verify`, CI). **Done when** production runs on `kidsdovegas.com` (marked `noindex`), the Editor can create every collection, an empty public page renders in both languages, PostHog has recorded a page view, Resend has delivered a test email, and the cron has run a no-op job. |
 | M2 | **Public directories** | Things to Do and Family Resources, scoped search, this week’s Events on the home page, detail pages, Category and Area pages, About page, Report a problem form with editor email, structured data, sitemap, automatic Spanish translation on publish |
-| M3 | **Library Collector** | The Communico Collector for both library Sources, Special/Regular classification, Collector status view, automatic translation of collected Events |
-| M4 | **Calendar** | Calendar with filters, Regulars view, Event detail pages |
-| M5 | **Content and launch** | Fill the directories with Researched Listings, starting with public parks, plus hand-entered ones ([#96](https://github.com/bradtaylorcodes/kids-do-vegas/issues/96)), check the launch criteria, remove `noindex`, go live |
+| M3 | **Library Collector** | The Communico Collector for both library Sources, Special/Regular classification, Collector status view, automatic translation of collected Events, Special Events kept apart from Regular ones on the Events page (PUB-2), finished Event detail pages (PUB-7) |
+| M4 | **Content and launch** | Runs alongside M3. Fill the directories with Researched Listings, plus hand-entered ones ([#96](https://github.com/bradtaylorcodes/kids-do-vegas/issues/96)): public parks first, then healthcare and family assistance, then museums and indoor play, then the remaining Categories. Check the launch criteria, remove `noindex`, go live |
+| M5 | **Full calendar** | After launch. The Regulars view (PUB-3), full calendar filters (PUB-4), Events in the sitemap |
+
+Listings also need rechecking after launch. Automatic rechecks (Stage 3 of [#96](https://github.com/bradtaylorcodes/kids-do-vegas/issues/96)) and the Needs Verification view ([#1](https://github.com/bradtaylorcodes/kids-do-vegas/issues/1)) must ship before the first published Listings are 6 months old, around the end of June 2027, whether or not M5 is finished.
 
 ## 13. After v1
 
@@ -288,14 +291,14 @@ Tracked as [GitHub Issues](https://github.com/bradtaylorcodes/kids-do-vegas/issu
 | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|
 | The library's Communico endpoint is undocumented and could change or be blocked | Medium | High (the calendar goes stale) | The Collector status view shows failures; keep the Collector isolated so it's easy to fix; ask the library district about official access |
-| Library Regulars swamp the calendar | High | Medium | The Special/Regular split, classification rules, and editor overrides |
+| Library Regulars swamp the calendar | High | Medium | The Special/Regular split on the Events page at launch, classification rules, and editor overrides; the Regulars view (M5) groups them |
 | Hand-entered Listings go stale | High | Medium | The Last Verified date shown to visitors and Problem Reports; the Needs Verification view ([#1](https://github.com/bradtaylorcodes/kids-do-vegas/issues/1)) is the first post-v1 priority |
 | A Researched Listing is wrong, because only a sample of each batch is checked | Medium | Medium | Automatic checks on every fact, a second AI pass, the editor's check of every higher-risk Listing, and Problem Reports ([ADR 0006](./adr/0006-publish-researched-listings-from-a-sample.md)) |
 | Payload v3 → v4 upgrade effort | High (v4 is in beta) | Medium | Stay on v3 stable; plan the upgrade once v4 is stable |
 | Scope creeps back in before launch | Medium | Medium | v1 is an MVP; new ideas become GitHub Issues |
 | Automatic Spanish translations are wrong, including on Healthcare or Family Assistance Listings | Medium | Medium | The "Automatically translated" note, Problem Reports, and the editor can fix any translation; a review queue is an Idea ([#14](https://github.com/bradtaylorcodes/kids-do-vegas/issues/14)) |
 | Postgres full-text search isn't good enough | Low | Low | Watch search pages in PostHog; move to a dedicated search service if needed |
-| Collecting more content is a lot of work for one person | Medium | High | Launch with the library calendar plus Places and Services; Quick Add and partnerships are planned after v1 |
+| Collecting more content is a lot of work for one person | Medium | High | AI-researched batches that the editor samples ([#96](https://github.com/bradtaylorcodes/kids-do-vegas/issues/96)), and the library Collector for Events; Quick Add and partnerships are planned after v1 |
 | A Collector run exceeds Vercel's function time limit | Medium | Medium | Run each library Source as its own job, and page through the feed in small batches |
 | Problem Report form used for spam | Medium | Low | Rate limiting and a honeypot field; add a CAPTCHA only if needed |
 
