@@ -293,6 +293,26 @@ describe('importing a batch', () => {
       expect(await onlyDraft()).toMatchObject({ title: 'Oak Clinic', _status: 'draft' })
     })
 
+    it('takes a cost and ages the Editor decided, and records whose decision it was', async () => {
+      const listing = clinic({
+        facts: clinic().facts.slice(0, 2),
+        editorDecided: {
+          costTier: 'free',
+          ageRange: { min: 0, max: 227 },
+          note: 'No page says. We will correct it if someone reports it.',
+          on: '2026-12-27',
+        },
+      })
+      await runImport(payload, await planReviewed(listing, reviewOf(listing)))
+
+      const { costTier, ageRange, evidence } = await onlyDraft()
+      expect({ costTier, ageRange }).toEqual({ costTier: 'free', ageRange: { min: 0, max: 227 } })
+      expect(evidence?.slice(2)).toMatchObject([
+        { fact: 'Cost', value: 'Free', rule: 'editor-decided', quote: null, url: null },
+        { fact: 'Ages', value: '0–18', rule: 'editor-decided', quote: null, url: null },
+      ])
+    })
+
     it('is skipped until everything is marked right, with nothing left to fix', async () => {
       const listing = clinic()
       const { marks, ...rest } = reviewOf(listing)['Oak Clinic']

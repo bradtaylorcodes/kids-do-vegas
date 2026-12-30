@@ -13,7 +13,7 @@ import { slugify } from '../fields/slug'
 import type { Listing, Location } from '../payload-types'
 import { checkBatch, type BatchInput } from './check'
 import { factsByRule } from './claims'
-import { ageText, factLabels, factText, seasonText } from './display'
+import { ageText, costText, factLabels, factText, seasonText } from './display'
 import type { Batch, Fact, ResearchedListing } from './format'
 import { compareAddresses, identityOf, sameAs } from './identity'
 import { isApproved, type Review } from './review'
@@ -39,9 +39,11 @@ export type ImportPlan = {
 const factOf = <F extends Fact['field']>({ facts }: ResearchedListing, field: F) =>
   facts.find((fact): fact is Extract<Fact, { field: F }> => fact.field === field)
 
-/** Each fact's source and quote, and what the Editor's rules filled in. */
+/** Each fact's source and quote, and what the Editor or their rules filled in. */
 const evidenceFor = (listing: ResearchedListing, batch: Batch): Evidence => {
   const { costTier, ageRange, splashPadSeason } = factsByRule(listing, batch)
+  const decided = listing.editorDecided
+  const rule = 'editor-decided' as const
   return [
     ...listing.facts.map((fact) => ({
       fact: factLabels[fact.field],
@@ -50,6 +52,12 @@ const evidenceFor = (listing: ResearchedListing, batch: Batch): Evidence => {
       url: listing.sources[fact.source].url,
       readOn: dayOnly(listing.sources[fact.source].readOn),
     })),
+    ...(decided?.costTier
+      ? [{ fact: factLabels.costTier, value: costText(decided.costTier), rule }]
+      : []),
+    ...(decided?.ageRange
+      ? [{ fact: factLabels.ageRange, value: ageText(decided.ageRange), rule }]
+      : []),
     ...(costTier
       ? [{ fact: factLabels.costTier, value: 'Free', rule: 'free-unless-fee-stated' as const }]
       : []),
@@ -185,7 +193,7 @@ export const planImport = async (
 
   const plan: ImportPlan = { create: [], skip: [] }
   for (const [i, listing] of listings.entries()) {
-    const { candidate, kind, website, description } = listing
+    const { candidate, kind, website, description, editorDecided: decided } = listing
     const skip = (reason: string) => plan.skip.push({ candidate, reason })
 
     if (existing.imported.has(sourceIdOf(listing))) {
@@ -200,7 +208,7 @@ export const planImport = async (
       continue
     }
 
-    // With no other problems, a Listing always has a title, and a cost and Age Range, stated or by rule.
+    // With no other problems, a Listing always has a title, and a cost and Age Range: stated, decided or by rule.
     const title = factOf(listing, 'title')!.value
     const address = factOf(listing, 'address')?.value
     const phone = factOf(listing, 'phone')?.value
@@ -258,8 +266,8 @@ export const planImport = async (
         slug: slugify(title),
         description,
         categories: categories.map(idOf),
-        ageRange: factOf(listing, 'ageRange')?.value ?? byRule.ageRange!,
-        costTier: factOf(listing, 'costTier')?.value ?? byRule.costTier!,
+        ageRange: factOf(listing, 'ageRange')?.value ?? decided?.ageRange ?? byRule.ageRange!,
+        costTier: factOf(listing, 'costTier')?.value ?? decided?.costTier ?? byRule.costTier!,
         priceNote: factOf(listing, 'priceNote')?.value,
         hours: factOf(listing, 'hours')?.value,
         schedule: factOf(listing, 'schedule')?.value,

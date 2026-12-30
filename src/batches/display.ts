@@ -41,11 +41,14 @@ export const factLabels: Record<Fact['field'], string> = {
   amenity: 'Amenity',
 }
 
+export const costText = (costTier: 'free' | 'paid'): string =>
+  costTier === 'free' ? 'Free' : 'Paid'
+
 /** A fact's value in words. */
 export const factText = (fact: Fact): string => {
   switch (fact.field) {
     case 'costTier':
-      return fact.value === 'free' ? 'Free' : 'Paid'
+      return costText(fact.value)
     case 'ageRange':
       return ageText(fact.value)
     case 'season':

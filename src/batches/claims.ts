@@ -18,12 +18,13 @@ export type ByRule = { costTier?: 'free'; ageRange?: AgeRange; splashPadSeason?:
 
 /**
  * What the Editor's rules for public parks fill in: Free, All Ages and the usual splash pad
- * season, unless a page says otherwise. Only for batches of public parks that turn them on. A stated fact, or an Age Range
- * the agent suggested because it doubts All Ages, comes first.
+ * season, unless a page says otherwise. Only for batches of public parks that turn them on. A stated fact, the
+ * Editor's decision, or an Age Range the agent suggested because it doubts All Ages, comes first.
  */
 export const factsByRule = (listing: ResearchedListing, batch: Batch): ByRule => {
   if (listing.kind !== 'place' || !listing.categories.includes('parks-playgrounds')) return {}
-  const stated = (field: Fact['field']) => listing.facts.some((fact) => fact.field === field)
+  const stated = (field: 'costTier' | 'ageRange') =>
+    listing.facts.some((fact) => fact.field === field) || Boolean(listing.editorDecided?.[field])
   return {
     ...(batch.freeUnlessFeeStated && !stated('costTier') ? { costTier: 'free' } : {}),
     ...(batch.allAgesUnlessStated && !stated('ageRange') && !listing.suggestions.ageRange

@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 import { checkBatch, type BatchInput, type CheckedListing } from './check'
 import { claimsOf, factsByRule } from './claims'
-import { ageText, factLabels, factText, seasonText } from './display'
+import { ageText, costText, factLabels, factText, seasonText } from './display'
 import type { ResearchedListing } from './format'
 
 /** What the Editor decided about one fact. "serious" is a wrong place, a closed park or an invented Amenity. */
@@ -76,6 +76,14 @@ export const filledByRule = (listing: ResearchedListing, batch: BatchInput['batc
     ...(ageRange ? [`Ages ${ageText(ageRange)}`] : []),
     ...(splashPadSeason ? [`Splash pad ${seasonText(splashPadSeason)}`] : []),
   ]
+}
+
+/** What the Editor chose because no page says it, shown for reference and not reviewed. */
+const decidedText = ({ editorDecided }: ResearchedListing): string[] => {
+  if (!editorDecided) return []
+  const { costTier, ageRange, note, on } = editorDecided
+  const what = [costTier && costText(costTier), ageRange && `ages ${ageText(ageRange)}`]
+  return [`You decided on ${on}: ${what.filter(Boolean).join(', ')}. ${note}`]
 }
 
 /**
@@ -161,9 +169,10 @@ export const reviewData = (input: BatchInput, review: Review) => {
             candidate: listing.candidate,
             status: results[i].status,
             problems: results[i].problems.map(({ message }) => message),
-            confirmed: listing.editorConfirmed.map(
-              ({ note, on }) => `You confirmed on ${on}: ${note}`,
-            ),
+            confirmed: [
+              ...listing.editorConfirmed.map(({ note, on }) => `You confirmed on ${on}: ${note}`),
+              ...decidedText(listing),
+            ],
             byRule: filledByRule(listing, input.batch),
             suggestedAmenities: listing.suggestions.amenities ?? [],
             items: reviewItems(listing, input.batch),

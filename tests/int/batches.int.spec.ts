@@ -259,6 +259,18 @@ describe('checkBatch', () => {
     ])
   })
 
+  it('takes the cost and ages the Editor decided, but not over what a page states', () => {
+    const editorDecided = {
+      costTier: 'free' as const,
+      ageRange: { min: 0, max: 227 },
+      note: 'No page says.',
+      on: '2026-12-27',
+    }
+    const silent = facts().filter(({ field }) => field !== 'costTier' && field !== 'ageRange')
+    expect(codes(oakPark({ facts: silent, editorDecided }))).toEqual([])
+    expect(codes(oakPark({ editorDecided }))).toEqual(['conflict', 'conflict'])
+  })
+
   describe('with the rules for public parks', () => {
     const allAges = { min: 0, max: 227 }
     const silent = oakPark({

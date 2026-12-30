@@ -11,6 +11,7 @@ import * as migration_20261220_011009_translation_cache from './20261220_011009_
 import * as migration_20261221_053127_unified_listings from './20261221_053127_unified_listings';
 import * as migration_20261223_010016_category_description from './20261223_010016_category_description';
 import * as migration_20261228_075322_researched_listings from './20261228_075322_researched_listings';
+import * as migration_20261230_224706_editor_decided_evidence from './20261230_224706_editor_decided_evidence';
 
 export const migrations = [
   {
@@ -76,6 +77,11 @@ export const migrations = [
   {
     up: migration_20261228_075322_researched_listings.up,
     down: migration_20261228_075322_researched_listings.down,
-    name: '20261228_075322_researched_listings'
+    name: '20261228_075322_researched_listings',
+  },
+  {
+    up: migration_20261230_224706_editor_decided_evidence.up,
+    down: migration_20261230_224706_editor_decided_evidence.down,
+    name: '20261230_224706_editor_decided_evidence'
   },
 ];
