@@ -23,7 +23,7 @@ Nothing found restricts taking facts. Use facts only, as with the parks.
 - **WIC's clinic finder loads its list separately,** so saved page text has no clinic addresses. The Listing would cover the program and link to the finder.
 - **Volunteers in Medicine is free.** Its [About page](https://vmsn.org/about-us/) says it "provides care and support at no cost". Its patient page doesn't mention cost.
 - **Volunteers in Medicine has two clinics,** Ruffin Family and Paradise Park, with different addresses and hours. They're separate Listings with the same Organization.
-- **The Food Finder's cost isn't stated.** Three Square only says that one of its programs, TEFAP, is "at no cost", so the cost is blank.
+- **The Food Finder's cost and ages aren't stated.** Three Square only says that one of its programs, TEFAP, is "at no cost". The Editor decided on 2026-12-30 to list it as Free and 0–18, and to correct it if someone reports a problem.
 - **WIC gives no general phone number.** The 1-800 number on its contact page is only for "Verification of Certification", so it's left out.
 - **The vaccine fee is from an older page.** The Health District's [Vaccines for Children page](https://www.southernnevadahealthdistrict.org/community-health-center/immunization-clinic/vaccines-for-children-program/) was updated in October 2024 and gives a fee set in 2014.
 

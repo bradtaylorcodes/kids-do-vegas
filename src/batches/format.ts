@@ -93,6 +93,18 @@ export const listingSchema = z.strictObject({
    * place is closed, and the second AI pass takes it as true.
    */
   editorConfirmed: z.array(z.strictObject({ note: text, on: text })).default([]),
+  /**
+   * A cost or Age Range the Editor chose because no page states it, only ever added on their word.
+   * It isn't judged, and the Listing's evidence says it was their decision.
+   */
+  editorDecided: z
+    .strictObject({
+      costTier: z.enum(['free', 'paid']).optional(),
+      ageRange: ageRangeSchema.optional(),
+      note: text,
+      on: text,
+    })
+    .optional(),
   conflicts: z.array(z.strictObject({ field: text, note: text })).default([]),
 })
 

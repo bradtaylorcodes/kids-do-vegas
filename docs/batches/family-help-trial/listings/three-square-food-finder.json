@@ -44,10 +44,13 @@
       "quote": "702 765-4030 . Office hours: Monday – Friday from 9:00 a.m. to 5:00 p.m. Hours are subject to change due to holidays."
     }
   ],
-  "suggestions": {
+  "editorDecided": {
+    "costTier": "free",
     "ageRange": {
       "min": 0,
       "max": 227
-    }
+    },
+    "note": "Three Square's pages don't state either. Update it if someone reports otherwise.",
+    "on": "2026-12-30"
   }
 }

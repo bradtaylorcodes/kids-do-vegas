@@ -369,9 +369,9 @@ export interface Listing {
         fact: string;
         value: string;
         /**
-         * Filled in by a rule you approved. No page says it.
+         * Filled in by you or a rule you approved. No page says it.
          */
-        rule?: ('free-unless-fee-stated' | 'all-ages-unless-stated' | 'splash-pad-season') | null;
+        rule?: ('free-unless-fee-stated' | 'all-ages-unless-stated' | 'splash-pad-season' | 'editor-decided') | null;
         quote?: string | null;
         url?: string | null;
         readOn?: string | null;

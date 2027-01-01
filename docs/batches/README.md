@@ -67,6 +67,7 @@ The exact fields are in [`src/batches/format.ts`](../../src/batches/format.ts). 
 - **`area`** isn't quoted, because it's decided from the address. It must match the candidate list the Editor approved.
 - **`website`** must be one of the sources, or an address given on their pages.
 - **`editorConfirmed`** records what the Editor told us, like `{ "note": "The park is open.", "on": "2026-12-27" }`. It clears the closed check, and the second AI pass takes it as true. Never add one the Editor didn't say.
+- **`editorDecided`** holds a cost or Age Range the Editor chose because no page states it, like `{ "costTier": "free", "note": "Update it if someone reports a fee.", "on": "2026-12-30" }`. The Listing's evidence records it as the Editor's decision. Never add one the Editor didn't make.
 - **`suggestions`** hold what the agent thinks but no page states. A suggested Age Range keeps a Listing in `needs-you`.
 
 ## Rules for public parks

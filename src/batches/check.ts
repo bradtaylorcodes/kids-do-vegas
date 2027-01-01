@@ -229,9 +229,18 @@ const checkDetails = (listing: ResearchedListing, input: BatchInput): Problem[] 
 
   if (!has('title')) add('missing', 'No title.')
   const byRule = factsByRule(listing, input.batch)
-  if (!has('costTier') && !byRule.costTier) add('missing', 'No cost.')
+  const decided = listing.editorDecided
+  for (const field of ['costTier', 'ageRange'] as const) {
+    if (has(field) && decided?.[field]) {
+      add('conflict', `The ${field} is both quoted from a page and decided by the Editor.`)
+    }
+  }
+  if (decided?.ageRange && !isAgeRange(decided.ageRange)) {
+    add('invalid', 'The Age Range the Editor decided is invalid.')
+  }
+  if (!has('costTier') && !byRule.costTier && !decided?.costTier) add('missing', 'No cost.')
   if (listing.kind === 'place' && !has('address')) add('missing', 'No address.')
-  if (!has('ageRange') && !byRule.ageRange) {
+  if (!has('ageRange') && !byRule.ageRange && !decided?.ageRange) {
     const { ageRange } = listing.suggestions
     if (!ageRange) add('missing', 'No Age Range.')
     else if (!isAgeRange(ageRange)) add('invalid', 'The suggested Age Range is invalid.')
