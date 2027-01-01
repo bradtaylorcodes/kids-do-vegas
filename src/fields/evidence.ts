@@ -40,7 +40,7 @@ export const evidenceField = (): ArrayField => ({
     { name: 'value', type: 'text', required: true },
     {
       name: 'rule',
-      label: 'By rule',
+      label: 'Rule or decision',
       type: 'select',
       options: [...evidenceRules],
       admin: {

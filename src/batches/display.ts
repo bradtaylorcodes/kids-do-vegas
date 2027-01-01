@@ -44,6 +44,12 @@ export const factLabels: Record<Fact['field'], string> = {
 export const costText = (costTier: 'free' | 'paid'): string =>
   costTier === 'free' ? 'Free' : 'Paid'
 
+/** Says a fact wasn't quoted from a source: a rule filled it in, or the Editor decided it. */
+export const ruleNote = (rule: string | null | undefined): string => {
+  if (!rule) return ''
+  return rule === 'editor-decided' ? ' (your decision)' : ' (by rule)'
+}
+
 /** A fact's value in words. */
 export const factText = (fact: Fact): string => {
   switch (fact.field) {
