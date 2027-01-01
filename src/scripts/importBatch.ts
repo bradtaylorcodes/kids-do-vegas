@@ -14,6 +14,7 @@ import path from 'node:path'
 import { parseArgs } from 'node:util'
 import { getPayload } from 'payload'
 
+import { ruleNote } from '../batches/display'
 import { planImport, runImport, type PlannedListing } from '../batches/importBatch'
 import { readBatch, readReview } from '../batches/readBatch'
 import { dateInLasVegas } from '../fields/lasVegasTime'
@@ -30,9 +31,7 @@ const describe = ({ data, location, organization }: PlannedListing): string[] =>
   ...(typeof location === 'number' ? [`  Existing Location ${location}`] : []),
   ...(typeof organization === 'string' ? [`  New Organization: ${organization}`] : []),
   ...(typeof organization === 'number' ? [`  Existing Organization ${organization}`] : []),
-  ...(data.evidence ?? []).map(
-    ({ fact, value, rule }) => `  ${fact}: ${value}${rule ? ' (by rule)' : ''}`,
-  ),
+  ...(data.evidence ?? []).map(({ fact, value, rule }) => `  ${fact}: ${value}${ruleNote(rule)}`),
   `  Checked against ${data.source.checkedAgainst === 'city-data' ? 'city data' : 'the official website'} on ${data.source.checkedOn!.slice(0, 10)}`,
 ]
 
