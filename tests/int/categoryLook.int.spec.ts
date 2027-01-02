@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { inDirectory } from '@/components/browseFilters'
+import { inDirectory } from '@/data/directories'
 import { referenceCategories } from '@/seed/reference'
 it('keeps the launch Directory choices and supports both', () => {
   expect(

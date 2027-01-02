@@ -171,19 +171,14 @@
     "pages": "Results pages",
     "count": "{count, plural, one {# resource} other {# resources}}",
     "searchAll": "Parks, storytimes…",
-    "searchLabel": "Search places, events and family resources",
     "searchThingsToDo": "Search things to do",
     "searchEvents": "Search events",
-    "thingsToDo": "Places to go",
     "things": "Things to Do",
     "allEvents": "All upcoming events",
     "all": "All dates",
-    "results": "Search results",
     "thingsToDoCount": "{count, plural, one {# thing to do} other {# things to do}}",
     "relatedEvents": "Upcoming events here",
     "relatedResources": "More at this location",
-    "noResults": "No matches. Try a park, an event or a neighborhood.",
-    "allMatches": "View all {count} results",
     "ageCount": "{count} groups",
     "clearAges": "Clear ages",
     "done": "Done",
@@ -199,9 +194,5 @@
     "title": "Things to Do",
     "description": "Explore parks, libraries, museums and more places to go with kids in Las Vegas.",
     "titlePage": "Things to Do – Page {page}"
-  },
-  "SearchPage": {
-    "title": "Search",
-    "description": "Discover kid-friendly places, events and family resources across Las Vegas."
   }
 }

@@ -236,12 +236,12 @@ test('404 pages have their own title and description', async ({ page }) => {
 })
 
 for (const [language, prefix, isSpanish, pages] of [
-  ['English', '/events/', false, ['/events', '/search', '/no-such-page', '/categories/libraries']],
+  ['English', '/events/', false, ['/events', '/no-such-page', '/categories/libraries']],
   [
     'Spanish',
     '/es/eventos/',
     true,
-    ['/es/eventos', '/es/buscar', '/es/no-such-page', '/es/categorias/libraries'],
+    ['/es/eventos', '/es/no-such-page', '/es/categorias/libraries'],
   ],
 ] as const) {
   test(`every ${language} page has its own title and description`, async ({ request }) => {
@@ -250,13 +250,12 @@ for (const [language, prefix, isSpanish, pages] of [
     ).json()
     const slugs: string[] = events.docs.map(({ slug }: { slug: string }) => slug)
     expect(slugs.length).toBeGreaterThan(0)
-    const [calendar, search, missing, category] = pages
+    const [calendar, missing, category] = pages
     const paths = [
       ...(await sitemapUrls(request))
         .map(({ path }) => path)
         .filter((path) => /^\/es(\/|$)/.test(path) === isSpanish),
       calendar,
-      search,
       missing,
       `${category}?tab=places`,
       ...slugs.map((slug) => prefix + slug),

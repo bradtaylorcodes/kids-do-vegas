@@ -1,36 +1,21 @@
 import Image from 'next/image'
 import { getLocale, getTranslations } from 'next-intl/server'
 
-import { upcomingEvents, type AreaSummary } from '@/data/browse'
-import { dateInLasVegas, daysAfter } from '@/fields/lasVegasTime'
+import type { AreaSummary } from '@/data/browse'
+import { searchEvents, type Query } from '@/data/listingSearch'
 import { Link } from '@/i18n/navigation'
 
 import { BrowseControls } from './BrowseControls'
 import { ListingGrid } from './ListingGrid'
-import { browseLink, matches, paginate, readFilters, type Query } from './browseFilters'
+import { browseLink } from './browseLinks'
 
 export async function UpcomingEvents({ query, areas }: { query: Query; areas: AreaSummary[] }) {
   const locale = await getLocale()
   const t = await getTranslations('Browse')
   const path = '/events'
-  const now = new Date()
-  const today = dateInLasVegas(now)
-  const days = Array.from({ length: 7 }, (_, i) => daysAfter(today, i))
-  const weekend =
-    new Date(today).getUTCDay() === 0
-      ? [today]
-      : days.filter((day) => [0, 6].includes(new Date(day).getUTCDay()))
-  const events = await upcomingEvents(locale)
-  const filters = readFilters(query)
+  const { items, page, pages, filters, days } = await searchEvents(locale, query)
   const choices = ['all', 'weekend', 'week', ...days]
-  const activeDay = choices.includes(filters.day) ? filters.day : 'all'
-  const selected = activeDay === 'weekend' ? weekend : activeDay === 'week' ? days : [activeDay]
-  const listings = events.filter(
-    (event) =>
-      (activeDay === 'all' || selected.includes(dateInLasVegas(event.startsAt))) &&
-      matches(event, filters, path),
-  )
-  const shown = paginate(listings, Number(query.page), 8)
+  const activeDay = filters.day || 'all'
   const label = new Intl.DateTimeFormat(locale, {
     timeZone: 'UTC',
     weekday: 'short',
@@ -57,13 +42,7 @@ export async function UpcomingEvents({ query, areas }: { query: Query; areas: Ar
       </div>
       <BrowseControls path={path} areas={areas} filters={filters} />
       <h2 className="mt-6">{t('events')}</h2>
-      <ListingGrid
-        path={path}
-        listings={shown.items}
-        filters={filters}
-        page={shown.page}
-        pages={shown.pages}
-      />
+      <ListingGrid path={path} listings={items} filters={filters} page={page} pages={pages} />
     </section>
   )
 }

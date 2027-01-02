@@ -12,7 +12,6 @@ for (const locale of ['en', 'es']) {
         ? [
             '/',
             '/things-to-do',
-            '/search?q=swimming',
             '/resources',
             '/areas',
             '/areas/henderson',
@@ -27,7 +26,6 @@ for (const locale of ['en', 'es']) {
         : [
             '/es',
             '/es/que-hacer',
-            '/es/buscar?q=natación',
             '/es/recursos',
             '/es/areas',
             '/es/areas/henderson',

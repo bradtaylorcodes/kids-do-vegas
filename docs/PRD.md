@@ -100,7 +100,7 @@ Priorities: **P0** = required for launch, **P1** = should have for launch, **P2*
 | ID | Requirement | Priority |
 |---|---|---|
 | PUB-1 | **Home page** offers Things to Do search, links to Categories and Areas, and up to three Special Events this week. Filters live on the results pages. | P0 |
-| PUB-2 | The **Events page** lists upcoming Events by date and keeps Special Events apart from Regular ones, so storytimes don't bury them. Parents can filter by day, this weekend or this week, and by **Age Group** (several allowed), **Area** and Free. | P0 |
+| PUB-2 | The **Events page** lists upcoming Events by date and keeps Special Events apart from Regular ones, so storytimes don't bury them. Parents can filter by day, this weekend or this week, and by **Age Group** (several allowed), **Area** and Free. An Event that lasts several days matches every day it runs, but one that ends at midnight doesn't match the next day. | P0 |
 | PUB-3 | The **calendar** has a **Regulars** tab or toggle showing routine Events, grouped by title and Location into one card with its schedule summarised (e.g. "Tue & Thu 10am"). Editors can describe routine Service schedules in text. In v1 the Collector supplies Regular Events. | M5 |
 | PUB-4 | The calendar opens on Special Events in the next 14 days, and filters by any date range, **Age Group** (several allowed), **Cost Tier**, and **Area** (several allowed). Filters are reflected in the URL so they can be shared and indexed. Valley-wide Events match every Area filter. | M5 |
 | PUB-5 | **Things to Do** and **Family Resources** each support Category-first browsing, contextual filters, Area, age and Cost Tier. Valley-wide Listings match every Area. See §6.1.1. | P0 |

@@ -167,7 +167,8 @@ export async function upcomingEvents(locale: Locale, end?: string, now = new Dat
   return events.filter((event) => new Date(event.endsAt) > now)
 }
 
-// Like the calendar's All week view, only include starts on the seven local dates from today.
+// Unlike the Events page's All week view, only include Events that start on the seven local
+// dates from today, not ones already running.
 export async function getHomeEvents(locale: Locale, limit: number, now = new Date()) {
   const today = dateInLasVegas(now)
   const end = lasVegasTime(daysAfter(today, 7), '00:00')

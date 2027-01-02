@@ -186,12 +186,10 @@ test('on a phone the age labels toggle without losing the open choices', async (
   await expect(page).toHaveURL(/age=toddler&age=teen/)
 })
 
-test('swimming finds upcoming Events and Things to Do, and related listings share a Location', async ({
+test('swimming finds Events in Things to Do, and related listings share a Location', async ({
   page,
 }) => {
-  await page.goto('/search?q=swimming')
-  await expect(page.getByRole('heading', { name: 'Upcoming events' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Places to go' })).toBeVisible()
+  await page.goto('/things-to-do?q=swimming')
   await page
     .getByRole('link', { name: /Family Swim Night/ })
     .first()

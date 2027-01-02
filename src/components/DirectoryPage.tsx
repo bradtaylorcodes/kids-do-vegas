@@ -4,32 +4,22 @@ import { cache } from 'react'
 
 import type { Locale } from '@/i18n/routing'
 import { getAreas } from '@/data/browse'
-import { searchDirectory } from '@/data/directory'
+import { directoryPaths, inDirectory, type Directory } from '@/data/directories'
+import { searchDirectory } from '@/data/listingSearch'
 import { localeAlternates, type Href } from '@/i18n/metadata'
 import { BrowseControls } from './BrowseControls'
 import { AreaLinks, CategoryBand } from './BrowseSections'
 import { ListingGrid } from './ListingGrid'
-import {
-  browseLink,
-  inDirectory,
-  directories,
-  directoryPaths,
-  readFilters,
-  type Directory,
-  type Query,
-} from './browseFilters'
+import { browseLink } from './browseLinks'
 import { browseUrl } from './browseUrl'
+import { directoryLook } from './directoryLook'
 import type { SectionProps } from './sectionMetadata'
-
-const pageNumber = (value: string | string[] | undefined) =>
-  Math.max(1, Math.floor(Number([value].flat()[0])) || 1)
 
 // Metadata and the page can receive different objects for the same query.
 // Give React a value key so both use the same filtered and sorted results.
-const directoryResults = cache((locale: Locale, path: Directory, key: string) => {
-  const query: Query = JSON.parse(key)
-  return searchDirectory(locale, path, readFilters(query), pageNumber(query.page))
-})
+const directoryResults = cache((locale: Locale, path: Directory, key: string) =>
+  searchDirectory(locale, path, JSON.parse(key)),
+)
 
 /**
  * Category-only and Area-only views point to their landing pages. Later pages
@@ -97,7 +87,7 @@ export function directoryPage(path: Directory) {
             areas={areas}
             filters={filters}
           />
-          <h2 className="mt-8">{t(directories[path].count, { count: results.total })}</h2>
+          <h2 className="mt-8">{t(directoryLook[path].count, { count: results.total })}</h2>
           <ListingGrid
             path={path}
             listings={results.items}

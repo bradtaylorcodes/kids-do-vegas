@@ -1,20 +1,14 @@
 import { getLocale, getTranslations } from 'next-intl/server'
 
 import type { AreaSummary, CategorySummary } from '@/data/browse'
+import { isDirectory } from '@/data/directories'
+import { defaultMatch, type Filters } from '@/data/listingSearch'
 import { Link } from '@/i18n/navigation'
 
 import { AgePicker } from './AgePicker'
-import {
-  browseLink,
-  defaultMatch,
-  directories,
-  isAreaPath,
-  isCategoryPath,
-  isDirectory,
-  type BrowsePath,
-  type Filters,
-} from './browseFilters'
+import { browseLink, isAreaPath, isCategoryPath, type BrowsePath } from './browseLinks'
 import { browseUrl } from './browseUrl'
+import { directoryLook } from './directoryLook'
 
 /** Parents in order, each followed by its children. */
 function nested(categories: CategorySummary[]) {
@@ -27,16 +21,10 @@ function nested(categories: CategorySummary[]) {
     ])
 }
 
-export async function SearchBox({
-  value = '',
-  path = '/search',
-}: {
-  value?: string
-  path?: BrowsePath
-}) {
+export async function SearchBox({ value = '', path }: { value?: string; path: BrowsePath }) {
   const t = await getTranslations('Browse')
   const placeholder = isDirectory(path)
-    ? directories[path].search
+    ? directoryLook[path].search
     : path === '/events'
       ? 'searchEvents'
       : 'searchAll'
@@ -59,7 +47,7 @@ export async function SearchBox({
         name="q"
         className="min-h-11 min-w-0 flex-1 text-base"
         placeholder={t(placeholder)}
-        aria-label={t(path === '/search' ? 'searchLabel' : placeholder)}
+        aria-label={t(placeholder)}
         defaultValue={value}
       />
       <button className="chip bg-ink text-paper">{t('search')}</button>

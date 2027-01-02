@@ -1,4 +1,4 @@
-import { directoryPaths, inDirectory, type Directory } from '@/components/browseFilters'
+import { directoryPaths, inDirectory, type Directory } from '@/data/directories'
 import type { ListingDetail } from '@/data/details'
 import { absoluteUrl, type Href } from '@/i18n/metadata'
 import type { Locale } from '@/i18n/routing'

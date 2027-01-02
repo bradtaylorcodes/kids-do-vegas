@@ -171,19 +171,14 @@
     "pages": "Páginas de resultados",
     "count": "{count, plural, one {# recurso} other {# recursos}}",
     "searchAll": "Parques, cuentos…",
-    "searchLabel": "Buscar lugares, eventos y recursos familiares",
     "searchThingsToDo": "Buscar actividades",
     "searchEvents": "Buscar eventos",
-    "thingsToDo": "Lugares para visitar",
     "things": "Qué hacer",
     "allEvents": "Todos los próximos eventos",
     "all": "Todas las fechas",
-    "results": "Resultados de búsqueda",
     "thingsToDoCount": "{count, plural, one {# plan} other {# planes}}",
     "relatedEvents": "Próximos eventos aquí",
     "relatedResources": "Más en este lugar",
-    "noResults": "Sin resultados. Busca un parque, un evento o un barrio.",
-    "allMatches": "Ver los {count} resultados",
     "ageCount": "{count} grupos",
     "clearAges": "Borrar edades",
     "done": "Listo",
@@ -199,9 +194,5 @@
     "title": "Qué hacer",
     "description": "Explora parques, bibliotecas, museos y otros lugares para ir con niños en Las Vegas.",
     "titlePage": "Qué hacer – Página {page}"
-  },
-  "SearchPage": {
-    "title": "Buscar",
-    "description": "Descubre lugares, eventos y recursos para familias en Las Vegas."
   }
 }
