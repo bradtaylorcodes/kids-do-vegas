@@ -2,7 +2,7 @@ import type { Payload, TypedLocale, Where } from 'payload'
 
 import type { TranslationStatus } from '../fields/translationStatus'
 import type { Listing } from '../payload-types'
-import { englishText } from './translateListing'
+import { translatableText } from './translateListing'
 
 export type QueuedRetranslation = {
   id: number
@@ -102,7 +102,7 @@ export const planRetranslation = async (
       skip.push({ id: published.id, title, reason: 'Translation job already queued' })
       continue
     }
-    if (Object.keys(englishText('listings', published)).length === 0) {
+    if (Object.keys(translatableText('listings', published)).length === 0) {
       skip.push({ id: published.id, title, reason: 'No English text to translate' })
       continue
     }

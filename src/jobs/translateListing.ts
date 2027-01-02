@@ -32,8 +32,8 @@ const fieldText = (listing: Listing | undefined, name: string): string => {
   return typeof value === 'string' ? value : ''
 }
 
-/** The fields of a Listing that have text in the loaded locale, by name. */
-export const englishText = (collection: ListingCollection, listing: Listing): ListingText =>
+/** The translatable fields of a Listing that have text in the loaded locale, by name. */
+export const translatableText = (collection: ListingCollection, listing: Listing): ListingText =>
   Object.fromEntries(
     translatableFields[collection]
       .map((name) => [name, fieldText(listing, name)] as const)
@@ -159,13 +159,13 @@ export const translateListing: TaskConfig<{
     const listing = await translatableListing(req, collection, id)
     if (!translator || !listing) return skipped
 
-    const english = englishText(collection, listing)
+    const english = translatableText(collection, listing)
     const { spanish, cached } = await spanishFor(req, translator, english)
 
     // The Editor may have edited the Spanish, unpublished, saved a draft or changed the
     // English while it was translating. A change to the English has queued its own job.
     const current = await translatableListing(req, collection, id)
-    if (!current || !sameText(englishText(collection, current), english)) return skipped
+    if (!current || !sameText(translatableText(collection, current), english)) return skipped
 
     // A field with no English text has no Spanish either.
     const data = Object.fromEntries(

@@ -13,7 +13,7 @@ import { parseArgs } from 'node:util'
 import { getPayload, type TypedLocale } from 'payload'
 
 import { planRetranslation } from '../jobs/retranslateListings'
-import { englishText } from '../jobs/translateListing'
+import { translatableText } from '../jobs/translateListing'
 import { refuseImportDatabase } from '../seed/localDatabase'
 import { translatorFor } from '../translation/translator'
 
@@ -73,8 +73,8 @@ const run = async () => {
           draft: false,
         }),
       ])
-      const english = englishText('listings', enDoc)
-      const before = englishText('listings', esDoc)
+      const english = translatableText('listings', enDoc)
+      const before = translatableText('listings', esDoc)
       const after = await translator.translate(english)
 
       console.log(`### ${item.title} (${item.id})\n`)
