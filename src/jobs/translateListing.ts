@@ -43,9 +43,16 @@ const englishText = (collection: ListingCollection, listing: Listing): ListingTe
 const sameText = (a: ListingText, b: ListingText): boolean =>
   JSON.stringify(a) === JSON.stringify(b)
 
-/** Hash of the English fields plus the model: identical English text gets the same key. */
-export const translationCacheKey = (english: ListingText, model: string): string =>
-  createHash('sha256').update(JSON.stringify({ model, english })).digest('hex')
+/**
+ * Hash of the English fields, model and instructions: identical English text gets the same key
+ * only while the model and translator instructions (including site terms) are unchanged.
+ */
+export const translationCacheKey = (
+  english: ListingText,
+  model: string,
+  instructions = '',
+): string =>
+  createHash('sha256').update(JSON.stringify({ model, instructions, english })).digest('hex')
 
 /** Throws unless the Spanish has text for every English field. */
 const checkedSpanish = (english: ListingText, spanish: unknown): ListingText => {
@@ -63,7 +70,7 @@ const spanishFor = async (
   translator: Translator,
   english: ListingText,
 ): Promise<{ spanish: ListingText; cached: boolean }> => {
-  const key = translationCacheKey(english, translator.model)
+  const key = translationCacheKey(english, translator.model, translator.instructions)
   const { docs } = await req.payload.find({
     collection: 'translation-cache',
     where: { key: { equals: key } },

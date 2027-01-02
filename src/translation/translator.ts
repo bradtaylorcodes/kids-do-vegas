@@ -8,6 +8,11 @@ export type ListingText = Record<string, string>
 export type Translator = {
   /** Which model translates. Part of the translation cache key. */
   model: string
+  /**
+   * The translator's instructions and site terms. Part of the translation cache key, so changing
+   * either one invalidates cached translations for unchanged English.
+   */
+  instructions?: string
   translate: (english: ListingText) => Promise<ListingText>
 }
 
