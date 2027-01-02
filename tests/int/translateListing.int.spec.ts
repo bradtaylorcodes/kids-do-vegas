@@ -1,5 +1,5 @@
 import type { Payload } from 'payload'
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { automaticTranslationContext } from '../../src/fields/translationStatus'
 import type { Listing } from '../../src/payload-types'
@@ -7,6 +7,7 @@ import {
   clearFakeTranslations,
   failFakeTranslations,
   fakeTranslations,
+  fakeTranslator,
   whileFakeTranslating,
 } from '../../src/translation/fakeTranslator'
 import { translationCacheKey } from '../../src/jobs/translateListing'
@@ -347,6 +348,41 @@ describe('automatic translation', () => {
     await runQueuedJobs()
 
     expect((await translateJobs()).totalDocs).toBe(1)
+  })
+
+  it('never overwrites English when several translation jobs run concurrently', async () => {
+    const resources = await Promise.all(
+      Array.from({ length: 10 }, (_, i) =>
+        publishResource({
+          title: `Park ${i + 1}`,
+          slug: `concurrent-park-${i + 1}`,
+          description: `English description ${i + 1}.`,
+        }),
+      ),
+    )
+
+    let call = 0
+    const spy = vi.spyOn(fakeTranslator, 'translate').mockImplementation(async (english) => {
+      await new Promise((resolve) => setTimeout(resolve, (call++ % 5) * 20))
+      return Object.fromEntries(Object.entries(english).map(([k, v]) => [k, `[es] ${v}`]))
+    })
+    try {
+      await runQueuedJobs()
+    } finally {
+      spy.mockRestore()
+    }
+
+    for (let i = 0; i < resources.length; i++) {
+      const en = await payload.findByID({
+        collection: 'listings',
+        id: resources[i].id,
+        locale: 'en',
+        fallbackLocale: false,
+      })
+      const es = await inSpanish(resources[i].id)
+      expect(en.description).toBe(`English description ${i + 1}.`)
+      expect(es.description).toBe(`[es] English description ${i + 1}.`)
+    }
   })
 })
 

@@ -1,13 +1,7 @@
 import { createHash } from 'node:crypto'
 
 import { after } from 'next/server'
-import type {
-  CollectionAfterChangeHook,
-  Payload,
-  PayloadRequest,
-  TaskConfig,
-  TypedLocale,
-} from 'payload'
+import type { CollectionAfterChangeHook, Payload, TaskConfig, TypedLocale } from 'payload'
 
 import {
   automaticTranslationContext,
@@ -63,26 +57,25 @@ const checkedSpanish = (english: ListingText, spanish: unknown): ListingText => 
 
 /** From the translation cache, or else from the Translator, stored in the cache. */
 const spanishFor = async (
-  req: PayloadRequest,
+  payload: Payload,
   translator: Translator,
   english: ListingText,
 ): Promise<{ spanish: ListingText; cached: boolean }> => {
   const key = translationCacheKey(english, translator.model, translator.instructions)
-  const { docs } = await req.payload.find({
+  const { docs } = await payload.find({
     collection: 'translation-cache',
     where: { key: { equals: key } },
     limit: 1,
-    req,
   })
   if (docs[0]) return { spanish: checkedSpanish(english, docs[0].spanish), cached: true }
 
   const spanish = checkedSpanish(english, await translator.translate(english))
   // In its own transaction: another job with the same English may have cached it meanwhile,
   // and the unique key then refuses this one. That job's translation is as good as this one.
-  await req.payload
+  await payload
     .create({ collection: 'translation-cache', data: { key, model: translator.model, spanish } })
     .catch(async (error: unknown) => {
-      const { totalDocs } = await req.payload.count({
+      const { totalDocs } = await payload.count({
         collection: 'translation-cache',
         where: { key: { equals: key } },
       })
@@ -97,12 +90,12 @@ const spanishFor = async (
  * publishing it later queues its own translation.
  */
 const translatableListing = async (
-  req: PayloadRequest,
+  payload: Payload,
   collection: ListingCollection,
   id: number,
 ): Promise<Listing | undefined> => {
   const read = (draft: boolean) =>
-    req.payload
+    payload
       .findByID({
         collection,
         id,
@@ -110,7 +103,6 @@ const translatableListing = async (
         fallbackLocale: false,
         depth: 0,
         draft,
-        req,
       })
       .catch(() => undefined) as Promise<Listing | undefined>
   const [published, latest] = await Promise.all([read(false), read(true)])
@@ -152,32 +144,35 @@ export const translateListing: TaskConfig<{
     },
   ],
   handler: async ({ input, req }) => {
+    // Do not pass the job runner's `req` into Local API calls: Payload's `runJobs` shares one
+    // `req` across concurrent jobs (only isolating `transactionID`), so concurrent `locale: 'en'`
+    // reads and `locale: 'es'` writes would clobber `req.locale` and overwrite English with Spanish.
+    const { payload } = req
     const translator = translatorFor()
     const { collection, id } = input
     const skipped = { output: { result: 'skipped' as const } }
 
-    const listing = await translatableListing(req, collection, id)
+    const listing = await translatableListing(payload, collection, id)
     if (!translator || !listing) return skipped
 
     const english = translatableText(collection, listing)
-    const { spanish, cached } = await spanishFor(req, translator, english)
+    const { spanish, cached } = await spanishFor(payload, translator, english)
 
     // The Editor may have edited the Spanish, unpublished, saved a draft or changed the
     // English while it was translating. A change to the English has queued its own job.
-    const current = await translatableListing(req, collection, id)
+    const current = await translatableListing(payload, collection, id)
     if (!current || !sameText(translatableText(collection, current), english)) return skipped
 
     // A field with no English text has no Spanish either.
     const data = Object.fromEntries(
       translatableFields[collection].map((name) => [name, spanish[name] ?? null]),
     )
-    await req.payload.update({
+    await payload.update({
       collection,
       id,
       data,
       locale: 'es' as TypedLocale,
       context: automaticTranslationContext,
-      req,
     })
     return { output: { result: cached ? 'from-cache' : 'translated' } }
   },
