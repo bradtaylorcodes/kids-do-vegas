@@ -37,6 +37,7 @@ export const whileFakeTranslating = (action: (english: ListingText) => Promise<v
  */
 export const fakeTranslator: Translator = {
   model: 'fake',
+  instructions: 'fake',
   translate: async (english) => {
     const current = state()
     current.requests.push(english)

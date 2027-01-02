@@ -10,6 +10,8 @@ import {
   whileFakeTranslating,
 } from '../../src/translation/fakeTranslator'
 import { translationCacheKey } from '../../src/jobs/translateListing'
+import { referenceAmenities, referenceCategories } from '../../src/seed/reference'
+import { translationInstructions } from '../../src/translation/anthropicTranslator'
 import { translatorFor } from '../../src/translation/translator'
 import { clearCollection, getTestPayload } from '../helpers/payload'
 
@@ -274,7 +276,7 @@ describe('automatic translation', () => {
       await payload.create({
         collection: 'translation-cache',
         data: {
-          key: translationCacheKey(english, 'fake'),
+          key: translationCacheKey(english, 'fake', 'fake'),
           model: 'fake',
           spanish: { ...english, title: '[es] Parque Cornerstone' },
         },
@@ -356,6 +358,38 @@ describe('the translation cache', () => {
     await expect(
       payload.find({ collection: 'translation-cache', overrideAccess: false }),
     ).rejects.toThrow()
+  })
+
+  it('ignores a cached translation written under older instructions', async () => {
+    const resource = await publishResource()
+    const english = {
+      title: 'Cornerstone Park',
+      description: 'A big park with a lake.',
+      priceNote: 'Free entry',
+      schedule: 'Every day, 6am–11pm',
+    }
+    await payload.create({
+      collection: 'translation-cache',
+      data: {
+        key: translationCacheKey(english, 'fake', 'older instructions'),
+        model: 'fake',
+        spanish: { ...english, title: 'Old cached Spanish' },
+      },
+    })
+
+    await runQueuedJobs()
+
+    expect(fakeTranslations()).toHaveLength(1)
+    expect((await inSpanish(resource.id)).title).toBe('[es] Cornerstone Park')
+  })
+})
+
+describe('translator instructions', () => {
+  it('include every reference Amenity and Category in English and Spanish', () => {
+    for (const { name } of [...referenceAmenities, ...referenceCategories]) {
+      expect(translationInstructions).toContain(name.en)
+      expect(translationInstructions).toContain(name.es)
+    }
   })
 })
 

@@ -18,11 +18,11 @@ import type { Listing } from '../payload-types'
 import { translatorFor, type ListingText, type Translator } from '../translation/translator'
 
 /** The English text fields of each kind of Listing that automatic translation translates. */
-const translatableFields = {
+export const translatableFields = {
   listings: ['title', 'description', 'priceNote', 'schedule', 'hours'],
 } as const satisfies Record<string, readonly string[]>
 
-type ListingCollection = keyof typeof translatableFields
+export type ListingCollection = keyof typeof translatableFields
 
 const listingCollections = Object.keys(translatableFields) as ListingCollection[]
 
@@ -32,8 +32,8 @@ const fieldText = (listing: Listing | undefined, name: string): string => {
   return typeof value === 'string' ? value : ''
 }
 
-/** The fields of a Listing that have English text, by name. */
-const englishText = (collection: ListingCollection, listing: Listing): ListingText =>
+/** The fields of a Listing that have text in the loaded locale, by name. */
+export const englishText = (collection: ListingCollection, listing: Listing): ListingText =>
   Object.fromEntries(
     translatableFields[collection]
       .map((name) => [name, fieldText(listing, name)] as const)
@@ -43,9 +43,13 @@ const englishText = (collection: ListingCollection, listing: Listing): ListingTe
 const sameText = (a: ListingText, b: ListingText): boolean =>
   JSON.stringify(a) === JSON.stringify(b)
 
-/** Hash of the English fields plus the model: identical English text gets the same key. */
-export const translationCacheKey = (english: ListingText, model: string): string =>
-  createHash('sha256').update(JSON.stringify({ model, english })).digest('hex')
+/** Hash of the English fields, model and instructions: changing any of them misses the cache. */
+export const translationCacheKey = (
+  english: ListingText,
+  model: string,
+  instructions: string,
+): string =>
+  createHash('sha256').update(JSON.stringify({ model, instructions, english })).digest('hex')
 
 /** Throws unless the Spanish has text for every English field. */
 const checkedSpanish = (english: ListingText, spanish: unknown): ListingText => {
@@ -63,7 +67,7 @@ const spanishFor = async (
   translator: Translator,
   english: ListingText,
 ): Promise<{ spanish: ListingText; cached: boolean }> => {
-  const key = translationCacheKey(english, translator.model)
+  const key = translationCacheKey(english, translator.model, translator.instructions)
   const { docs } = await req.payload.find({
     collection: 'translation-cache',
     where: { key: { equals: key } },
