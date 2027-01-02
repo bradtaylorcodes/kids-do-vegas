@@ -2,7 +2,10 @@ import type { Payload } from 'payload'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 import { automaticTranslationContext } from '../../src/fields/translationStatus'
+import { planRetranslation, queueRetranslation } from '../../src/jobs/requeueTranslations'
 import type { Listing } from '../../src/payload-types'
+import { referenceAmenities, referenceCategories } from '../../src/seed/reference'
+import { translationInstructions } from '../../src/translation/anthropicTranslator'
 import {
   clearFakeTranslations,
   failFakeTranslations,
@@ -403,5 +406,82 @@ describe('choosing the Translator', () => {
     await expect(translator?.translate({ title: 'Cornerstone Park' })).rejects.toThrow(
       'ANTHROPIC_API_KEY',
     )
+  })
+
+  it('includes every reference Amenity and Category in the Anthropic instructions', () => {
+    const translator = translatorFor({ NODE_ENV: 'production', ANTHROPIC_API_KEY: 'sk-test' })
+    expect(translator?.instructions).toBe(translationInstructions)
+    for (const term of [...referenceAmenities, ...referenceCategories]) {
+      expect(translationInstructions).toContain(`${term.name.en} → ${term.name.es}`)
+    }
+  })
+
+  it('changes the cache key when the instructions change', () => {
+    const english = { title: 'Hartke Park', description: 'A skate park and a splash pad.' }
+    expect(translationCacheKey(english, 'claude-haiku-5-5', 'old instructions')).not.toBe(
+      translationCacheKey(english, 'claude-haiku-5-5', 'new instructions'),
+    )
+  })
+})
+
+describe('re-queuing Automatic Listings after an instructions change', () => {
+  it('queues published Automatic Listings and skips Edited, drafts, newer drafts and already-queued ones', async () => {
+    const automatic = await publishResource({ title: 'Hartke Park', slug: 'hartke-park' })
+    const edited = await publishResource({ title: 'Craig Ranch', slug: 'craig-ranch' })
+    const withNewerDraft = await publishResource({ title: 'Sunset Park', slug: 'sunset-park' })
+    const draftOnly = await publishResource({
+      title: 'Draft Park',
+      slug: 'draft-park',
+      _status: 'draft',
+    })
+    await runQueuedJobs()
+
+    await updateResource(edited.id, { title: 'Craig Ranch (editado)' }, 'es')
+    await updateResource(withNewerDraft.id, { title: 'Sunset Park Draft' }, 'en', { draft: true })
+    clearFakeTranslations()
+
+    const firstPlan = await planRetranslation(payload)
+    expect(firstPlan.queue).toEqual([{ id: automatic.id, title: 'Hartke Park' }])
+    expect(firstPlan.skip).toEqual([
+      { id: withNewerDraft.id, title: 'Sunset Park', reason: 'Has a newer draft' },
+    ])
+
+    expect(await queueRetranslation(payload, firstPlan)).toBe(1)
+
+    // Running again while the job is still pending skips the already-queued Listing.
+    const secondPlan = await planRetranslation(payload)
+    expect(secondPlan.queue).toEqual([])
+    expect(secondPlan.skip).toContainEqual({
+      id: automatic.id,
+      title: 'Hartke Park',
+      reason: 'Already queued',
+    })
+
+    // Passing explicit IDs reports why non-eligible Listings were skipped.
+    const explicitPlan = await planRetranslation(payload, {
+      ids: [edited.id, draftOnly.id, 999_999],
+    })
+    expect(explicitPlan.queue).toEqual([])
+    expect(explicitPlan.skip).toEqual([
+      { id: edited.id, title: 'Craig Ranch', reason: 'Edited by hand (never overwritten)' },
+      { id: draftOnly.id, title: 'Draft Park', reason: 'Not published' },
+      { id: 999_999, reason: 'Not found' },
+    ])
+
+    // Clearing the cache simulates a new instructions hash; running queued jobs re-translates
+    // the Automatic Listing while leaving the Edited one untouched.
+    await clearCollection(payload, 'translation-cache')
+    await runQueuedJobs()
+
+    expect(fakeTranslations()).toHaveLength(1)
+    expect(fakeTranslations()[0]?.title).toBe('Hartke Park')
+    expect(await inSpanish(automatic.id)).toMatchObject({
+      title: '[es] Hartke Park',
+      translationStatus: 'automatic',
+    })
+    expect(await inSpanish(edited.id)).toMatchObject({
+      title: 'Craig Ranch (editado)',
+      translationStatus: 'edited',
+    })
   })
 })

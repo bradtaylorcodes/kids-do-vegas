@@ -55,3 +55,20 @@ Do step 1 first: a deploy between the two steps would recreate the record.
 To only stop offering an Amenity for a Category, remove it from the Category in the admin. The seed doesn't put it back.
 
 This is manual for now and should be automated later, for example by having the seed skip records the Editor has deleted.
+
+## Re-translating Automatic Listings
+
+After changing the translator's instructions or site terms, already-published Automatic Listings keep their old Spanish until re-queued. Edited Listings are never overwritten.
+
+Deploy the change first, then run `pnpm translate:requeue` against the target database (it previews without `--write`, and refuses a remote database unless `--host` names it):
+
+1. **Preview:**
+
+   ```sh
+   DATABASE_URL='<connection string>' pnpm translate:requeue --host=<database host>
+   ```
+
+   Pass specific Listing IDs at the end to limit the run to those Listings.
+
+2. **Queue:** Run the same command with `--write`. It queues a `translateListing` job for each published Automatic Listing without a newer draft, skipping any already queued.
+3. **Run:** The hourly job runner processes 10 jobs per run, or trigger `GET /api/payload-jobs/run` with `CRON_SECRET` (above) until **Job Runs** shows them all complete.
