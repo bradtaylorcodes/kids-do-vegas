@@ -10,7 +10,7 @@ pnpm batch:review docs/batches/parks-trial                    # the Editor's rev
 pnpm batch:import docs/batches/parks-trial                    # shows what an import would create; --write creates it
 ```
 
-`batch:save` refuses a site that `batch.json` doesn't let the agent use. For a page the Editor saved in a browser, add the file's path after the URL. `batch:judge` runs the `claude` command on your computer, on your account.
+`batch:save` refuses a site that `batch.json` doesn't let the agent use. Some sites refuse plain requests, often with HTTP 403. If their terms and robots.txt allow it, the agent can open the page in a real browser instead. Stop if the site asks for a login or a CAPTCHA. For a page saved from a browser, by the agent or the Editor, add the file's path after the URL. `batch:judge` runs the `claude` command on your computer, on your account.
 
 `batch:check` prints what's wrong with every researched Listing. A Listing with no problems is `ready`. Any problem makes it `needs-you`.
 

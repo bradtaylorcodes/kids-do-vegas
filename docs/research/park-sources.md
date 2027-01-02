@@ -7,7 +7,7 @@ Research for the first step of [#96](https://github.com/bradtaylorcodes/kids-do-
 - **Candidate list: use the county's Parks layer**, for names and addresses only. No published restriction was found, but no explicit reuse licence either. It was last edited in October 2022 and has no Amenities, so it can't show that a park is still open.
 - **Facts: use official park pages.** The City of Las Vegas, Clark County and Boulder City sites permit it in robots.txt.
 - **Henderson's open data covers its parks.** It has addresses, phone numbers and Amenities. Its website can't be read automatically.
-- **North Las Vegas needs saved pages.** Its site and Henderson's both answer automated requests, including for robots.txt, with HTTP 403. We don't work around the block. No open data for North Las Vegas parks was found. The Editor checks the city's terms in a browser first, then saves each page.
+- **North Las Vegas needs a real browser.** Its site and Henderson's both answer plain automated requests, including for robots.txt, with HTTP 403. On 2027-01-01 the Editor dropped the rule against getting past that, so the agent opens North Las Vegas pages in a real browser. No open data for its parks was found.
 
 ## Candidate data
 
@@ -38,7 +38,7 @@ The City of Las Vegas also publishes [Park Features](https://services1.arcgis.co
 | [bcnv.org](https://www.bcnv.org/robots.txt) | Allows general pages to AI crawlers, but not search, calendar, FAQ or map pages. Asks for 10 seconds between requests | None published. No terms link in the footer or site map | Use, facts only, 10 seconds apart |
 | cityofhenderson.com | HTTP 403 | HTTP 403 | No automated requests. Use the city's open data instead |
 | [Henderson open data](https://gis-hendersonnv.opendata.arcgis.com/), served from maps.cityofhenderson.com | None on the data service (404). The portal asks for 60 seconds between requests | The Parks licence disclaims accuracy and doesn't restrict reuse | Use |
-| cityofnorthlasvegas.com | HTTP 403 | HTTP 403 | No automated requests. Use pages the Editor saves, once the Editor has checked the terms |
+| cityofnorthlasvegas.com | Allows public pages (read in a browser on 2027-01-01) | The Editor found none against using the content | Use, facts only, opened in a real browser |
 
 ## Official park directories
 
@@ -56,10 +56,12 @@ Read on 2026-12-27.
 - **County splash pad seasons aren't published.** The Parks Locator doesn't mention seasons. A [March 2026 news release](https://www.clarkcountynv.gov/news/031926-splash-pads-open) says they opened early, on March 20, but gives no usual dates. Its list of splash pads leaves out Battle Born and James Regional, whose Parks Locator pages say they have one.
 - **City water play has one season:** open by May 1, closed Sept. 30, 10 a.m. to 8 p.m. The [parks page](https://www.lasvegasnevada.gov/Residents/Parks-Facilities) lists which parks have it.
 - **Cragin Park's page is out of date.** It still says the park closed on Aug. 7, 2024. The city's [2025 annual report](https://files.lasvegasnevada.gov/parks-recreation/2025/PRCA-2025-Annual_Report-compressed.pdf) says the renovation is complete, and the Editor confirmed it's open.
+- **Hartke Park's address:** the 2022 layer says 1900 E. Tonopah Ave. The city's park page and splash pad list, read on 2027-01-01, both say 1700 N. Bruce St.
+- **North Las Vegas has one set of hours for all its parks,** 6 a.m. to 11 p.m. daily, and one splash pad season, May 1 to September 30.
 - **Parks Locator features are icons.** Their names are only in the image titles, which `pnpm batch:save` keeps.
 
 ## Not yet checked
 
-- North Las Vegas's terms, which the Editor needs to read in a browser.
+- Henderson's website terms and robots.txt, which need reading in a browser before its pages are used.
 - Whether the other parks in the 2022 layer for Henderson, North Las Vegas and Boulder City are still open. The six trial parks in Henderson and Boulder City were found in current city sources.
 
