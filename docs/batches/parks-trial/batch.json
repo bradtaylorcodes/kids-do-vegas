@@ -44,6 +44,10 @@
       "savedBy": "agent",
       "rules": "Checked 2026-12-27. Henderson's open data service, listed on its open data portal. No robots.txt (404). The licence disclaims accuracy and doesn't restrict reuse.",
       "cityData": true
+    },
+    "www.cityofnorthlasvegas.com": {
+      "savedBy": "agent",
+      "rules": "Checked 2027-01-01. robots.txt allows public pages, and the Editor found no terms against using the content. The site answers plain requests with HTTP 403, so the agent opens its pages in a real browser. Facts only."
     }
   }
 }

@@ -792,6 +792,90 @@
     "reason": "The report supports the renovation, play structures, soccer fields, baseball field with amphitheater seating, picnic areas and perimeter path."
   },
   {
+    "candidate": "Craig Ranch Regional Park",
+    "claim": "{\"field\":\"title\",\"value\":\"Craig Ranch Regional Park\",\"source\":\"city\",\"quote\":\"Craig Ranch Regional Park\"}",
+    "supported": true,
+    "reason": "The city page names the park Craig Ranch Regional Park."
+  },
+  {
+    "candidate": "Craig Ranch Regional Park",
+    "claim": "{\"field\":\"address\",\"value\":\"628 W Craig Rd, North Las Vegas, NV 89032\",\"source\":\"splash\",\"quote\":\"628 W. Craig Road North Las Vegas, NV 89032\"}",
+    "supported": true,
+    "reason": "The splash pad page gives 628 W. Craig Road, North Las Vegas, NV 89032 for this park, matching the city page's street address."
+  },
+  {
+    "candidate": "Craig Ranch Regional Park",
+    "claim": "{\"field\":\"phone\",\"value\":\"(702) 633-2418\",\"source\":\"city\",\"quote\":\"(702) 633-2418\"}",
+    "supported": true,
+    "reason": "(702) 633-2418 is listed in the park's own Hours & Contact block."
+  },
+  {
+    "candidate": "Craig Ranch Regional Park",
+    "claim": "{\"field\":\"hours\",\"value\":\"6 a.m. – 11 p.m. daily\",\"source\":\"city\",\"quote\":\"Daily, 6 a.m. - 11 p.m.\"}",
+    "supported": true,
+    "reason": "The city page states park hours as daily, 6 a.m. to 11 p.m."
+  },
+  {
+    "candidate": "Craig Ranch Regional Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Playground\",\"source\":\"city\",\"quote\":\"The park has two large playgrounds\"}",
+    "supported": true,
+    "reason": "The page says the park has two large playgrounds."
+  },
+  {
+    "candidate": "Craig Ranch Regional Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Splash pad\",\"season\":{\"startMonth\":5,\"startDay\":1,\"endMonth\":9,\"endDay\":30},\"source\":\"splash\",\"quote\":\"City of North Las Vegas splash pads are open seasonally from May 1 through September 30\"}",
+    "supported": true,
+    "reason": "The splash pad page lists Craig Ranch Regional Park's splash pad and gives a May 1 to September 30 season for city splash pads."
+  },
+  {
+    "candidate": "Craig Ranch Regional Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Picnic area\",\"source\":\"city\",\"quote\":\"eight reservable ramadas\"}",
+    "supported": true,
+    "reason": "The park has eight reservable ramadas and group shelters, which serve as picnic shelters, though the page does not use the word picnic."
+  },
+  {
+    "candidate": "Craig Ranch Regional Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Sports courts\",\"source\":\"city\",\"quote\":\"tennis, volleyball and basketball courts\"}",
+    "supported": true,
+    "reason": "The page lists tennis, volleyball and basketball courts, with basketball courts open to the public."
+  },
+  {
+    "candidate": "Craig Ranch Regional Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Sports fields\",\"source\":\"city\",\"quote\":\"six multiuse fields; three grass fields and three artificial turf fields\"}",
+    "supported": true,
+    "reason": "The page lists two baseball fields and six multiuse fields."
+  },
+  {
+    "candidate": "Craig Ranch Regional Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Skate park\",\"source\":\"city\",\"quote\":\"65,000 square-foot skate park\"}",
+    "supported": true,
+    "reason": "The page describes a 65,000 square-foot skate park with posted hours."
+  },
+  {
+    "candidate": "Craig Ranch Regional Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Dog park\",\"source\":\"city\",\"quote\":\"three dog parks\"}",
+    "supported": true,
+    "reason": "The page lists three dog parks with posted hours."
+  },
+  {
+    "candidate": "Craig Ranch Regional Park",
+    "claim": "{\"field\":\"costTier\",\"value\":\"free\",\"rule\":\"no fee stated\"}",
+    "supported": true,
+    "reason": "Neither page mentions a fee to enter or park; only rentals and reservations are mentioned, and splash pads are free."
+  },
+  {
+    "candidate": "Craig Ranch Regional Park",
+    "claim": "{\"field\":\"ageRange\",\"value\":{\"min\":0,\"max\":227},\"rule\":\"no ages stated\"}",
+    "supported": true,
+    "reason": "Neither page limits the whole park to certain ages."
+  },
+  {
+    "candidate": "Craig Ranch Regional Park",
+    "claim": "{\"field\":\"description\",\"value\":\"At about 170 acres, this park has room for a full day out. Kids can climb, slide and splash at two large playgrounds, and there's a big skate park, three dog parks, sports courts and ball fields. The splash pad runs in the warmer months.\"}",
+    "supported": true,
+    "reason": "The pages support the size, the two playgrounds with climbing, water play and slides, the skate park, three dog parks, courts, fields and the seasonal splash pad."
+  },
+  {
     "candidate": "Desert Breeze Park",
     "claim": "{\"field\":\"title\",\"value\":\"Desert Breeze Park\",\"source\":\"locator\",\"quote\":\"Desert Breeze Park\"}",
     "supported": true,
@@ -1212,6 +1296,84 @@
     "reason": "The page supports the colorful playground for younger children, all the listed sports, picnic tables, restrooms and walking path."
   },
   {
+    "candidate": "Hartke Park",
+    "claim": "{\"field\":\"title\",\"value\":\"Hartke Park\",\"source\":\"city\",\"quote\":\"Hartke Park\"}",
+    "supported": true,
+    "reason": "The city facility page names the park Hartke Park."
+  },
+  {
+    "candidate": "Hartke Park",
+    "claim": "{\"field\":\"address\",\"value\":\"1700 N Bruce St, North Las Vegas, NV 89030\",\"source\":\"splash\",\"quote\":\"1700 N. Bruce St. North Las Vegas, NV 89030\"}",
+    "supported": true,
+    "reason": "Both pages give 1700 N Bruce St, North Las Vegas, NV 89030 for Hartke Park."
+  },
+  {
+    "candidate": "Hartke Park",
+    "claim": "{\"field\":\"hours\",\"value\":\"6 a.m. – 11 p.m. daily\",\"source\":\"city\",\"quote\":\"Park hours are 6 a.m.-11 p.m. daily.\"}",
+    "supported": true,
+    "reason": "The city's park page for Hartke states park hours are 6 a.m. to 11 p.m. daily."
+  },
+  {
+    "candidate": "Hartke Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Playground\",\"source\":\"city\",\"quote\":\"Older Children Play Areas\"}",
+    "supported": true,
+    "reason": "Hartke Park's amenities include Older Children Play Areas."
+  },
+  {
+    "candidate": "Hartke Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Splash pad\",\"season\":{\"startMonth\":5,\"startDay\":1,\"endMonth\":9,\"endDay\":30},\"source\":\"splash\",\"quote\":\"City of North Las Vegas splash pads are open seasonally from May 1 through September 30\"}",
+    "supported": true,
+    "reason": "Hartke Park is listed among the splash pads, which are open May 1 through September 30."
+  },
+  {
+    "candidate": "Hartke Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Picnic area\",\"source\":\"city\",\"quote\":\"Picnic Tables\"}",
+    "supported": true,
+    "reason": "Picnic Tables and BBQ Grills are listed for Hartke Park."
+  },
+  {
+    "candidate": "Hartke Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Sports courts\",\"source\":\"city\",\"quote\":\"Basketball Courts\"}",
+    "supported": true,
+    "reason": "Basketball Courts are listed for Hartke Park."
+  },
+  {
+    "candidate": "Hartke Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Sports fields\",\"source\":\"city\",\"quote\":\"Soccer Fields\"}",
+    "supported": true,
+    "reason": "Soccer Fields are listed for Hartke Park."
+  },
+  {
+    "candidate": "Hartke Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Skate park\",\"source\":\"city\",\"quote\":\"Skateboard Park\"}",
+    "supported": true,
+    "reason": "Skateboard Park is listed for Hartke Park."
+  },
+  {
+    "candidate": "Hartke Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Restrooms\",\"source\":\"city\",\"quote\":\"Restrooms\"}",
+    "supported": true,
+    "reason": "Restrooms are listed for Hartke Park."
+  },
+  {
+    "candidate": "Hartke Park",
+    "claim": "{\"field\":\"costTier\",\"value\":\"free\",\"rule\":\"no fee stated\"}",
+    "supported": true,
+    "reason": "No page mentions a fee to enter or park, and the splash pads are stated to be free."
+  },
+  {
+    "candidate": "Hartke Park",
+    "claim": "{\"field\":\"ageRange\",\"value\":{\"min\":0,\"max\":227},\"rule\":\"no ages stated\"}",
+    "supported": true,
+    "reason": "No page limits the whole park to certain ages; the age rule applies only around children's play areas."
+  },
+  {
+    "candidate": "Hartke Park",
+    "claim": "{\"field\":\"description\",\"value\":\"This park has a play area for older children, a skate park, basketball courts and soccer fields. There are picnic tables, grills and shade for lunch, and a splash pad in the warmer months.\"}",
+    "supported": true,
+    "reason": "The city page lists Hartke Park's older children play areas, skateboard park, basketball courts, soccer fields, picnic tables, BBQ grills, shade structures and splash pad, and the splash page says it runs seasonally May 1 through September 30."
+  },
+  {
     "candidate": "Hemenway Valley Park",
     "claim": "{\"field\":\"title\",\"value\":\"Hemenway Valley Park\",\"source\":\"city\",\"quote\":\"Hemenway Valley Park\"}",
     "supported": true,
@@ -1480,6 +1642,84 @@
     "claim": "{\"field\":\"description\",\"value\":\"Kids get a playground and water play, and there are lighted ball fields, basketball courts and tennis courts. Covered picnic spots, open grass and restrooms help stretch out the visit.\"}",
     "supported": true,
     "reason": "The record confirms the playground, water play, lighted ball fields, basketball and tennis courts, covered picnic areas, open grass and restrooms."
+  },
+  {
+    "candidate": "Nature Discovery Park",
+    "claim": "{\"field\":\"title\",\"value\":\"Aliante Nature Discovery Park\",\"source\":\"city\",\"quote\":\"Aliante Nature Discovery Park\"}",
+    "supported": true,
+    "reason": "The city page names the park Aliante Nature Discovery Park."
+  },
+  {
+    "candidate": "Nature Discovery Park",
+    "claim": "{\"field\":\"address\",\"value\":\"2627 Nature Park Dr, North Las Vegas, NV 89084\",\"source\":\"city\",\"quote\":\"2627 Nature Park Dr North Las Vegas, NV 89084\"}",
+    "supported": true,
+    "reason": "The city and splash pad pages give this address for the park."
+  },
+  {
+    "candidate": "Nature Discovery Park",
+    "claim": "{\"field\":\"hours\",\"value\":\"6 a.m. – 11 p.m. daily\",\"source\":\"rules\",\"quote\":\"Park hours are 6 a.m.-11 p.m. daily.\"}",
+    "supported": true,
+    "reason": "The city's parks FAQ states park hours of 6 a.m. to 11 p.m. daily, and no page gives different hours for this park."
+  },
+  {
+    "candidate": "Nature Discovery Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Playground\",\"source\":\"city\",\"quote\":\"a multi-story playground unit\"}",
+    "supported": true,
+    "reason": "The park page describes a multi-story playground unit and children's play areas."
+  },
+  {
+    "candidate": "Nature Discovery Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Splash pad\",\"season\":{\"startMonth\":5,\"startDay\":1,\"endMonth\":9,\"endDay\":30},\"source\":\"splash\",\"quote\":\"City of North Las Vegas splash pads are open seasonally from May 1 through September 30\"}",
+    "supported": true,
+    "reason": "The splash pad page lists this park and states a May 1 to September 30 season."
+  },
+  {
+    "candidate": "Nature Discovery Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Walking trail\",\"source\":\"city\",\"quote\":\"walking paths\"}",
+    "supported": true,
+    "reason": "The park page mentions walking paths and jogging trails."
+  },
+  {
+    "candidate": "Nature Discovery Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Picnic area\",\"source\":\"city\",\"quote\":\"several picnic sites\"}",
+    "supported": true,
+    "reason": "The park page lists several picnic sites and picnic tables."
+  },
+  {
+    "candidate": "Nature Discovery Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Sports courts\",\"source\":\"city\",\"quote\":\"tennis, volleyball, and bocce courts\"}",
+    "supported": true,
+    "reason": "The park page lists tennis, volleyball and bocce courts."
+  },
+  {
+    "candidate": "Nature Discovery Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Sports fields\",\"source\":\"city\",\"quote\":\"soccer fields\"}",
+    "supported": true,
+    "reason": "The park page lists soccer fields."
+  },
+  {
+    "candidate": "Nature Discovery Park",
+    "claim": "{\"field\":\"amenity\",\"value\":\"Restrooms\",\"source\":\"city\",\"quote\":\"Restrooms\"}",
+    "supported": true,
+    "reason": "Restrooms are listed in this park's amenities."
+  },
+  {
+    "candidate": "Nature Discovery Park",
+    "claim": "{\"field\":\"costTier\",\"value\":\"free\",\"rule\":\"no fee stated\"}",
+    "supported": true,
+    "reason": "No page mentions a fee to enter or park, and the splash pads are stated to be free."
+  },
+  {
+    "candidate": "Nature Discovery Park",
+    "claim": "{\"field\":\"ageRange\",\"value\":{\"min\":0,\"max\":227},\"rule\":\"no ages stated\"}",
+    "supported": true,
+    "reason": "No page limits the whole park to certain ages; the age rules apply only to play areas and splash pad supervision."
+  },
+  {
+    "candidate": "Nature Discovery Park",
+    "claim": "{\"field\":\"description\",\"value\":\"Kids can explore a dinosaur-themed discovery area and climb a multi-story playground. Walking paths, a man-made lake with a waterfall, sports courts and picnic spots fill out the 20 acres, and there's a splash pad in the warmer months.\"}",
+    "supported": true,
+    "reason": "The park and splash pad pages support the dinosaur area, playground, paths, lake and waterfall, courts, picnic sites, 20 acres and seasonal splash pad."
   },
   {
     "candidate": "Stupak Park",

@@ -1,0 +1,98 @@
+{
+  "candidate": "Craig Ranch Regional Park",
+  "kind": "place",
+  "categories": ["parks-playgrounds"],
+  "area": "north-las-vegas",
+  "website": "https://www.cityofnorthlasvegas.com/things-to-do/parks-and-recreation/parks/craig-ranch-regional-park",
+  "description": "At about 170 acres, this park has room for a full day out. Kids can climb, slide and splash at two large playgrounds, and there's a big skate park, three dog parks, sports courts and ball fields. The splash pad runs in the warmer months.",
+  "sources": {
+    "city": {
+      "url": "https://www.cityofnorthlasvegas.com/things-to-do/parks-and-recreation/parks/craig-ranch-regional-park",
+      "page": "craig-ranch.txt",
+      "readOn": "2027-01-01",
+      "savedBy": "agent"
+    },
+    "splash": {
+      "url": "https://www.cityofnorthlasvegas.com/things-to-do/splash-pads",
+      "page": "north-las-vegas-splash-pads.txt",
+      "readOn": "2027-01-01",
+      "savedBy": "agent"
+    }
+  },
+  "facts": [
+    {
+      "field": "title",
+      "value": "Craig Ranch Regional Park",
+      "source": "city",
+      "quote": "Craig Ranch Regional Park"
+    },
+    {
+      "field": "address",
+      "value": "628 W Craig Rd, North Las Vegas, NV 89032",
+      "source": "splash",
+      "quote": "628 W. Craig Road North Las Vegas, NV 89032"
+    },
+    {
+      "field": "phone",
+      "value": "(702) 633-2418",
+      "source": "city",
+      "quote": "(702) 633-2418"
+    },
+    {
+      "field": "hours",
+      "value": "6 a.m. – 11 p.m. daily",
+      "source": "city",
+      "quote": "Daily, 6 a.m. - 11 p.m."
+    },
+    {
+      "field": "amenity",
+      "value": "Playground",
+      "source": "city",
+      "quote": "The park has two large playgrounds"
+    },
+    {
+      "field": "amenity",
+      "value": "Splash pad",
+      "season": {
+        "startMonth": 5,
+        "startDay": 1,
+        "endMonth": 9,
+        "endDay": 30
+      },
+      "source": "splash",
+      "quote": "City of North Las Vegas splash pads are open seasonally from May 1 through September 30"
+    },
+    {
+      "field": "amenity",
+      "value": "Picnic area",
+      "source": "city",
+      "quote": "eight reservable ramadas"
+    },
+    {
+      "field": "amenity",
+      "value": "Sports courts",
+      "source": "city",
+      "quote": "tennis, volleyball and basketball courts"
+    },
+    {
+      "field": "amenity",
+      "value": "Sports fields",
+      "source": "city",
+      "quote": "six multiuse fields; three grass fields and three artificial turf fields"
+    },
+    {
+      "field": "amenity",
+      "value": "Skate park",
+      "source": "city",
+      "quote": "65,000 square-foot skate park"
+    },
+    {
+      "field": "amenity",
+      "value": "Dog park",
+      "source": "city",
+      "quote": "three dog parks"
+    }
+  ],
+  "suggestions": {},
+  "conflicts": []
+}

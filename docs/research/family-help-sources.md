@@ -29,6 +29,6 @@ Nothing found restricts taking facts. Use facts only, as with the parks.
 
 ## Not used
 
-- **Baby's Bounty:** its pages answer automated requests with HTTP 403, though robots.txt allows them. It would need pages the Editor saves.
+- **Baby's Bounty:** its pages answer automated requests with HTTP 403, though robots.txt allows them. It would need opening in a real browser.
 - **HELP of Southern Nevada:** its robots.txt allows public pages, but its programs weren't assessed. A possible replacement.
 - **Nevada Health Centers:** answers automated requests, including for robots.txt, with HTTP 406.

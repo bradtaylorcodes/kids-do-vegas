@@ -1,0 +1,98 @@
+{
+  "candidate": "Nature Discovery Park",
+  "kind": "place",
+  "categories": ["parks-playgrounds"],
+  "area": "north-las-vegas",
+  "website": "https://www.cityofnorthlasvegas.com/Home/Components/FacilityDirectory/FacilityDirectory/73",
+  "description": "Kids can explore a dinosaur-themed discovery area and climb a multi-story playground. Walking paths, a man-made lake with a waterfall, sports courts and picnic spots fill out the 20 acres, and there's a splash pad in the warmer months.",
+  "sources": {
+    "city": {
+      "url": "https://www.cityofnorthlasvegas.com/Home/Components/FacilityDirectory/FacilityDirectory/73",
+      "page": "nature-discovery.txt",
+      "readOn": "2027-01-01",
+      "savedBy": "agent"
+    },
+    "splash": {
+      "url": "https://www.cityofnorthlasvegas.com/things-to-do/splash-pads",
+      "page": "north-las-vegas-splash-pads.txt",
+      "readOn": "2027-01-01",
+      "savedBy": "agent"
+    },
+    "rules": {
+      "url": "https://www.cityofnorthlasvegas.com/Home/Components/FacilityDirectory/FacilityDirectory/155/777?npage=2",
+      "page": "hartke.txt",
+      "readOn": "2027-01-01",
+      "savedBy": "agent"
+    }
+  },
+  "facts": [
+    {
+      "field": "title",
+      "value": "Aliante Nature Discovery Park",
+      "source": "city",
+      "quote": "Aliante Nature Discovery Park"
+    },
+    {
+      "field": "address",
+      "value": "2627 Nature Park Dr, North Las Vegas, NV 89084",
+      "source": "city",
+      "quote": "2627 Nature Park Dr North Las Vegas, NV 89084"
+    },
+    {
+      "field": "hours",
+      "value": "6 a.m. – 11 p.m. daily",
+      "source": "rules",
+      "quote": "Park hours are 6 a.m.-11 p.m. daily."
+    },
+    {
+      "field": "amenity",
+      "value": "Playground",
+      "source": "city",
+      "quote": "a multi-story playground unit"
+    },
+    {
+      "field": "amenity",
+      "value": "Splash pad",
+      "season": {
+        "startMonth": 5,
+        "startDay": 1,
+        "endMonth": 9,
+        "endDay": 30
+      },
+      "source": "splash",
+      "quote": "City of North Las Vegas splash pads are open seasonally from May 1 through September 30"
+    },
+    {
+      "field": "amenity",
+      "value": "Walking trail",
+      "source": "city",
+      "quote": "walking paths"
+    },
+    {
+      "field": "amenity",
+      "value": "Picnic area",
+      "source": "city",
+      "quote": "several picnic sites"
+    },
+    {
+      "field": "amenity",
+      "value": "Sports courts",
+      "source": "city",
+      "quote": "tennis, volleyball, and bocce courts"
+    },
+    {
+      "field": "amenity",
+      "value": "Sports fields",
+      "source": "city",
+      "quote": "soccer fields"
+    },
+    {
+      "field": "amenity",
+      "value": "Restrooms",
+      "source": "city",
+      "quote": "Restrooms"
+    }
+  ],
+  "suggestions": {},
+  "conflicts": []
+}

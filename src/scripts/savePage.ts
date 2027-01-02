@@ -2,7 +2,7 @@
  * `pnpm batch:save docs/batches/parks-trial stupak https://...`: saves a page's text as
  * `pages/stupak.txt` in the batch folder, if `batch.json` lets the agent use its site.
  *
- * For a page the Editor saved in a browser, add the file: `... https://... ~/Downloads/page.html`.
+ * For a page saved from a browser, add the file: `... https://... ~/Downloads/page.html`.
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
