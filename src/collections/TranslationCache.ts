@@ -2,8 +2,8 @@ import type { CollectionConfig } from 'payload'
 
 /**
  * Translations already made, so identical English text is never sent to the Translator twice.
- * Keyed by a hash of the English fields plus the model (`translationCacheKey`). Internal only:
- * no one reads it through the API or the admin, and no public page shows it, so it has no
+ * Keyed by a hash of the English fields, model and instructions (`translationCacheKey`). Internal
+ * only: no one reads it through the API or the admin, and no public page shows it, so it has no
  * revalidation hook. Only automatic translation, which overrides access, reads and writes it.
  */
 export const TranslationCache: CollectionConfig = {

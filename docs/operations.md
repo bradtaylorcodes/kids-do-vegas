@@ -43,6 +43,34 @@ It needs the schema and the Amenities, so deploy first. It uses the database `DA
 
 A deleted import is created again by the next run. To drop one for good, change its `decision` in `candidates.csv`. A preview's copy of the database is deleted with its pull request, so an import there never reaches production.
 
+## Re-translating Automatic Listings
+
+Published Automatic Listings are normally translated again only when their English text changes. After changing the translator's instructions (`src/translation/anthropicTranslator.ts`) or the reference Spanish terms (`src/seed/reference.ts`), use `pnpm translate:requeue` to queue fresh `translateListing` jobs without changing any English text. Because the cache key includes the instructions, the new jobs won't reuse older cached Spanish.
+
+Like `pnpm batch:import`, both translation commands use `DATABASE_URL` and refuse a remote database unless `--host` names it. They also need `PAYLOAD_SECRET` (the local one in `.env` is fine). Pass Listing IDs at the end to limit either command to specific Listings.
+
+1. **Test new instructions before deploying (optional, read-only).** Run the current instructions against the real model and print a before/after comparison without writing to the database or cache:
+
+   ```sh
+   ANTHROPIC_API_KEY='<api key>' DATABASE_URL='<connection string>' \
+     pnpm translate:preview --host=<database host>
+   ```
+
+2. **Deploy** the updated instructions first, so the live job runner uses them.
+3. **Preview what will be queued.** This only reads, and skips Edited Listings, drafts, published Listings with a newer draft, and Listings that already have a pending translation job:
+
+   ```sh
+   DATABASE_URL='<connection string>' pnpm translate:requeue --host=<database host>
+   ```
+
+4. **Queue the jobs.** Run the same command with `--write`:
+
+   ```sh
+   DATABASE_URL='<connection string>' pnpm translate:requeue --host=<database host> --write
+   ```
+
+5. **Run and check the jobs.** The hourly cron processes 10 jobs per run (or trigger `GET /api/payload-jobs/run` with `Authorization: Bearer $CRON_SECRET` as shown under **Scheduled jobs**). Running through the live app refreshes cached public pages automatically. Confirm completion under **Job Runs** in the admin.
+
 ## Retiring a launch Area, Category or Amenity
 
 The reference seed recreates any launch Area, Category or Amenity whose slug is missing, so deleting one in the admin only lasts until the next deploy. To retire one for good:

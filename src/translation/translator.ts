@@ -8,6 +8,8 @@ export type ListingText = Record<string, string>
 export type Translator = {
   /** Which model translates. Part of the translation cache key. */
   model: string
+  /** The prompt instructions sent to the model. Part of the translation cache key. */
+  instructions: string
   translate: (english: ListingText) => Promise<ListingText>
 }
 
@@ -19,6 +21,7 @@ const missingKey = 'Not translated: ANTHROPIC_API_KEY is not set'
 /** Production without a key: every translation fails, so the job fails visibly. */
 const unconfiguredTranslator: Translator = {
   model: 'none',
+  instructions: '',
   translate: async () => {
     throw new Error(missingKey)
   },
